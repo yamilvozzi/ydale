@@ -2,6 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { ventanaAcorde } from './ventanaAcorde.js'
 import { generarPosiciones, interpretarAcorde, propuestaAEditable } from './generadorAcordes.js'
+import { crearAcorde, guardarNotas, leerNotas, normalizarAcorde, numerarTrasteAcorde, redimensionarAcorde } from './notasConAcordes.js'
+import { normalizarPizarra, pizarraVacia, ponerElemento } from './pizarra.js'
+import { transponerDiagrama } from './transposicion.js'
+import { notaEnTraste } from './escalas.js'
 
 function acordeConNotas(trastes, pisadas) {
   const acorde = { trastes: trastes.map(String), posiciones: Array.from({ length: 6 }, () => trastes.map(() => 'vacio')) }
@@ -84,4 +88,56 @@ test('los dibujos manuales sin numeración o con números libres no pierden nota
     assert.deepEqual(vista.trastes, trastes)
     assert.deepEqual(vista.indicesPorCuerda[0], [0, 1, 2, 3])
   }
+})
+
+test('el editor manual conserva las marcas y calcula los trastes agregados a partir de la referencia', () => {
+  let acorde = { ...crearAcorde(), ventanaManual: true }
+  assert.equal(acorde.trastes.length, 4)
+  acorde = numerarTrasteAcorde(acorde, 0, '7')
+  acorde.posiciones[0][0] = 'presionada'
+  acorde.tonica = { cuerda: 0, traste: 0 }
+  const deCinco = redimensionarAcorde(acorde, 1)
+  assert.deepEqual(deCinco.trastes, ['7', '8', '9', '10', '11'])
+  assert.equal(notaEnTraste('E', Number(deCinco.trastes[4])), 'D#')
+  assert.equal(deCinco.posiciones[0][0], 'presionada')
+  assert.deepEqual(deCinco.tonica, acorde.tonica)
+
+  for (const estado of ['presionada', 'aire', 'muteada']) {
+    deCinco.posiciones[1][4] = estado
+    assert.equal(redimensionarAcorde(deCinco, -1), deCinco)
+  }
+  deCinco.posiciones[1][4] = 'vacio'
+  assert.deepEqual(redimensionarAcorde(deCinco, -1), acorde)
+  const deDos = redimensionarAcorde(redimensionarAcorde(acorde, -1), -1)
+  assert.deepEqual(deDos.trastes, ['7', '8'])
+  assert.equal(redimensionarAcorde(deDos, -1), deDos)
+  const deSiete = redimensionarAcorde(redimensionarAcorde(deCinco, 1), 1)
+  assert.deepEqual(deSiete.trastes, ['7', '8', '9', '10', '11', '12', '13'])
+  assert.equal(redimensionarAcorde(deSiete, 1), deSiete)
+  assert.deepEqual(numerarTrasteAcorde(deCinco, 0, '12').trastes, ['12', '13', '14', '15', '16'])
+  const libre = numerarTrasteAcorde(deCinco, 2, '15')
+  assert.deepEqual(numerarTrasteAcorde(libre, 0, '6').trastes, ['6', '8', '15', '10', '11'])
+})
+
+test('Pizarra y Repertorio recuperan el ancho elegido con o sin notas en los extremos', () => {
+  for (const cantidad of [2, 4, 5, 7]) {
+    const trastes = Array.from({ length: cantidad }, (_, i) => 7 + i)
+    const manual = normalizarAcorde({ ...acordeConNotas(trastes, [[0, 7]]), ventanaManual: true, id: 'manual' })
+    const pizarra = ponerElemento(pizarraVacia(), 'acorde', manual)
+    const dePizarra = normalizarPizarra(JSON.parse(JSON.stringify(pizarra))).elementos[0].datos
+    const deRepertorio = leerNotas(guardarNotas({ acordes: [manual] })).acordes[0]
+    for (const recuperado of [dePizarra, deRepertorio]) {
+      assert.deepEqual(recuperado, manual)
+      assert.deepEqual(ventanaAcorde(recuperado).trastes, trastes.map(String))
+      const transpuesto = transponerDiagrama(recuperado, 1)
+      assert.equal(ventanaAcorde(transpuesto).trastes.length, cantidad)
+      assert.equal(transpuesto.posiciones[0][0], 'presionada')
+      assert.equal(transpuesto.trastes[0], '8')
+    }
+  }
+  const historico = normalizarAcorde(acordeConNotas([7, 8, 9, 10], [[0, 7]]))
+  assert.equal(ventanaAcorde(historico).trastes.length, 4)
+  assert.equal(ventanaAcorde(historico, true).trastes.length, 4)
+  const historicoConSalto = normalizarAcorde(acordeConNotas([7, 8, 10, 11], [[0, 7], [1, 11]]))
+  assert.deepEqual(ventanaAcorde(historicoConSalto).trastes, ['7', '8', '10', '11'])
 })

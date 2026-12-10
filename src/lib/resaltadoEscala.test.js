@@ -25,7 +25,7 @@ test('restaurar la vista e interpretar una consulta inválida conservan la escal
   assert.deepEqual(obtenerMarcadoresEscala('E', 'menor'), originales)
 })
 
-test('el filtrado mantiene exactamente las notas, modos, grafías, tónica y blue note', () => {
+test('el filtrado conserva notas, grafías, grados, tónica y blue note', () => {
   for (const tonica of [...NOTAS, 'Db', 'Eb', 'Gb', 'Ab', 'Bb']) for (const { valor: tipo } of TIPOS_ESCALA) {
     const originales = obtenerMarcadoresEscala(tonica, tipo)
     const filtradas = obtenerMarcadoresEscalaConAcorde(tonica, tipo, 'Cmaj7')

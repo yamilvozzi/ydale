@@ -58,6 +58,7 @@ export function tituloEscala(escala) {
 
 const NATURALES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 const LETRAS = Object.keys(NATURALES)
+const DISTANCIAS_MAYORES = [0, 2, 4, 5, 7, 9, 11]
 // Grados desde cero. En blues, la quinta disminuida y la justa comparten letra.
 const GRADOS_ESCALA = {
   pentatonica_mayor: [0, 1, 2, 4, 5],
@@ -75,11 +76,16 @@ export function obtenerMarcadoresEscala(tonica, tipo) {
 
   for (const [indice, intervalo] of INTERVALOS_ESCALA[escala.tipo].entries()) {
     const clase = (indiceTonica + distancia) % 12
-    const letra = LETRAS[(LETRAS.indexOf(escala.tonica[0]) + grados[indice]) % 7]
+    const grado = grados[indice] + 1
+    const letra = LETRAS[(LETRAS.indexOf(escala.tonica[0]) + grado - 1) % 7]
     const alteracion = (clase - NATURALES[letra] + 18) % 12 - 6
     const nota = letra + (alteracion < 0 ? 'b'.repeat(-alteracion) : '#'.repeat(alteracion))
+    const diferencia = distancia - DISTANCIAS_MAYORES[grado - 1]
+    const prefijo = diferencia < 0 ? '♭'.repeat(-diferencia) : '♯'.repeat(diferencia)
     notas.set(NOTAS[clase], {
       nota,
+      grado,
+      intervalo: prefijo + grado,
       esTonica: indice === 0,
       esNotaBlues: escala.tipo === 'blues' && indice === 3,
     })

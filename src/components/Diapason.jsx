@@ -40,7 +40,7 @@ export default function Diapason({ etiqueta, obtenerMarcador = () => null }) {
             <div key={`${notaAlAire}-${cuerda}`} className="contents">
               <div
                 className={`relative ${altoFila}`}
-                aria-label={`Cuerda ${cuerda + 1}, ${marcadorAbierto?.nota ?? notaAlAire} al aire${marcadorAbierto?.esBajo ? ', bajo' : ''}${marcadorAbierto?.esOpcional ? ', opcional' : ''}${
+                aria-label={`Cuerda ${cuerda + 1}, ${marcadorAbierto?.nota ?? notaAlAire} al aire${marcadorAbierto?.etiquetaIntervalo ? `, grado ${marcadorAbierto.etiquetaIntervalo}` : ''}${marcadorAbierto?.esBajo ? ', bajo' : ''}${marcadorAbierto?.esOpcional ? ', opcional' : ''}${
                   notaAbiertaPertenece
                     ? esTonicaAbierta
                       ? ', tónica'
@@ -53,7 +53,8 @@ export default function Diapason({ etiqueta, obtenerMarcador = () => null }) {
                 <LineasDiapason />
                 {notaAbiertaPertenece && (
                   <MarcadorNota
-                    nota={marcadorAbierto.nota ?? notaAlAire}
+                    nota={marcadorAbierto.etiquetaIntervalo ?? marcadorAbierto.nota ?? notaAlAire}
+                    gradoDestacado={marcadorAbierto.gradoDestacado}
                     esTonica={esTonicaAbierta}
                     esNotaBlues={esNotaBluesAbierta}
                     esOpcional={marcadorAbierto.esOpcional}
@@ -72,7 +73,7 @@ export default function Diapason({ etiqueta, obtenerMarcador = () => null }) {
                 return (
                   <div
                     key={traste}
-                    aria-label={`Cuerda ${cuerda + 1}, traste ${traste}, ${marcador?.nota ?? nota}${marcador?.esBajo ? ', bajo' : ''}${marcador?.esOpcional ? ', opcional' : ''}${
+                    aria-label={`Cuerda ${cuerda + 1}, traste ${traste}, ${marcador?.nota ?? nota}${marcador?.etiquetaIntervalo ? `, grado ${marcador.etiquetaIntervalo}` : ''}${marcador?.esBajo ? ', bajo' : ''}${marcador?.esOpcional ? ', opcional' : ''}${
                       pertenece
                         ? esTonica
                           ? ', tónica'
@@ -86,7 +87,8 @@ export default function Diapason({ etiqueta, obtenerMarcador = () => null }) {
                     <LineasDiapason traste cejuela={traste === 1} />
                     {pertenece && (
                       <MarcadorNota
-                        nota={marcador.nota ?? nota}
+                        nota={marcador.etiquetaIntervalo ?? marcador.nota ?? nota}
+                        gradoDestacado={marcador.gradoDestacado}
                         esTonica={esTonica}
                         esNotaBlues={esNotaBlues}
                         esOpcional={marcador.esOpcional}

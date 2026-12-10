@@ -388,6 +388,16 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
      centrados sobre la última cuerda, sin recortarlos ni ocultar overflow. */
   padding: 0.5rem 0 1rem;
 }
+.escala-diagrama [data-grado="3"] { --color-grado: #c18f8b; }
+.escala-diagrama [data-grado="5"] { --color-grado: #86b798; }
+.escala-diagrama [data-grado="7"] { --color-grado: #e2d18f; }
+.escala-control[aria-pressed="true"] {
+  background: var(--color-grado, var(--color-butter));
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: var(--color-fondo);
+  font-weight: 700;
+}
 .diagrama-nota-atenuada { opacity: 0.12; }
 .tarjeta-cabecera { margin-bottom: 0.5rem; }
 .tarjeta-nombre {
@@ -508,8 +518,9 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   letter-spacing: normal;
 }
 
-/* El botón al aire ya está centrado en la cuerda; su círculo usa ese centro. */
-.diagrama-marcador > .diagrama-nota {
+/* El área pulsable y el círculo comparten el centro de la cuerda. */
+.diagrama-marcador > .diagrama-nota,
+.acorde-celda > .diagrama-nota {
   top: 50%;
 }
 
@@ -520,6 +531,11 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 
 .diagrama-nota-blues {
   fill: var(--color-petroleo);
+  color: var(--color-fondo);
+}
+
+.escala-diagrama .diagrama-nota[data-grado]:not(.diagrama-nota-tonica) {
+  fill: var(--color-grado);
   color: var(--color-fondo);
 }
 

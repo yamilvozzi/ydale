@@ -1,12 +1,17 @@
-const numeroTraste = (valor) => {
-  const texto = String(valor ?? '').trim()
-  return /^\d+$/.test(texto) && Number(texto) > 0 ? Number(texto) : null
+import { numeroTraste } from './notasConAcordes.js'
+
+function ventanaOriginal(acorde) {
+  return {
+    trastes: [...acorde.trastes],
+    indicesPorCuerda: acorde.posiciones.map(fila => fila.map((_, indice) => indice)),
+  }
 }
 
 /** Sólo una vista: los índices devueltos apuntan siempre a las celdas originales.
  * Las cuerdas al aire y muteadas se dibujan aparte, a la izquierda de la cejuela.
  */
-export function ventanaAcorde(acorde) {
+export function ventanaAcorde(acorde, editable = false) {
+  if (editable || acorde.ventanaManual) return ventanaOriginal(acorde)
   const numeros = acorde.trastes.map(numeroTraste)
   const ocupados = acorde.posiciones.flatMap((fila) => fila.flatMap((estado, indice) =>
     estado === 'presionada' ? [numeros[indice]] : []
@@ -16,12 +21,9 @@ export function ventanaAcorde(acorde) {
   const span = ocupados.length ? maxFret - minFret + 1 : 0
 
   // Los dibujos manuales históricos pueden tener números libres o sin definir.
-  // Sin un rango representable, conservarlos evita inventar o perder notas.
-  if (ocupados.includes(null) || span > 5) {
-    return {
-      trastes: [...acorde.trastes],
-      indicesPorCuerda: acorde.posiciones.map((fila) => fila.map((_, indice) => indice)),
-    }
+  // Si el rango no cabe, conservar sus columnas evita inventar o perder notas.
+  if (ocupados.includes(null) || span > Math.min(5, acorde.trastes.length)) {
+    return ventanaOriginal(acorde)
   }
 
   const cantidad = Math.max(4, span)

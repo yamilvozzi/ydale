@@ -80,6 +80,24 @@ test('la pentatónica menor usa los grados 1, ♭3, 4, 5 y ♭7', () => {
   assert.deepEqual(obtenerNotasEscala('C', 'pentatonica_menor'), ['C', 'Eb', 'F', 'G', 'Bb'])
 })
 
+test('los grados expresan intervalos reales, incluidos ♯4 y las dos quintas de blues', () => {
+  for (const [tipo, esperados] of Object.entries({
+    mayor: ['1', '2', '3', '4', '5', '6', '7'],
+    menor: ['1', '2', '♭3', '4', '5', '♭6', '♭7'],
+    lidio: ['1', '2', '3', '♯4', '5', '6', '7'],
+    locrio: ['1', '♭2', '♭3', '4', '♭5', '♭6', '♭7'],
+    pentatonica_mayor: ['1', '2', '3', '5', '6'],
+    pentatonica_menor: ['1', '♭3', '4', '5', '♭7'],
+    blues: ['1', '♭3', '4', '♭5', '5', '♭7'],
+  })) {
+    for (const tonica of [...NOTAS, 'Eb', 'Gb', 'Bb']) {
+      const marcadores = [...obtenerMarcadoresEscala(tonica, tipo).values()]
+      assert.deepEqual(marcadores.map(({ intervalo }) => intervalo), esperados)
+      assert.deepEqual(marcadores.map(({ grado }) => grado), esperados.map(intervalo => Number(intervalo.at(-1))))
+    }
+  }
+})
+
 test('las grafías respetan los grados de cada modo y conservan los marcadores del diapasón', () => {
   for (const [tipo, esperadas] of Object.entries({
     mayor: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
@@ -93,9 +111,9 @@ test('las grafías respetan los grados de cada modo y conservan los marcadores d
   assert.deepEqual(obtenerNotasEscala('F', 'mayor'), ['F', 'G', 'A', 'Bb', 'C', 'D', 'E'])
   assert.deepEqual(obtenerNotasEscala('G#', 'mayor'), ['G#', 'A#', 'B#', 'C#', 'D#', 'E#', 'F##'])
   const blues = obtenerMarcadoresEscala('C', 'blues')
-  assert.deepEqual(blues.get(notaEnTraste('D', 1)), { nota: 'Eb', esTonica: false, esNotaBlues: false })
-  assert.deepEqual(blues.get(notaEnTraste('E', 2)), { nota: 'Gb', esTonica: false, esNotaBlues: true })
-  assert.deepEqual(blues.get(notaEnTraste('B', 1)), { nota: 'C', esTonica: true, esNotaBlues: false })
+  assert.deepEqual(blues.get(notaEnTraste('D', 1)), { nota: 'Eb', grado: 3, intervalo: '♭3', esTonica: false, esNotaBlues: false })
+  assert.deepEqual(blues.get(notaEnTraste('E', 2)), { nota: 'Gb', grado: 5, intervalo: '♭5', esTonica: false, esNotaBlues: true })
+  assert.deepEqual(blues.get(notaEnTraste('B', 1)), { nota: 'C', grado: 1, intervalo: '1', esTonica: true, esNotaBlues: false })
   assert.equal(blues.get(notaEnTraste('E', 0)), undefined)
 })
 

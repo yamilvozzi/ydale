@@ -1,6 +1,7 @@
 import MarcadorNota from './MarcadorNota'
 import LineasDiapason from './LineasDiapason'
 import { AFINACION, notaEnTraste } from '../lib/escalas'
+import { numerarTrasteAcorde } from '../lib/notasConAcordes'
 import { ventanaAcorde } from '../lib/ventanaAcorde'
 
 const ESTADOS = ['vacio', 'presionada', 'aire', 'muteada']
@@ -20,10 +21,7 @@ export default function AcordeDiagrama({
   compacto = !editable,
 }) {
   const columnas = acorde.trastes.length
-  const vista = editable ? {
-    trastes: acorde.trastes,
-    indicesPorCuerda: acorde.posiciones.map((fila) => fila.map((_, indice) => indice)),
-  } : ventanaAcorde(acorde)
+  const vista = ventanaAcorde(acorde, editable)
   const columnasVisuales = vista.trastes.length
   function ciclarCelda(cuerda, traste) {
     const posiciones = acorde.posiciones.map((fila) => [...fila])
@@ -81,38 +79,39 @@ export default function AcordeDiagrama({
 
   const medidas = compacto
     ? {
-        grilla: `1.85rem repeat(${columnasVisuales}, 2.6rem)`,
+        margen: 1.85,
+        anchoTraste: 2.6,
         altoCuerda: 'h-7',
         numero: 'text-xs',
         marcador: 'size-5 text-sm',
         nota: '[--diametro-nota:16px]',
       }
     : {
-        grilla: `2.35rem repeat(${columnasVisuales}, minmax(2.75rem, 1fr))`,
+        margen: 2.35,
+        anchoTraste: columnasVisuales < 4 ? 3.5 : 8,
         altoCuerda: 'h-10 sm:h-12',
         numero: 'text-base',
         marcador: 'size-7 text-lg',
         nota: '[--diametro-nota:20px]',
       }
+  const ancho = medidas.margen + columnasVisuales * medidas.anchoTraste
+  const grilla = `${medidas.margen}rem repeat(${columnasVisuales}, minmax(0, 1fr))`
 
   return (
-    <div className={`${compacto ? 'w-fit max-w-full' : 'w-full'} ${medidas.nota} min-w-0 pb-3`} aria-label={`Diagrama de ${acorde.nombre || 'acorde'}`}>
-      <div className="grid items-end" style={{ gridTemplateColumns: medidas.grilla }}>
+    <div className={`${compacto ? 'pb-3' : 'mx-auto pb-4'} ${medidas.nota} min-w-0 max-w-full`}
+      style={{ width: `${ancho}rem` }} aria-label={`Diagrama de ${acorde.nombre || 'acorde'}`}>
+      <div className="grid items-end" style={{ gridTemplateColumns: grilla }}>
         <div />
         {vista.trastes.map((traste, indice) =>
           editable ? (
-            <label key={indice} className="flex justify-center pb-4">
+            <label key={indice} className="flex min-w-0 justify-center px-px pb-6">
               <span className="sr-only">Número del traste {indice + 1}</span>
               <input
                 value={traste}
-                onChange={(e) => {
-                  const trastes = [...acorde.trastes]
-                  trastes[indice] = e.target.value
-                  onChange({ ...acorde, trastes })
-                }}
+                onChange={e => onChange(numerarTrasteAcorde(acorde, indice, e.target.value))}
                 inputMode="numeric"
                 aria-label={`Número del traste ${indice + 1}`}
-                className="w-12 rounded border border-borde bg-fondo px-1 py-1.5 text-center text-base font-semibold text-butter focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
+                className="w-full min-w-0 max-w-12 rounded border border-borde bg-fondo px-0.5 py-1.5 text-center text-base font-semibold tabular-nums text-butter focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
               />
             </label>
           ) : (
@@ -160,25 +159,22 @@ export default function AcordeDiagrama({
                 const esOpcional = acorde.opcional?.cuerda === cuerda && acorde.opcional?.traste === traste
                 const numero = vista.trastes[columnaVisual].trim()
                 const nota = /^\d+$/.test(numero) ? notaEnTraste(AFINACION[cuerda], Number(numero)) : null
-                const comun = `relative ${altoFila}`
-                const contenido = (
-                  <>
+                const marca = estado === 'presionada' && <MarcadorNota nota={nota} esTonica={esTonica} esOpcional={esOpcional} />
+                return (
+                  <div key={columnaVisual} className={`relative ${altoFila}`}
+                    aria-label={!editable && esOpcional ? `Nota ${nota || ''} opcional` : undefined}>
                     <LineasDiapason traste cejuela={columnaVisual === 0} />
-                    {estado === 'presionada' && <MarcadorNota nota={nota} esTonica={esTonica} esOpcional={esOpcional} />}
-                  </>
-                )
-                return editable ? (
-                  <button
-                    key={columnaVisual}
-                    type="button"
-                    onClick={() => ciclarCelda(cuerda, traste)}
-                    aria-label={`Cuerda ${cuerda + 1}, traste ${numero || `sin definir (${traste + 1})`}: ${estado}${esTonica ? ', tónica' : ''}${esBajo ? ', bajo' : ''}${esOpcional ? ', opcional' : ''}`}
-                    className={`${comun} before:absolute before:inset-x-0 before:-top-5 before:-bottom-5 ${modoTonica && estado !== 'presionada' ? 'cursor-not-allowed opacity-60' : 'hover:bg-superficie'} focus:z-10 focus:outline-none focus:ring-2 focus:ring-teal`}
-                  >
-                    {contenido}
-                  </button>
-                ) : (
-                  <div key={columnaVisual} aria-label={esOpcional ? `Nota ${nota || ''} opcional` : undefined} className={comun}>{contenido}</div>
+                    {editable ? (
+                      <button
+                        type="button"
+                        onClick={() => ciclarCelda(cuerda, traste)}
+                        aria-label={`Cuerda ${cuerda + 1}, traste ${numero || `sin definir (${traste + 1})`}: ${estado}${esTonica ? ', tónica' : ''}${esBajo ? ', bajo' : ''}${esOpcional ? ', opcional' : ''}`}
+                        className={`acorde-celda absolute inset-x-0 top-0 ${medidas.altoCuerda} -translate-y-1/2 ${modoTonica && estado !== 'presionada' ? 'cursor-not-allowed opacity-60' : 'hover:bg-superficie/40'} focus:z-10 focus:outline-none focus:ring-2 focus:ring-teal`}
+                      >
+                        {marca}
+                      </button>
+                    ) : marca}
+                  </div>
                 )
               })}
             </div>

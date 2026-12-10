@@ -44,12 +44,13 @@ export function transponerDiagrama(acorde, semitonos) {
   const pisadas = [...new Set(trasladadas.filter(nota => nota.traste > 0).map(nota => nota.traste))].sort((a, b) => a - b)
   const inicio = pisadas[0] ?? 1
   const span = (pisadas.at(-1) ?? inicio) - inicio + 1
+  const cantidadBase = acorde.ventanaManual ? acorde.trastes.length : 4
   // Los dibujos libres pueden usar trastes no consecutivos. No inventar ni
   // descartar notas para forzarlos dentro de una ventana de cinco columnas.
-  const trastes = span <= 5
-    ? Array.from({ length: Math.max(4, span) }, (_, i) => inicio + i)
+  const trastes = span <= (acorde.ventanaManual ? cantidadBase : 5)
+    ? Array.from({ length: Math.max(cantidadBase, span) }, (_, i) => inicio + i)
     : [...pisadas]
-  while (trastes.length < 4) trastes.push(trastes.at(-1) + 1)
+  while (trastes.length < cantidadBase) trastes.push(trastes.at(-1) + 1)
   const posiciones = Array.from({ length: 6 }, () => Array(trastes.length).fill('vacio'))
   for (const [cuerda, fila] of acorde.posiciones.entries()) {
     if (fila.includes('muteada')) posiciones[cuerda][0] = 'muteada'

@@ -1,8 +1,9 @@
 /** El círculo y su texto comparten centro y escala en todos los diapasones. */
-export default function MarcadorNota({ nota, esTonica = false, esNotaBlues = false, esOpcional = false, esAtenuada = false }) {
+export default function MarcadorNota({ nota, esTonica = false, esNotaBlues = false, esOpcional = false, esAtenuada = false, gradoDestacado }) {
   return (
     <svg
       aria-hidden="true"
+      data-grado={gradoDestacado}
       viewBox="0 0 24 24"
       className={`diagrama-marcador diagrama-nota ${
         esTonica ? 'diagrama-nota-tonica' : esNotaBlues ? 'diagrama-nota-blues' : ''

@@ -1,14 +1,21 @@
-import { Check, CircleDot, X } from 'lucide-react'
+import { Check, CircleDot, Minus, Plus, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import AcordeDiagrama from './AcordeDiagrama'
-import { crearAcorde, normalizarAcorde } from '../lib/notasConAcordes'
+import {
+  crearAcorde, normalizarAcorde, redimensionarAcorde, TRASTES_MANUALES_MAX,
+  TRASTES_MANUALES_MIN, ultimoTrasteOcupado,
+} from '../lib/notasConAcordes'
+
+const botonTrastes = 'boton-funcion boton-funcion-compacto grid w-11 place-items-center rounded-lg'
 
 export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardando = false, errorGuardado = '' }) {
-  const [borrador, setBorrador] = useState(() => normalizarAcorde(acorde ?? crearAcorde()))
+  const [borrador, setBorrador] = useState(() => normalizarAcorde(acorde ?? { ...crearAcorde(), ventanaManual: true }))
   const [seleccionandoTonica, setSeleccionandoTonica] = useState(false)
   const dialogo = useRef(null)
   const nombre = useRef(null)
   const tituloId = useId()
+  const cantidad = borrador.trastes.length
+  const reduccionBloqueada = cantidad > TRASTES_MANUALES_MIN && ultimoTrasteOcupado(borrador)
 
   useEffect(() => {
     const anterior = document.activeElement
@@ -76,6 +83,25 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
               Marcar tónica
             </button>
           </div>
+          <div role="group" aria-label="Cantidad de trastes" className="flex items-center justify-center gap-1">
+            <button type="button" aria-label="Quitar un traste" className={botonTrastes}
+              disabled={cantidad <= TRASTES_MANUALES_MIN || reduccionBloqueada}
+              aria-describedby={reduccionBloqueada ? `${tituloId}-trastes` : undefined}
+              onClick={() => setBorrador(actual => redimensionarAcorde(actual, -1))}>
+              <Minus size={16} aria-hidden="true" />
+            </button>
+            <output className="min-w-16 text-center text-xs tabular-nums" aria-live="polite">{cantidad} trastes</output>
+            <button type="button" aria-label="Agregar un traste" className={botonTrastes}
+              disabled={cantidad >= TRASTES_MANUALES_MAX}
+              onClick={() => setBorrador(actual => redimensionarAcorde(actual, 1))}>
+              <Plus size={16} aria-hidden="true" />
+            </button>
+          </div>
+          {reduccionBloqueada && (
+            <p id={`${tituloId}-trastes`} className="mb-2 text-center text-xs text-butter-muted">
+              Quitá o mové las marcas de la última columna para reducir el diapasón.
+            </p>
+          )}
           <div className="overflow-x-auto px-1 pb-2 pt-2">
             <AcordeDiagrama
               acorde={borrador}

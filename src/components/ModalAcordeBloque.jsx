@@ -67,7 +67,7 @@ export default function ModalAcordeBloque({
     </fieldset>}
     {vista === digitacion && fuenteEliminada && <p className="text-xs text-butter-muted">La digitación está guardada en el bloque. Su acorde original ya no está en la Pizarra.</p>}
     {vista ? <div className="mb-3 overflow-x-auto rounded-lg border border-borde bg-fondo p-3 pb-1">
-      <div className="mx-auto w-max"><AcordeDiagrama acorde={vista} /></div>
+      <div className="mx-auto w-fit max-w-full"><AcordeDiagrama acorde={vista} /></div>
       {vista.bajo && <p className="pb-1 text-center text-xs text-butter-muted">Bajo en cuerda {vista.bajo.cuerda + 1}</p>}
     </div> : <p className="mb-3 text-sm text-butter-muted">Este acorde no tiene diagrama.</p>}
     {onElegir && vista && vista !== digitacion && <button type="button" onClick={() => aplicar(() => onElegir(vista))}
