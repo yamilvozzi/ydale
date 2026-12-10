@@ -1,7 +1,7 @@
 import { BookOpen, CircleDot, FolderOpen, Plus, Save, Timer, Trash2, WandSparkles } from 'lucide-react'
 import { useState } from 'react'
 import EncabezadoSeccion from '../components/EncabezadoSeccion'
-import BotonAccionEncabezado from '../components/BotonAccionEncabezado'
+import BotonAccionEncabezado, { BotonExportarPDF } from '../components/BotonAccionEncabezado'
 import EditorEscalaModal from '../components/EditorEscalaModal'
 import ContenidoPizarra from '../components/ContenidoPizarra'
 import GeneradorAcordesModal from '../components/GeneradorAcordesModal'
@@ -12,7 +12,6 @@ import TapTempoModal from '../components/TapTempoModal'
 import RepertorioPizarraModal from '../components/RepertorioPizarraModal'
 import BibliotecaPizarrasModal from '../components/BibliotecaPizarrasModal'
 import ModalProyectoPizarra from '../components/ModalProyectoPizarra'
-import MenuSetlist from '../components/MenuSetlist'
 import ModalExportarPDF from '../components/ModalExportarPDF'
 import ModalBloqueMusical from '../components/ModalBloqueMusical'
 import { tituloEscala } from '../lib/escalas'
@@ -39,7 +38,7 @@ export default function Pizarra() {
   const [repertorioAbierto, setRepertorioAbierto] = useState(false)
   const [bibliotecaAbierta, setBibliotecaAbierta] = useState(false)
   const [modalProyecto, setModalProyecto] = useState(null)
-  const [exportar, setExportar] = useState(false)
+  const [exportar, setExportar] = useState(null)
 
   function alGuardar(tipo, datos) {
     if (guardar(tipo, datos)) setEditor(null)
@@ -109,7 +108,9 @@ export default function Pizarra() {
         <p role="status" className="min-w-0 break-words text-sm text-butter-muted">
           {proyecto ? <>{proyecto.titulo}{pendiente ? ' · Cambios sin guardar' : ' · Guardada'}</> : 'Borrador local · Cambios sin guardar'}
         </p>
-        {elementos.length > 0 && <MenuSetlist nombre="la pizarra" acciones={[{ texto: 'Exportar PDF', ejecutar: () => setExportar(true) }]} />}
+        {elementos.length > 0 && <div className="shrink-0 self-start">
+          <BotonExportarPDF onClick={() => setExportar({ pizarra: pizarra.datos, proyecto })} />
+        </div>}
       </div>}
       {error && !editor && !repertorioAbierto && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
       {!elementos.length && !lecturaFallida && <p className="text-sm italic text-butter-muted">Pizarra vacía.</p>}
@@ -129,11 +130,11 @@ export default function Pizarra() {
       {tapAbierto && <TapTempoModal onCerrar={() => setTapAbierto(false)} />}
       {repertorioAbierto && <RepertorioPizarraModal onCerrar={() => setRepertorioAbierto(false)} onCargar={cargarDesdeRepertorio} contieneElementos={elementos.length > 0 && !pendiente} errorGuardado={error} />}
       {bibliotecaAbierta && <BibliotecaPizarrasModal onCerrar={() => setBibliotecaAbierta(false)} onAbrir={pedirApertura}
-        onRenombrar={pizarra.renombrarProyecto} onEliminar={pizarra.desvincularProyecto} />}
+        onRenombrar={pizarra.renombrarProyecto} onEliminar={pizarra.desvincularProyecto} onExportar={setExportar} />}
       {modalProyecto && <ModalProyectoPizarra {...modalProyecto} proyecto={proyecto} onCerrar={() => setModalProyecto(null)}
         onGuardar={async () => pizarra.confirmarGuardado(await pizarrasDB.guardar(proyecto, pizarra.datos))}
         onGuardarFicha={async ficha => pizarra.confirmarGuardado(await pizarrasDB.crear(ficha, pizarra.datos))} />}
-      {exportar && <ModalExportarPDF tipo="pizarra" datos={{ pizarra: pizarra.datos, proyecto }} onCerrar={() => setExportar(false)} />}
+      {exportar && <ModalExportarPDF tipo="pizarra" datos={exportar} onCerrar={() => setExportar(null)} />}
       {confirmacion && <ConfirmarEliminacionModal
         preguntaComoTitulo={confirmacion.todo}
         titulo={confirmacion.todo ? undefined : confirmacion.elemento.tipo === 'escala' ? '¿Eliminar escala?' : '¿Eliminar acorde?'}

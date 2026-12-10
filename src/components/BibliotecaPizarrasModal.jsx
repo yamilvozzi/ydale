@@ -11,11 +11,11 @@ import { fechaSetlist } from '../lib/setlists'
 const fechaModificacion = new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' })
 const paraBuscar = texto => texto.trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
-export default function BibliotecaPizarrasModal({ onCerrar, onAbrir, onRenombrar, onEliminar }) {
+export default function BibliotecaPizarrasModal({ onCerrar, onAbrir, onRenombrar, onEliminar, onExportar }) {
   const [pizarras, setPizarras] = useState([])
   const [consulta, setConsulta] = useState('')
   const [cargando, setCargando] = useState(true)
-  const [abriendo, setAbriendo] = useState(false)
+  const [lectura, setLectura] = useState('')
   const [error, setError] = useState('')
   const [accion, setAccion] = useState(null)
   const solicitud = useRef(0)
@@ -42,19 +42,27 @@ export default function BibliotecaPizarrasModal({ onCerrar, onAbrir, onRenombrar
     return () => { solicitud.current++ }
   }, [recargar])
 
-  async function abrir(proyecto) {
+  async function ejecutarLectura(mensaje, ejecutar) {
     if (bloqueo.current) return
     bloqueo.current = true
-    setAbriendo(true)
+    setLectura(mensaje)
     setError('')
     try {
-      await onAbrir(proyecto)
+      await ejecutar()
     } catch (error) {
       setError(mensajeProyectoPizarra(error))
     } finally {
       bloqueo.current = false
-      setAbriendo(false)
+      setLectura('')
     }
+  }
+
+  function exportar(proyecto) {
+    return ejecutarLectura('Cargando pizarra para exportar…', async () => {
+      const { contenido: pizarra, ...proyectoGuardado } = await pizarrasDB.leer(proyecto.id)
+      if (!pizarra.elementos.length) throw new Error('La pizarra está vacía.')
+      onExportar({ pizarra, proyecto: proyectoGuardado })
+    })
   }
 
   async function guardarFicha(ficha) {
@@ -69,29 +77,31 @@ export default function BibliotecaPizarrasModal({ onCerrar, onAbrir, onRenombrar
   }
 
   const filtradas = pizarras.filter(proyecto => paraBuscar(proyecto.titulo).includes(paraBuscar(consulta)))
+  const ocupado = cargando || Boolean(lectura)
   return <>
-    <DialogoPizarra titulo="Pizarras guardadas" onCerrar={onCerrar} ocupado={abriendo} amplio className="scheme-dark [scrollbar-color:var(--color-butter-muted)_var(--color-superficie)]">
+    <DialogoPizarra titulo="Pizarras guardadas" onCerrar={onCerrar} ocupado={Boolean(lectura)} amplio className="scheme-dark [scrollbar-color:var(--color-butter-muted)_var(--color-superficie)]">
       <div className="relative mb-4">
         <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-butter-muted" />
         <input type="search" value={consulta} onChange={e => setConsulta(e.target.value)} aria-label="Buscar pizarra por título" placeholder="Buscar pizarra…"
           className="min-h-11 w-full min-w-0 rounded-lg border border-borde bg-fondo py-2 pl-10 pr-3 text-base text-butter placeholder:text-butter-muted focus:border-teal focus:outline-none" />
       </div>
       {error && <div role="alert" className="mb-3 space-y-2 text-sm text-butter-muted">
-        <p>{error}</p><button type="button" disabled={abriendo || cargando} onClick={recargar} className={botonPizarra}>Actualizar lista</button>
+        <p>{error}</p><button type="button" disabled={ocupado} onClick={recargar} className={botonPizarra}>Actualizar lista</button>
       </div>}
-      {(cargando || abriendo) && <p role="status" className="py-2 text-sm text-butter-muted">{abriendo ? 'Abriendo pizarra…' : 'Cargando pizarras…'}</p>}
+      {ocupado && <p role="status" className="py-2 text-sm text-butter-muted">{lectura || 'Cargando pizarras…'}</p>}
       {!cargando && !error && !filtradas.length && <p role="status" className="py-2 text-sm text-butter-muted">{pizarras.length ? 'No hay resultados.' : 'Guardá una pizarra y la encontrás acá.'}</p>}
       <ul className="grid min-w-0 gap-2 sm:grid-cols-2" aria-label="Biblioteca de pizarras">
         {filtradas.map(proyecto => <li key={proyecto.id} className="tarjeta-enlace flex min-w-0 items-start rounded-lg">
-          <button type="button" disabled={abriendo || cargando} onClick={() => abrir(proyecto)}
+          <button type="button" disabled={ocupado} onClick={() => ejecutarLectura('Abriendo pizarra…', () => onAbrir(proyecto))}
             className="min-w-0 flex-1 rounded-lg p-3 text-left focus-visible:outline-2 focus-visible:outline-butter disabled:opacity-50">
             <span className="block break-words text-butter">{proyecto.titulo}</span>
             {proyecto.fecha && <span className="mt-1 block text-xs text-butter-muted">{fechaSetlist(proyecto.fecha)}</span>}
             <span className="mt-1 block text-xs text-butter-muted">Modificada el {fechaModificacion.format(new Date(proyecto.updated_at))}</span>
           </button>
-          <MenuSetlist nombre={proyecto.titulo} disabled={abriendo || cargando} flotante acciones={[
+          <MenuSetlist nombre={proyecto.titulo} disabled={ocupado} flotante acciones={[
             { texto: 'Renombrar', ejecutar: () => setAccion({ modo: 'renombrar', proyecto }) },
             { texto: 'Duplicar', ejecutar: () => setAccion({ modo: 'duplicar', proyecto }) },
+            { texto: 'Exportar PDF', ejecutar: () => exportar(proyecto) },
             { texto: 'Eliminar', ejecutar: () => setAccion({ modo: 'eliminar', proyecto }) },
           ]} />
         </li>)}
