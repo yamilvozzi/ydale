@@ -388,15 +388,28 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
      centrados sobre la última cuerda, sin recortarlos ni ocultar overflow. */
   padding: 0.5rem 0 1rem;
 }
-.escala-diagrama [data-grado="3"] { --color-grado: #c18f8b; }
-.escala-diagrama [data-grado="5"] { --color-grado: #86b798; }
+.escala-diagrama [data-grado="3"] { --color-grado: #d9aff0; }
+.escala-diagrama [data-grado="5"] { --color-grado: #9ccc83; }
 .escala-diagrama [data-grado="7"] { --color-grado: #e2d18f; }
+.escala-control {
+  display: inline-grid;
+  min-height: 32px;
+  place-items: center;
+}
+.escala-control::before { inset: 0; }
+@media (max-width: 39.999rem), (any-pointer: coarse) {
+  .escala-control { min-height: 44px; }
+  .escala-control::before { inset-block: 6px; }
+}
 .escala-control[aria-pressed="true"] {
-  background: var(--color-grado, var(--color-butter));
-  border-color: currentColor;
-  box-shadow: inset 0 0 0 1px currentColor;
-  color: var(--color-fondo);
+  --boton-fondo: color-mix(in srgb, var(--color-teal) 42%, transparent);
+  --boton-contorno: color-mix(in srgb, var(--color-teal) 66%, var(--color-butter));
   font-weight: 700;
+}
+.escala-control[aria-pressed="true"][data-grado] {
+  --boton-fondo: var(--color-grado);
+  --boton-contorno: var(--color-grado);
+  color: var(--color-fondo);
 }
 .diagrama-nota-atenuada { opacity: 0.12; }
 .tarjeta-cabecera { margin-bottom: 0.5rem; }

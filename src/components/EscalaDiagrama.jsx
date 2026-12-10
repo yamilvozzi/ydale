@@ -80,18 +80,18 @@ export default function EscalaDiagrama({ escala, onResaltado }) {
             </span>)}
           </div>}
         </div>
-        <div role="group" aria-label="Visualización de la escala" className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
+        <div role="group" aria-label="Visualización de la escala" className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-[22rem]:gap-x-0.5">
           {['Notas', 'Grados'].map(modo => (
             <button key={modo} type="button" aria-pressed={vista.modo === modo}
               onClick={() => setVista(actual => ({ ...actual, modo }))}
-              className="boton-funcion escala-control min-w-11 rounded-lg px-2 text-xs">
+              className="boton-funcion boton-funcion-compacto escala-control min-w-11 rounded-lg px-2.5 text-xs max-[22rem]:px-1.25">
               {modo}
             </button>
           ))}
           {gradosResaltables.map(grado => (
             <button key={grado} type="button" data-grado={grado} disabled={!gradosPresentes.has(grado)}
               aria-pressed={vista.gradosDestacados.includes(grado)} onClick={() => alternarGrado(grado)}
-              className="boton-funcion escala-control min-w-11 rounded-lg px-2 text-xs">
+              className="boton-funcion boton-funcion-compacto escala-control min-w-11 rounded-lg px-2.5 text-xs">
               {grado}ª
             </button>
           ))}
