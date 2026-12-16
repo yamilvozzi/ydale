@@ -2,28 +2,29 @@ import Diapason from './Diapason'
 import { X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import SelectorAcordeEscala from './SelectorAcordeEscala'
-import { acordesVisibles, obtenerMarcadoresEscalaConAcorde } from '../lib/resaltadoEscala'
-import { NOTAS } from '../lib/escalas'
+import { obtenerMarcadoresEscalaConAcorde } from '../lib/resaltadoEscala'
+import { claseDeNota } from '../lib/circuloQuintas'
+import { transponerNombreAcorde } from '../lib/transposicion'
 
 const resaltadoVacio = { acordes: [], seleccionado: null }
 const vistaPredeterminada = { modo: 'Notas', gradosDestacados: [] }
 const gradosResaltables = [3, 5, 7]
 
-export default function EscalaDiagrama({ escala, onResaltado, exploracion }) {
+export default function EscalaDiagrama({ escala, onResaltado }) {
   const { tonica, tipo } = escala
   const claveEscala = `${tonica}:${tipo}`
   const [vista, setVista] = useState(() => ({ claveEscala, ...vistaPredeterminada }))
   const [resaltadoLocal, setResaltadoLocal] = useState(resaltadoVacio)
   const { acordes, seleccionado } = onResaltado ? escala.resaltado ?? resaltadoVacio : resaltadoLocal
   const cambiarResaltado = onResaltado ?? setResaltadoLocal
-  function setSeleccionado(id) {
-    exploracion?.limpiarGrado()
-    if (id !== seleccionado) cambiarResaltado({ acordes, seleccionado: id })
-  }
-  const visibles = acordesVisibles(tonica, acordes)
-  const activo = exploracion?.grado ? null : seleccionado
-  const nombreSeleccionado = exploracion?.grado?.cifrado ?? visibles.find(acorde => acorde.id === activo)?.nombre
-  const patron = exploracion?.patron
+  const setSeleccionado = id => cambiarResaltado({ acordes, seleccionado: id })
+  // Cada chip recuerda la tónica al incorporarse. Acompaña la transposición
+  // global sin escribir acordes independientes ni alterar la escala guardada.
+  const visibles = acordes.map(acorde => {
+    const distancia = claseDeNota(tonica) - claseDeNota(acorde.tonica)
+    return { ...acorde, nombre: distancia ? transponerNombreAcorde(acorde.nombre, distancia) : acorde.nombre }
+  })
+  const nombreSeleccionado = visibles.find(acorde => acorde.id === seleccionado)?.nombre
   const notas = useMemo(
     () => obtenerMarcadoresEscalaConAcorde(tonica, tipo, nombreSeleccionado),
     [tonica, tipo, nombreSeleccionado],
@@ -55,17 +56,12 @@ export default function EscalaDiagrama({ escala, onResaltado, exploracion }) {
         }}
       >
         <Diapason
-          ventana={patron}
           etiqueta={`Diapasón de la escala ${tonica} ${tipo}`}
-          obtenerMarcador={(cuerda, traste, nota) => {
+          obtenerMarcador={(_cuerda, _traste, nota) => {
             const marcador = notas.get(nota)
             if (!marcador) return null
-            const posicion = patron?.posiciones.find(p => p.cuerda === cuerda && p.traste === traste)
-            if (patron && !posicion) return null
-            const midi = exploracion?.sonando
             return {
               ...marcador,
-              sonando: midi != null && (posicion ? posicion.midi === midi : NOTAS[midi % 12] === nota),
               etiquetaIntervalo: vista.modo === 'Grados' ? marcador.intervalo : undefined,
               gradoDestacado: vista.gradosDestacados.includes(marcador.grado) ? marcador.grado : undefined,
             }
@@ -76,8 +72,8 @@ export default function EscalaDiagrama({ escala, onResaltado, exploracion }) {
         <div role="group" aria-label="Acordes de la escala" className="flex min-w-0 flex-[1_1_15rem] items-center gap-2">
           <SelectorAcordeEscala onAgregar={agregar} />
           {visibles.length > 0 && <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto p-0.5 [scrollbar-width:thin]">
-            {visibles.map(acorde => <span key={acorde.id} className={`inline-flex shrink-0 items-center rounded-lg border ${activo === acorde.id ? 'border-butter bg-teal text-butter' : 'border-borde bg-fondo text-butter-muted'}`}>
-              <button type="button" aria-pressed={activo === acorde.id} onClick={() => setSeleccionado(acorde.id)} className="min-h-11 rounded-l-lg px-3 text-sm hover:text-butter focus-visible:outline-2 focus-visible:outline-butter">{acorde.nombre}</button>
+            {visibles.map(acorde => <span key={acorde.id} className={`inline-flex shrink-0 items-center rounded-lg border ${seleccionado === acorde.id ? 'border-butter bg-teal text-butter' : 'border-borde bg-fondo text-butter-muted'}`}>
+              <button type="button" aria-pressed={seleccionado === acorde.id} onClick={() => setSeleccionado(acorde.id)} className="min-h-11 rounded-l-lg px-3 text-sm hover:text-butter focus-visible:outline-2 focus-visible:outline-butter">{acorde.nombre}</button>
               <button type="button" aria-label={`Quitar ${acorde.nombre} de la escala`} onClick={() => {
                 cambiarResaltado({ acordes: acordes.filter(actual => actual.id !== acorde.id), seleccionado: seleccionado === acorde.id ? null : seleccionado })
               }} className="flex min-h-11 min-w-8 items-center justify-center rounded-r-lg hover:text-butter focus-visible:outline-2 focus-visible:outline-butter"><X size={12} /></button>

@@ -14,7 +14,7 @@ function nombreTarjeta(tipo, datos) {
   return datos.nombre || 'Sin nombre'
 }
 
-function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, renderEscala, arrastreDesdeDiagrama, contextoArrastre, onMover }) {
+function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, contextoArrastre, onMover }) {
   const nombre = nombreTarjeta(tipo, datos)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, isOver } =
     useSortable({ id: datos.id, disabled, data: { tipo, nombre, ...contextoArrastre } })
@@ -45,17 +45,17 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, renderEscala, ar
       onMouseDown={arrastreDesdeDiagrama ? listeners?.onMouseDown : undefined}
       onTouchStart={arrastreDesdeDiagrama ? listeners?.onTouchStart : undefined}
     >
-      {tipo === 'escala' ? renderEscala?.(datos) ?? <EscalaDiagrama escala={datos} /> : <AcordeDiagrama acorde={datos} />}
+      {tipo === 'escala' ? <EscalaDiagrama escala={datos} onResaltado={onResaltado && (resaltado => onResaltado({ ...datos, resaltado }))} /> : <AcordeDiagrama acorde={datos} />}
     </div>
     {tipo === 'acorde' && <footer className="tarjeta-controles">{mover}{editar}{eliminar}</footer>}
   </article>
 }
 
-export function ListaTarjetasOrdenables({ tipo, items, disabled, onEditar, onEliminar, renderEscala, arrastreDesdeDiagrama, ocupada, contextoArrastre, onMover }) {
+export function ListaTarjetasOrdenables({ tipo, items, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, ocupada, contextoArrastre, onMover }) {
   return <SortableContext items={items} strategy={tipo === 'acorde' ? rectSortingStrategy : verticalListSortingStrategy}>
     <div role="group" aria-label={grupos[tipo]} aria-busy={ocupada} className={tipo === 'acorde' ? 'flex min-w-0 flex-wrap items-start gap-3' : 'flex min-w-0 flex-col gap-4'}>
       {items.map(datos => <Tarjeta key={datos.id} tipo={tipo} datos={datos} disabled={disabled}
-        onEditar={onEditar} onEliminar={onEliminar} renderEscala={renderEscala} arrastreDesdeDiagrama={arrastreDesdeDiagrama}
+        onEditar={onEditar} onEliminar={onEliminar} onResaltado={onResaltado} arrastreDesdeDiagrama={arrastreDesdeDiagrama}
         contextoArrastre={contextoArrastre} onMover={onMover}
       />)}
     </div>
@@ -63,7 +63,7 @@ export function ListaTarjetasOrdenables({ tipo, items, disabled, onEditar, onEli
 }
 
 /** Ordenamiento de las tarjetas dentro de su grupo. */
-export default function TarjetasOrdenables({ tipo, items, onReordenar, onEditar, onEliminar, renderEscala, disabled = false }) {
+export default function TarjetasOrdenables({ tipo, items, onReordenar, onEditar, onEliminar, onResaltado, disabled = false }) {
   const [pendientes, setPendientes] = useState(null)
   const [error, setError] = useState('')
   const guardando = useRef(false)
@@ -109,7 +109,7 @@ export default function TarjetasOrdenables({ tipo, items, onReordenar, onEditar,
       }}
     >
       <ListaTarjetasOrdenables tipo={tipo} items={visibles} disabled={disabled || Boolean(pendientes)}
-        onEditar={onEditar} onEliminar={onEliminar} renderEscala={renderEscala} ocupada={Boolean(pendientes)} />
+        onEditar={onEditar} onEliminar={onEliminar} onResaltado={onResaltado} ocupada={Boolean(pendientes)} />
     </DndContext>
   </div>
 }
