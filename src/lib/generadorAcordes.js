@@ -4,7 +4,7 @@ import { FORMULAS_ACORDES } from './formulasAcordes.js'
 
 const NATURALES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 const LETRAS = Object.keys(NATURALES)
-const MIDI_AL_AIRE = [64, 59, 55, 50, 45, 40]
+export const MIDI_AL_AIRE = [64, 59, 55, 50, 45, 40]
 export const ZONAS = { ABIERTA: [0, 4], MEDIA: [5, 9], AGUDA: [10, CANTIDAD_TRASTES], TODAS: [0, CANTIDAD_TRASTES] }
 export const GRUPOS_CUERDAS = { '1–2–3': [0, 1, 2], '2–3–4': [1, 2, 3], '3–4–5': [2, 3, 4], '4–5–6': [3, 4, 5] }
 export const GRUPOS_CUERDAS_4 = { '1–2–3–4': [0, 1, 2, 3], '2–3–4–5': [1, 2, 3, 4], '3–4–5–6': [2, 3, 4, 5] }
@@ -116,7 +116,7 @@ const FORMAS_CONOCIDAS = {
   maj7: [[0, 2, 1, 1, 0, 0], [null, 0, 2, 1, 2, 0], [null, 3, 2, 0, 0, 0], [null, null, 0, 2, 2, 2]],
 }
 
-function bonusFormaConocida(acorde, principal, completo) {
+function reconocerForma(acorde, principal, completo) {
   let abierta = false
   const indice = (FORMAS_CONOCIDAS[acorde.calidad] ?? []).findIndex(forma => {
     if (completo && principal.length !== forma.filter(n => n !== null).length) return false
@@ -131,7 +131,11 @@ function bonusFormaConocida(acorde, principal, completo) {
     return coincide
   })
   // Las cejillas E/A son más habituales y cómodas que trasladar C/G/D.
-  return indice < 0 ? 0 : abierta ? -3 : indice < 2 ? -2 : -1
+  return {
+    bonus: indice < 0 ? 0 : abierta ? -3 : indice < 2 ? -2 : -1,
+    // El orden coincide con las cinco referencias mayores de FORMAS_CONOCIDAS.
+    formaCaged: completo && acorde.calidad === '' ? ['E', 'A', 'C', 'G', 'D'][indice] : undefined,
+  }
 }
 
 export function evaluarDigitacion(notas) {
@@ -155,10 +159,11 @@ function evaluarPropuesta(acorde, notas, zona, completo = false) {
   const fisica = evaluarDigitacion(notas)
   const omitidas = notasOmitidas(acorde, notas)
   const distancia = Math.max(...notas.map(({ traste }) => Math.max(0, desde - traste, traste - hasta)))
-  const conocida = bonusFormaConocida(acorde, notas, completo)
+  const { bonus: conocida, formaCaged } = reconocerForma(acorde, notas, completo)
+  const perdida = perdidaMusical(acorde, notas)
   return {
-    ...fisica, omisiones: omitidas, distancia,
-    ranking: [omitidas.length, distancia, Number(fisica.compleja), perdidaMusical(acorde, notas),
+    ...fisica, omisiones: omitidas, distancia, perdida, conocida, formaCaged,
+    ranking: [omitidas.length, distancia, Number(fisica.compleja), perdida,
       completo ? conocida : 0, completo ? -notas.length : 0,
       fisica.dificultad + conocida * 3, fisica.ancla],
   }
@@ -212,7 +217,7 @@ function seleccionarPropuestas(resultados) {
     a.ancla - b.ancla || a.dificultad - b.dificultad || comparar(a, b))
 }
 
-function generarCompleto(acorde, zona) {
+function generarCompleto(acorde, zona, claseBajo, evitarDuplicarBajoAjeno) {
   const [preferidoDesde, preferidoHasta] = ZONAS[zona]
   const desde = Math.max(0, preferidoDesde - 2), hasta = Math.min(CANTIDAD_TRASTES, preferidoHasta + 2)
   const notasDisponibles = acorde.bajo && !acorde.notas.some(nota => nota.clase === acorde.bajo.clase)
@@ -238,6 +243,9 @@ function generarCompleto(acorde, zona) {
     if (clases.size < 3) return
     const ultima = principal.at(-1)
     if (acorde.bajo && ultima.clase !== acorde.bajo.clase) return
+    if (claseBajo != null && ultima.clase !== claseBajo) return
+    if (evitarDuplicarBajoAjeno && notasDisponibles !== acorde.notas &&
+      principal.slice(0, -1).some(n => n.clase === acorde.bajo.clase)) return
     const dedos = dedosNecesarios(principal)
     if (dedos > 4) return
     const notas = principal.map(nota => acorde.bajo && nota === ultima ? { ...nota, esBajo: true } : nota)
@@ -265,7 +273,7 @@ function combinaciones(candidatas, principal = []) {
   })
 }
 
-function sugerirTonica(acorde, principal, bajo, desde, hasta) {
+function sugerirTonica(acorde, principal, bajo, desde, hasta, claseBajo) {
   // La quinta omitida no justifica una sugerencia automática. Sólo se
   // completa una forma sin raíz, sin duplicar el bajo ni ocupar otra voz.
   const actuales = [...principal, ...(bajo ? [bajo] : [])]
@@ -279,7 +287,8 @@ function sugerirTonica(acorde, principal, bajo, desde, hasta) {
         return extension(notas) <= 4 && dedosNecesarios(notas) <= 4 &&
           Math.min(...principal.map((actual) => Math.abs(actual.traste - nota.traste))) <= 2 &&
           notas.every((actual, i) => i === 0 || notas[i - 1].midi > actual.midi) &&
-          (!bajo || nota.midi > bajo.midi)
+          (!bajo || nota.midi > bajo.midi) &&
+          (claseBajo == null || nota.midi > principal.at(-1).midi)
       })
   })
   candidatas.sort((a, b) => extension([...actuales, a]) - extension([...actuales, b]) || a.traste - b.traste || a.cuerda - b.cuerda)
@@ -323,10 +332,10 @@ function generarGrupo(acorde, grupo, zona, conBajo) {
   return resultados
 }
 
-export function generarPosiciones(acorde, { cuerdas = 'AUTO', cantidadCuerdas = 3, zona = 'TODAS', bajo = false, completo = false } = {}) {
+export function generarPosiciones(acorde, { cuerdas = 'AUTO', cantidadCuerdas = 3, zona = 'TODAS', bajo = false, completo = false, claseBajo, evitarDuplicarBajoAjeno = false } = {}) {
   const interpretado = typeof acorde === 'string' ? interpretarAcorde(acorde) : acorde
   if (!interpretado || !ZONAS[zona]) return []
-  if (completo) return generarCompleto(interpretado, zona)
+  if (completo) return generarCompleto(interpretado, zona, claseBajo, evitarDuplicarBajoAjeno)
   if (![3, 4].includes(cantidadCuerdas)) return []
   const conBajo = bajo || Boolean(interpretado.bajo)
   const grupos = cantidadCuerdas === 4 ? GRUPOS_CUERDAS_4 : GRUPOS_CUERDAS
@@ -337,9 +346,12 @@ export function generarPosiciones(acorde, { cuerdas = 'AUTO', cantidadCuerdas = 
     ? Object.values(grupos) : [grupos['1–2–3'], grupos['2–3–4']]
   const resultados = elegidos.flatMap(grupo => generarGrupo(interpretado, grupo, zona, conBajo))
   const [desde, hasta] = ZONAS[zona]
-  return seleccionarPropuestas(resultados).map(forma => ({
+  // Filtrar antes de recortar las seis alternativas permite buscar inversiones
+  // que no estarían presentes en la selección general.
+  const candidatas = claseBajo == null ? resultados : resultados.filter(p => inversion(p) === claseBajo)
+  return seleccionarPropuestas(candidatas).map(forma => ({
     ...forma,
-    opcional: sugerirTonica(interpretado, forma.principal, forma.bajo, Math.max(0, desde - 2), Math.min(CANTIDAD_TRASTES, hasta + 2)),
+    opcional: sugerirTonica(interpretado, forma.principal, forma.bajo, Math.max(0, desde - 2), Math.min(CANTIDAD_TRASTES, hasta + 2), claseBajo),
   }))
 }
 

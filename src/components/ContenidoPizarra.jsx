@@ -5,6 +5,7 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import BloqueMusical from './BloqueMusical'
+import ExploradorEscala from './ExploradorEscala'
 import TarjetasOrdenables, { ListaTarjetasOrdenables } from './TarjetasOrdenables'
 import { colocarAcordeEnBloque, columnaBloque, COLUMNAS_BLOQUES, moverBloque } from '../lib/bloquesPizarra'
 
@@ -140,6 +141,9 @@ export default function ContenidoPizarra({ pizarra, bloques, acordes, escalas, o
     </DndContext>
     {escalas.length > 0 && <TarjetasOrdenables tipo="escala" items={escalas} disabled={lecturaFallida}
       onReordenar={ordenados => reordenar('escala', ordenados)} onEditar={datos => onEditar('escala', datos)}
-      onEliminar={datos => onEliminar('escala', datos)} onResaltado={datos => guardar('escala', datos)} />}
+      onEliminar={datos => onEliminar('escala', datos)}
+      renderEscala={datos => <ExploradorEscala key={datos.tipo} escala={datos}
+        onGenerar={nombre => onEditar('generador', { nombre })}
+        onResaltado={resaltado => guardar('escala', { ...datos, resaltado })} />} />}
   </>
 }

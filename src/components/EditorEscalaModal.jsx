@@ -2,12 +2,15 @@ import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import EscalaDiagrama from './EscalaDiagrama'
 import { crearEscala, normalizarEscala, NOTAS, TIPOS_ESCALA, tituloEscala } from '../lib/escalas'
-import { claseDeNota } from '../lib/circuloQuintas'
+import { claseDeNota, mostrarNota } from '../lib/circuloQuintas'
+import { RAICES_ACORDES } from '../lib/catalogoAcordes'
 
-export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardando = false, errorGuardado = '' }) {
+export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardando = false, errorGuardado = '', pizarra = false }) {
   const [borrador, setBorrador] = useState(() =>
     normalizarEscala(escala ?? crearEscala())
   )
+  const equivalente = pizarra && borrador.tonica.length > 1 && RAICES_ACORDES.find(nota =>
+    nota !== borrador.tonica && claseDeNota(nota) === claseDeNota(borrador.tonica))
 
   function enviar(e) {
     e.preventDefault()
@@ -65,7 +68,7 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
             <legend className="mb-2 text-xs uppercase tracking-wide text-butter-muted">
               Escala o modo
             </legend>
-            <div className="grid grid-cols-5 gap-1 sm:gap-2">
+            <div className={pizarra ? 'grid grid-cols-3 gap-1 min-[28rem]:grid-cols-5 sm:gap-2' : 'grid grid-cols-5 gap-1 sm:gap-2'}>
               {TIPOS_ESCALA.map((tipo) => {
                 const seleccionado = borrador.tipo === tipo.valor
                 return (
@@ -74,7 +77,7 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
                     type="button"
                     aria-pressed={seleccionado}
                     onClick={() => setBorrador({ ...borrador, tipo: tipo.valor })}
-                    className={`rounded-lg border px-1 py-2.5 text-[10px] transition-colors sm:px-3 sm:text-sm ${
+                    className={`rounded-lg border px-1 py-2.5 ${pizarra ? 'text-xs' : 'text-[10px]'} transition-colors sm:px-3 sm:text-sm ${
                       seleccionado
                         ? 'border-teal bg-teal text-butter'
                         : 'border-borde bg-fondo text-butter-muted hover:border-teal hover:text-butter'
@@ -93,6 +96,10 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
             <p className="text-sm text-butter">
               {tituloEscala(borrador)}
             </p>
+            {equivalente && <button type="button" className="lab-posiciones"
+              onClick={() => setBorrador({ ...borrador, tonica: equivalente })}>
+              Ver como {mostrarNota(equivalente)}
+            </button>}
           </div>
           <EscalaDiagrama escala={borrador} />
         </div>

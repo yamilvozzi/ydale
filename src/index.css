@@ -109,15 +109,16 @@ body {
 @media (max-width: 39.999rem) {
   .pizarra-funciones > button { gap: 0.25rem; padding: 0.375rem 0.25rem; font-size: 0.8125rem; line-height: 1.15; white-space: normal; }
   .pizarra-funciones > button > svg { width: 14px; height: 14px; }
-  .pizarra-funciones > button:first-child { font-size: 0.6875rem; letter-spacing: 0.02em; }
-  .pizarra-funciones > button:last-child { grid-column: 2; }
-  .pizarra-utilidades { gap: 0.375rem; }
+  .pizarra-utilidades { gap: 0.375rem; width: min(100%, 26rem); justify-content: space-between; }
+  .pizarra-utilidades > button { padding-inline: 0.4rem; font-size: 0.8125rem; gap: 0.25rem; }
+  .pizarra-vaciado > button { width: 44px; }
+  .pizarra-vaciado span { display: none; }
   .pizarra-transposicion > button { min-width: 2.5rem; }
 }
 @media (min-width: 40rem) {
   .tema-identidad { grid-template-columns: 6rem minmax(0, 1fr) 6rem; }
   .pizarra-funciones { display: contents; }
-  .pizarra-utilidades { display: contents; }
+  .pizarra-utilidades { padding: 0; border: 0; }
   .pizarra-transposicion { border-left: 1px solid var(--color-borde); padding-left: 0.5rem; }
   .pizarra-vaciado { border-left: 1px solid var(--color-borde); padding-left: 0.5rem; }
 }
@@ -575,7 +576,7 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 /* Sólo los títulos principales de los modales; conserva tipografía y medidas. */
 .modal-titulo { color: var(--color-butter); text-transform: uppercase; }
 .circulo-modal-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.circulo-modal-pie { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; text-align: center; }
+.circulo-modal-pie { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
 .circulo-quintas {
   position: relative;
   container-type: inline-size;
@@ -614,7 +615,8 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 .circulo-centro h3 { font-size: clamp(18px, 4.3cqw, 30px); line-height: 1.15; }
 .circulo-centro h3 span { display: block; font-size: clamp(10px, 1.9cqw, 14px); letter-spacing: 0.14em; margin-top: 0.3em; }
 .circulo-relativa { margin-top: 0.65em; font-size: clamp(11px, 2.1cqw, 16px); color: var(--color-butter-muted); }
-.circulo-relativa strong { font-weight: 400; color: var(--color-butter); }
+.circulo-relativa strong { font-weight: 400; color: var(--color-butter); text-decoration: underline; text-underline-offset: 3px; }
+.circulo-relativa { padding: 0.25em 0.75em; border-radius: 0.5rem; background: var(--color-fondo); cursor: pointer; }
 .circulo-acordes { display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqw; margin: 2cqw 0 1.5cqw; }
 .circulo-acordes li { display: flex; flex-direction: column; justify-content: center; width: calc((100% - 3cqw) / 4); min-height: 8cqw; border-radius: 0.4rem; background: var(--sector-fondo); border: 1px solid transparent; }
 .circulo-acordes li.circulo-nivel-tonica { border-color: var(--color-butter-muted); }
@@ -629,13 +631,13 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 }
 @media (min-width: 40rem) {
   .circulo-modal { width: min(calc(100% - 3rem), 56rem); max-height: calc(100dvh - 3rem); padding: 1.25rem; }
-  .circulo-quintas { width: min(100%, max(22rem, calc(100dvh - 13rem))); }
+  .circulo-quintas { width: min(100%, max(22rem, calc(100dvh - 15rem))); }
 }
 @media (min-width: 40rem) and (max-height: 32rem) {
   .circulo-modal { display: grid; grid-template-columns: minmax(12rem, 1fr) auto; gap: 1rem; }
   .circulo-modal-cabecera { align-self: start; align-items: start; }
   .circulo-modal-pie { grid-column: 1; align-self: end; }
-  .circulo-quintas { grid-column: 2; grid-row: 1 / span 2; width: min(52vw, calc(100dvh - 6rem)); margin: 0; }
+  .circulo-quintas { grid-column: 2; grid-row: 1 / span 2; width: min(52vw, max(18.5rem, calc(100dvh - 6rem))); margin: 0; }
 }
 
 @media (min-width: 40rem) {

@@ -10,7 +10,23 @@
 
 ## Pizarra
 
-`+ Escala` usa el editor y diapasón actuales. `+ Acorde` permite dibujar directamente en el editor manual. `Generador` abre el generador y ELEGIR transfiere la posición al editor manual. Los bloques aparecen arriba, los acordes sueltos en el medio y las escalas abajo. Los diagramas conservan sus componentes y proporciones. Se pueden editar y eliminar individualmente. Las confirmaciones de eliminación y VACIAR PIZARRA muestran la pregunta como título y los botones de cancelar/eliminar.
+`+ Escala` abre el editor. Al elegir una tónica alterada, **Ver como** permite cambiar su escritura enarmónica. `+ Acorde` abre el editor manual. En `Generador`, **Agregar** guarda la posición y **Editar** la lleva al editor manual. Los bloques aparecen arriba, los acordes sueltos en el medio y las escalas abajo. Se pueden editar y eliminar individualmente.
+
+### Exploración libre y escalas guardadas
+
+Cuando la Pizarra está vacía, **Exploración libre** permite cambiar la tónica y el tipo de escala, probar posiciones y escuchar sin crear elementos. **Agregar escala** incorpora la escala y sus chips al borrador. Si agregás solamente una digitación desde el generador, se guarda sólo ese acorde.
+
+En cada escala de siete notas, elegí **Tríadas** o **Séptimas** y tocá un grado. La fila muestra las notas del acorde con sus intervalos respecto de la tónica de la escala. El gráfico atenúa el resto. Volvé a pulsar ese grado para regresar a la vista anterior o tocá el gráfico para limpiar la selección. **Posiciones** abre el generador con el cifrado elegido. En tonalidades con doble alteración en la raíz del acorde, se usa su equivalente en el generador.
+
+**Todo el diapasón** permite pasar a siete patrones de tres notas por cuerda en los modos o cinco cajas de dos notas por cuerda en las pentatónicas. El intervalo y la nota identifican el comienzo en la sexta cuerda. Cada posición se encuadra con sus trastes reales, incluso más allá del 15. En blues se conserva el mapa completo con la quinta disminuida. Las vistas, los grados diatónicos y el audio son temporales. El formato de guardado, los chips manuales, la impresión y el contenido de Repertorio se mantienen.
+
+El botón de reproducción usa sonido sintetizado local. Con el mapa completo recorre una octava y con un patrón recorre las alturas del dibujo, de grave a agudo. Si hay un acorde activo, suenan sólo las notas destacadas. Por ejemplo, probá B7 en E menor natural para ver el D♯ fuera de la escala. El generador permite escuchar las voces reales de una posición juntas, sin la tónica opcional.
+
+### Posiciones e inversiones
+
+El selector de bajo filtra **antes** de limitar las alternativas. La ficha indica la nota más grave, la inversión si corresponde y las voces en orden ascendente. Al elegir un bajo distinto de la fundamental, el cifrado guardado lo incluye, por ejemplo Dm7/F. Los cifrados con barra ya fijan el bajo. El interruptor BAJO agrega una voz grave independiente en las posiciones reducidas.
+
+La selección prioriza la zona, evita anteponer extensiones amplias y compara las omisiones, las formas conocidas y la dificultad estimada. Las formas mayores completas que coinciden con las referencias móviles C, A, G, E o D se identifican como CAGED. La etiqueta describe la forma, aunque el acorde suene en otra tonalidad.
 
 `+ Bloque` crea un bloque en la columna izquierda. Arrastrá la agarradera del bloque para reordenarlo o cambiarlo de columna. El menú de tres puntos ofrece las mismas acciones sin arrastrar. En pantallas angostas y al imprimir se lee primero la columna izquierda y luego la derecha. El proyecto guarda la columna de cada bloque y el orden dentro de ella.
 
@@ -29,8 +45,10 @@ diatónicos y el disminuido tienen distintas jerarquías visuales. El centro
 muestra los siete grados y acordes, la relativa y, si hay espacio, la armadura.
 F♯/G♭ y D♯m/E♭m permiten alternar su escritura enarmónica desde el pie del modal.
 
-La selección sólo vive en el estado del modal: comienza en C mayor al abrir,
-no agrega elementos a la pizarra y no escribe en localStorage ni Supabase.
+La consulta comienza en C mayor. Pulsá la relativa del centro para alternar
+entre ambas tonalidades y compará las notas del pie. La consulta es temporal.
+**Agregar escala** lleva la tonalidad al borrador local. Si ya está presente
+con la misma grafía, **Ver escala** enfoca la tarjeta sin duplicarla.
 Se puede cerrar con el botón o Escape; el foco vuelve al botón de apertura.
 Los sectores admiten toque, clic, Tab, Enter y espacio. En pantallas bajas y
 anchas el encabezado queda al costado para conservar visible el círculo.
@@ -186,7 +204,7 @@ La biblioteca es compartida. Los roles `anon` y `authenticated` pueden leer las 
 2. Configurar `.env` a partir de `.env.example` con las variables existentes: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_APP_PIN`. No se requieren variables nuevas.
 3. Ejecutar `npm run dev` y abrir el URL indicado por Vite, normalmente `http://localhost:5173`. Ingresar el PIN configurado.
 4. Abrir REPERTORIO, buscar y abrir un tema existente, comprobar sus pestañas y volver al listado y luego a Inicio. No hace falta modificar ni eliminar temas para comprobar la navegación.
-5. Abrir PIZARRA y agregar un acorde desde Generador, dos escalas diferentes y otro acorde con + Acorde. Comprobar su edición, que las escalas estén arriba y los acordes se distribuyan en filas debajo.
+5. Abrir PIZARRA y agregar un acorde desde Generador, dos escalas diferentes y otro acorde con + Acorde. Comprobar su edición y que los acordes aparezcan en filas sobre las escalas.
 6. Recargar la página; cerrar y volver a abrir el mismo URL. Confirmar que el contenido se conserva.
 7. Eliminar un elemento y verificar que los demás siguen presentes. Probar CANCELAR en VACIAR PIZARRA y luego confirmar el vaciado; recargar para verificarlo.
 8. Revisar a ancho móvil y desktop. Los gráficos mantienen sus proporciones y permiten desplazarse horizontalmente.

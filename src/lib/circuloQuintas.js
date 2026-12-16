@@ -25,6 +25,15 @@ export const claseDeNota = (nota) => ((NATURALES[nota[0]] + alteracion(nota)) % 
 export const mostrarNota = (nota) => nota.replaceAll('#', '♯').replaceAll('b', '♭')
 export const nombreAcorde = (tonica, modo) => mostrarNota(tonica) + (modo === 'menor' ? 'm' : modo === 'disminuido' ? '°' : '')
 
+// Al encadenar quintas puede aparecer una raíz como F##. La tarjeta de
+// escala admite una alteración, así que se abre en la grafía equivalente
+// del mismo sector, sin modificar la escritura del grado de origen.
+export function seleccionCirculo({ tonica, modo }) {
+  if (tonica.length <= 2) return { tonica, modo }
+  const par = TONALIDADES_CIRCULO.find(item => claseDeNota(item[modo]) === claseDeNota(tonica))
+  return { tonica: par[modo], modo }
+}
+
 export function calcularTonalidad(tonica, modo) {
   const armadura = ARMADURAS_MAYORES[tonica[0]] + 7 * alteracion(tonica) - (modo === 'menor' ? 3 : 0)
   const orden = armadura < 0 ? BEMOLES : SOSTENIDOS

@@ -3,6 +3,8 @@ import { useState } from 'react'
 import EncabezadoSeccion from '../components/EncabezadoSeccion'
 import BotonAccionEncabezado, { BotonExportarPDF } from '../components/BotonAccionEncabezado'
 import EditorEscalaModal from '../components/EditorEscalaModal'
+import { PruebaEscala } from '../components/ExploradorEscala'
+import './pizarra.css'
 import ContenidoPizarra from '../components/ContenidoPizarra'
 import GeneradorAcordesModal from '../components/GeneradorAcordesModal'
 import EditorAcordeModal from '../components/EditorAcordeModal'
@@ -41,7 +43,23 @@ export default function Pizarra() {
   const [exportar, setExportar] = useState(null)
 
   function alGuardar(tipo, datos) {
-    if (guardar(tipo, datos)) setEditor(null)
+    if (!guardar(tipo, datos)) return
+    setEditor(null)
+    if (tipo === 'escala' && !datos.id) mostrarEscala(escalas.length)
+  }
+
+  function mostrarEscala(indice) {
+    requestAnimationFrame(() => {
+      const tarjeta = document.querySelectorAll('.pizarra .tarjeta-escala')[indice]
+      tarjeta?.scrollIntoView({ block: 'nearest' })
+      tarjeta?.querySelector('.lab-selector, .lab-escuchar')?.focus({ preventScroll: true })
+    })
+  }
+
+  function desdeCirculo(escala, indice) {
+    if (indice < 0 && !guardar('escala', escala)) return
+    setCirculoAbierto(false)
+    mostrarEscala(indice < 0 ? escalas.length : indice)
   }
 
   function pedirVaciado() {
@@ -68,14 +86,13 @@ export default function Pizarra() {
   }
 
   return (
-    <main className="flex min-h-dvh w-full flex-col px-4 py-6 sm:px-6">
+    <main className="pizarra flex min-h-dvh w-full flex-col px-4 py-6 sm:px-6">
       <EncabezadoSeccion titulo="PIZARRA" compacto acciones={<>
         <BotonAccionEncabezado icono={FolderOpen} etiqueta="Abrir pizarra" onClick={() => setBibliotecaAbierta(true)} />
         <BotonAccionEncabezado icono={Save} etiqueta="Guardar pizarra" disabled={lecturaFallida || (!proyecto && !pendiente)} onClick={() => setModalProyecto({ modo: 'guardar' })} />
       </>} />
       <div className="pizarra-herramientas border-b border-butter-muted pb-3">
         <div role="group" aria-label="Funciones de pizarra" className="pizarra-funciones">
-          <button type="button" disabled={lecturaFallida} onClick={() => setRepertorioAbierto(true)} className="boton-funcion flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs tracking-wide"><BookOpen size={17} /> REPERTORIO</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'escala' })} aria-label="+ Escala" className={botonAgregar}><Plus size={17} /> Escala</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'bloque' })} aria-label="+ Bloque" className={botonAgregar}><Plus size={17} /> Bloque</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'acorde' })} aria-label="+ Acorde" className={botonAgregar}><Plus size={17} /> Acorde</button>
@@ -84,6 +101,7 @@ export default function Pizarra() {
           <button type="button" onClick={() => setTapAbierto(true)} className={botonAgregar}><Timer size={17} /> Tap Tempo</button>
         </div>
         <div className="pizarra-utilidades">
+          <button type="button" disabled={lecturaFallida} onClick={() => setRepertorioAbierto(true)} aria-label="Cargar desde Repertorio" title="Cargar desde Repertorio" className={botonAgregar}><BookOpen size={17} /> Repertorio</button>
           <div role="group" aria-label="Transposición global" className="pizarra-transposicion">
             <button type="button" disabled={lecturaFallida || !elementos.length} onClick={() => transponer(-1)}
               aria-label="Bajar toda la pizarra un semitono" title="Bajar todo un semitono"
@@ -99,11 +117,11 @@ export default function Pizarra() {
             >+1</button>
           </div>
           <div className="pizarra-vaciado">
-            <button type="button" disabled={!elementos.length && !proyecto && !lecturaFallida && !desplazamiento} onClick={pedirVaciado} className="boton-funcion boton-funcion-destructiva flex items-center gap-2 rounded-lg px-2.5 py-2.5 text-xs"><Trash2 size={16} /> VACIAR PIZARRA</button>
+            <button type="button" disabled={!elementos.length && !proyecto && !lecturaFallida && !desplazamiento} onClick={pedirVaciado} aria-label="Vaciar pizarra" title="Vaciar pizarra" className="boton-funcion boton-funcion-destructiva flex items-center gap-2 rounded-lg px-2.5 py-2.5 text-xs"><Trash2 size={16} /><span>Vaciar</span></button>
           </div>
         </div>
       </div>
-      <div className="mt-3 flex min-w-0 flex-col gap-5">
+      <div className="pizarra-contenido mt-3 flex min-w-0 flex-col gap-5">
       {(proyecto || pendiente) && <div className="flex min-w-0 items-center justify-between gap-2">
         <p role="status" className="min-w-0 break-words text-sm text-butter-muted">
           {proyecto ? <>{proyecto.titulo}{pendiente ? ' · Cambios sin guardar' : ' · Guardada'}</> : 'Borrador local · Cambios sin guardar'}
@@ -113,20 +131,23 @@ export default function Pizarra() {
         </div>}
       </div>}
       {error && !editor && !repertorioAbierto && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
-      {!elementos.length && !lecturaFallida && <p className="text-sm italic text-butter-muted">Pizarra vacía.</p>}
+      {!elementos.length && !lecturaFallida && <PruebaEscala onAgregar={datos => alGuardar('escala', datos)}
+        onGenerar={nombre => setEditor({ tipo: 'generador', datos: { nombre } })} />}
       <ContenidoPizarra pizarra={pizarra} bloques={bloques} acordes={acordes} escalas={escalas}
         onEditar={(tipo, datos) => setEditor({ tipo, datos })}
         onEliminar={(tipo, datos) => setConfirmacion({ elemento: { tipo, datos } })} />
       {editor?.tipo === 'bloque' && <ModalBloqueMusical onGuardar={datos => guardar('bloque', datos)} onCerrar={() => setEditor(null)} error={error} />}
-      {editor?.tipo === 'escala' && <EditorEscalaModal key={editor.datos?.id ?? 'nueva'} escala={editor.datos} onCerrar={() => setEditor(null)} onGuardar={(datos) => alGuardar('escala', datos)} errorGuardado={error} />}
+      {editor?.tipo === 'escala' && <EditorEscalaModal pizarra key={editor.datos?.id ?? 'nueva'} escala={editor.datos} onCerrar={() => setEditor(null)} onGuardar={(datos) => alGuardar('escala', datos)} errorGuardado={error} />}
       {editor?.tipo === 'generador' && <GeneradorAcordesModal
+        pizarra nombreInicial={editor.datos?.nombre}
         onCerrar={() => setEditor(null)}
         onElegir={(datos) => alGuardar('acorde', datos)}
         onEditar={(datos) => setEditor({ tipo: 'acorde', datos: { ...datos, esNuevo: true } })}
         errorGuardado={error}
       />}
       {editor?.tipo === 'acorde' && <EditorAcordeModal key={editor.datos?.id ?? 'nuevo'} acorde={editor.datos} onCerrar={() => setEditor(null)} onGuardar={(datos) => alGuardar('acorde', datos)} errorGuardado={error} />}
-      {circuloAbierto && <CirculoQuintasModal onCerrar={() => setCirculoAbierto(false)} />}
+      {circuloAbierto && <CirculoQuintasModal onCerrar={() => setCirculoAbierto(false)}
+        escalas={escalas} onUsar={desdeCirculo} disabled={lecturaFallida} error={error} />}
       {tapAbierto && <TapTempoModal onCerrar={() => setTapAbierto(false)} />}
       {repertorioAbierto && <RepertorioPizarraModal onCerrar={() => setRepertorioAbierto(false)} onCargar={cargarDesdeRepertorio} contieneElementos={elementos.length > 0 && !pendiente} errorGuardado={error} />}
       {bibliotecaAbierta && <BibliotecaPizarrasModal onCerrar={() => setBibliotecaAbierta(false)} onAbrir={pedirApertura}

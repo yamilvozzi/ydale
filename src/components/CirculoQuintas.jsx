@@ -12,6 +12,7 @@ function sector(indice, interior, exterior) {
 }
 
 export default function CirculoQuintas({ tonalidad, onSeleccionar }) {
+  const relativa = tonalidad.acordes[tonalidad.modo === 'mayor' ? 5 : 2]
   return (
     <div className="circulo-quintas">
       <svg viewBox="0 0 640 640" className="circulo-quintas-svg" role="group" aria-label="Tonalidades mayores en el anillo exterior y menores en el interior">
@@ -39,7 +40,10 @@ export default function CirculoQuintas({ tonalidad, onSeleccionar }) {
       </svg>
       <div className="circulo-centro" aria-live="polite" aria-atomic="true">
         <h3>{mostrarNota(tonalidad.tonica)} <span>{tonalidad.modo === 'mayor' ? 'MAYOR' : 'MENOR'}</span></h3>
-        <p className="circulo-relativa">Relativa: <strong>{tonalidad.relativa}</strong></p>
+        <button type="button" className="circulo-relativa"
+          onClick={() => onSeleccionar({ tonica: relativa.tonica, modo: relativa.modo })}>
+          Relativa <strong>{tonalidad.relativa}</strong>
+        </button>
         <ol className="circulo-acordes" aria-label="Acordes diatónicos">
           {tonalidad.acordes.map((acorde) => <li key={acorde.grado} className={`circulo-modo-${acorde.modo} circulo-nivel-${acorde.nivel}`}>
             <span>{acorde.grado}</span><strong>{acorde.nombre}</strong>

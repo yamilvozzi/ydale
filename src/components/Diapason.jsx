@@ -8,29 +8,31 @@ import {
 } from '../lib/escalas'
 
 /** Geometría compartida por escalas y propuestas de acordes. */
-export default function Diapason({ etiqueta, obtenerMarcador = () => null }) {
-  const trastes = Array.from({ length: CANTIDAD_TRASTES }, (_, indice) => indice + 1)
+export default function Diapason({ etiqueta, obtenerMarcador = () => null, ventana }) {
+  const inicio = Math.max(1, ventana?.inicio ?? 1)
+  const trastes = Array.from({ length: (ventana?.fin ?? CANTIDAD_TRASTES) - inicio + 1 }, (_, indice) => indice + inicio)
+  const columnas = ventana ? { gridTemplateColumns: `2rem repeat(${trastes.length}, minmax(1.875rem, 1fr))` } : undefined
 
   return (
     <div
-      className="w-full min-w-[760px] pb-3"
+      className={ventana ? 'mx-auto w-full max-w-xl pb-3' : 'w-full min-w-[760px] pb-3'}
       aria-label={etiqueta}
     >
-      <div className="mb-6 grid grid-cols-[2.75rem_repeat(15,minmax(2.25rem,1fr))]">
+      <div style={columnas} className="mb-6 grid grid-cols-[2.75rem_repeat(15,minmax(2.25rem,1fr))]">
         <div />
         {trastes.map((traste) => (
           <div
             key={traste}
             className="-translate-y-1 text-center text-sm font-bold text-butter sm:text-base"
           >
-            {TRASTES_DE_REFERENCIA.includes(traste) ? traste : null}
+            {ventana || TRASTES_DE_REFERENCIA.includes(traste) ? traste : null}
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-[2.75rem_repeat(15,minmax(2.25rem,1fr))]">
+      <div style={columnas} className="grid grid-cols-[2.75rem_repeat(15,minmax(2.25rem,1fr))]">
         {AFINACION.map((notaAlAire, cuerda) => {
-          const marcadorAbierto = obtenerMarcador(cuerda, 0, notaAlAire)
+          const marcadorAbierto = ventana?.inicio > 0 ? null : obtenerMarcador(cuerda, 0, notaAlAire)
           const notaAbiertaPertenece = Boolean(marcadorAbierto)
           const esTonicaAbierta = marcadorAbierto?.esTonica
           const esNotaBluesAbierta = marcadorAbierto?.esNotaBlues
@@ -40,6 +42,7 @@ export default function Diapason({ etiqueta, obtenerMarcador = () => null }) {
             <div key={`${notaAlAire}-${cuerda}`} className="contents">
               <div
                 className={`relative ${altoFila}`}
+                data-sonando={marcadorAbierto?.sonando || undefined}
                 aria-label={`Cuerda ${cuerda + 1}, ${marcadorAbierto?.nota ?? notaAlAire} al aire${marcadorAbierto?.etiquetaIntervalo ? `, grado ${marcadorAbierto.etiquetaIntervalo}` : ''}${marcadorAbierto?.esBajo ? ', bajo' : ''}${marcadorAbierto?.esOpcional ? ', opcional' : ''}${
                   notaAbiertaPertenece
                     ? esTonicaAbierta
@@ -50,7 +53,9 @@ export default function Diapason({ etiqueta, obtenerMarcador = () => null }) {
                     : ''
                 }`}
               >
-                <LineasDiapason />
+                {ventana?.inicio > 0
+                  ? <span className="diagrama-marcador text-xs text-butter-muted">{notaAlAire}</span>
+                  : <LineasDiapason />}
                 {notaAbiertaPertenece && (
                   <MarcadorNota
                     nota={marcadorAbierto.etiquetaIntervalo ?? marcadorAbierto.nota ?? notaAlAire}
@@ -73,6 +78,7 @@ export default function Diapason({ etiqueta, obtenerMarcador = () => null }) {
                 return (
                   <div
                     key={traste}
+                    data-sonando={marcador?.sonando || undefined}
                     aria-label={`Cuerda ${cuerda + 1}, traste ${traste}, ${marcador?.nota ?? nota}${marcador?.etiquetaIntervalo ? `, grado ${marcador.etiquetaIntervalo}` : ''}${marcador?.esBajo ? ', bajo' : ''}${marcador?.esOpcional ? ', opcional' : ''}${
                       pertenece
                         ? esTonica
