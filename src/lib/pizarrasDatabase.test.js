@@ -88,7 +88,10 @@ test('SQL y repositorio de pizarras: CRUD, copias fieles, orden, conflictos y pe
     const original = contenidoMusical()
     const bloque = { ...configurarBloque(null, { titulo: 'Intro', cantidad: 4, repeticiones: 2 }), columna: 'derecha' }
     const conDigitacion = insertarAcordeBloque(bloque, 1, original.elementos[1].datos)
-    const base = ponerElemento(original, 'bloque', insertarAcordeBloque(conDigitacion, 2, 'Bm7(b5)'))
+    const conBloque = ponerElemento(original, 'bloque', insertarAcordeBloque(conDigitacion, 2, 'Bm7(b5)'))
+    const base = ponerElemento(conBloque, 'arpegio', {
+      id: 'arpegio', tonica: 'A', calidad: '7', escalaReferencia: { tonica: 'D', tipo: 'mayor' },
+    })
     const ficha = { id: randomUUID(), titulo: ' Estudio ', fecha: '' }
     const creada = await biblioteca.crear(ficha, base)
     assert.equal(creada.titulo, 'Estudio')
@@ -98,7 +101,10 @@ test('SQL y repositorio de pizarras: CRUD, copias fieles, orden, conflictos y pe
     await assert.rejects(db.exec("update pizarras set titulo = 'Acceso directo'"), { code: '42501' })
 
     const fichaVariante = { id: randomUUID(), titulo: 'Variante', fecha: '2026-11-11' }
-    const editada = ponerElemento(base, 'escala', { id: 'escala', tonica: 'Gb', tipo: 'lidio' })
+    const conEscalaEditada = ponerElemento(base, 'escala', { id: 'escala', tonica: 'Gb', tipo: 'lidio' })
+    const editada = ponerElemento(conEscalaEditada, 'arpegio', {
+      id: 'arpegio', tonica: 'B', calidad: 'dim7', escalaReferencia: { tonica: 'B', tipo: 'menor' },
+    })
     const variante = await biblioteca.crear(fichaVariante, editada)
     assert.deepEqual((await biblioteca.leer(creada.id)).contenido, base)
     assert.deepEqual((await biblioteca.leer(variante.id)).contenido, editada)

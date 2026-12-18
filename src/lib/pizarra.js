@@ -1,14 +1,24 @@
 import { normalizarEscala } from './escalas.js'
 import { normalizarAcorde } from './notasConAcordes.js'
+import { normalizarArpegio } from './arpegios.js'
 import { transponerNota, transponerDiagrama, transponerNombreAcorde } from './transposicion.js'
 import { conSeccionesBloque, normalizarBloque, seccionesBloque } from './bloquesPizarra.js'
 
 export const CLAVE_PIZARRA = 'ydaaaale_pizarra_v1'
+export const TIPOS_DIAPASON_PIZARRA = ['escala', 'arpegio']
+const tiposPizarra = new Set([...TIPOS_DIAPASON_PIZARRA, 'acorde', 'bloque'])
 export const pizarraVacia = () => ({ version: 1, elementos: [] })
 export const desplazamientoPizarra = pizarra => pizarra.desplazamiento ?? 0
 
 function transponerElemento({ tipo, datos }, semitonos) {
-  if (tipo === 'escala') return { ...datos, tonica: transponerNota(datos.tonica, semitonos) }
+  if (TIPOS_DIAPASON_PIZARRA.includes(tipo)) {
+    const referencia = tipo === 'arpegio' && datos.escalaReferencia
+    return {
+      ...datos,
+      tonica: transponerNota(datos.tonica, semitonos),
+      ...(referencia ? { escalaReferencia: { ...referencia, tonica: transponerNota(referencia.tonica, semitonos) } } : {}),
+    }
+  }
   if (tipo === 'bloque') return conSeccionesBloque(datos, seccionesBloque(datos).map(acordes =>
     acordes.map(entrada => ({
       ...entrada,
@@ -48,6 +58,7 @@ export function leerPizarra(storage) {
 function normalizarElemento(tipo, datos) {
   if (tipo === 'acorde') return normalizarAcorde(datos)
   if (tipo === 'bloque') return normalizarBloque(datos)
+  if (tipo === 'arpegio') return normalizarArpegio(datos)
   const escala = normalizarEscala(datos)
   const acordes = Array.isArray(datos.resaltado?.acordes) ? datos.resaltado.acordes.filter(acorde =>
     typeof acorde?.id === 'string' && typeof acorde.nombre === 'string' && typeof acorde.tonica === 'string' && /^[A-G][#b]?$/.test(acorde.tonica),
@@ -65,7 +76,7 @@ export function normalizarPizarra(datos) {
     version: 1,
     ...(datos.desplazamiento ? { desplazamiento: datos.desplazamiento } : {}),
     elementos: datos.elementos.map((elemento) => {
-      if (!elemento || !['escala', 'acorde', 'bloque'].includes(elemento.tipo) || !elemento.datos ||
+      if (!elemento || !tiposPizarra.has(elemento.tipo) || !elemento.datos ||
           typeof elemento.datos.id !== 'string' || !elemento.datos.id || ids.has(elemento.datos.id)) {
         throw new Error('Elemento de pizarra inválido')
       }

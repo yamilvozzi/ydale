@@ -1,19 +1,17 @@
-import Diapason from './Diapason'
+import GraficoDiapason from './GraficoDiapason'
 import { X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import SelectorAcordeEscala from './SelectorAcordeEscala'
 import { obtenerMarcadoresEscalaConAcorde } from '../lib/resaltadoEscala'
 import { claseDeNota } from '../lib/circuloQuintas'
 import { transponerNombreAcorde } from '../lib/transposicion'
+import { patronesCagedEscala } from '../lib/cagedEscalas'
+import { CANTIDAD_TRASTES, TRASTES_DIAPASON_COMPLETO } from '../lib/escalas'
 
 const resaltadoVacio = { acordes: [], seleccionado: null }
-const vistaPredeterminada = { modo: 'Notas', gradosDestacados: [] }
-const gradosResaltables = [3, 5, 7]
 
-export default function EscalaDiagrama({ escala, onResaltado }) {
+export default function EscalaDiagrama({ escala, onResaltado, conPatrones = false }) {
   const { tonica, tipo } = escala
-  const claveEscala = `${tonica}:${tipo}`
-  const [vista, setVista] = useState(() => ({ claveEscala, ...vistaPredeterminada }))
   const [resaltadoLocal, setResaltadoLocal] = useState(resaltadoVacio)
   const { acordes, seleccionado } = onResaltado ? escala.resaltado ?? resaltadoVacio : resaltadoLocal
   const cambiarResaltado = onResaltado ?? setResaltadoLocal
@@ -29,17 +27,9 @@ export default function EscalaDiagrama({ escala, onResaltado }) {
     () => obtenerMarcadoresEscalaConAcorde(tonica, tipo, nombreSeleccionado),
     [tonica, tipo, nombreSeleccionado],
   )
-  if (vista.claveEscala !== claveEscala) setVista({ claveEscala, ...vistaPredeterminada })
-  const gradosPresentes = new Set([...notas.values()].map(({ grado }) => grado))
-
-  function alternarGrado(grado) {
-    setVista(actual => ({
-      ...actual,
-      gradosDestacados: actual.gradosDestacados.includes(grado)
-        ? actual.gradosDestacados.filter(destacado => destacado !== grado)
-        : [...actual.gradosDestacados, grado],
-    }))
-  }
+  const cantidadTrastes = conPatrones ? TRASTES_DIAPASON_COMPLETO : CANTIDAD_TRASTES
+  const patrones = useMemo(() => conPatrones ? patronesCagedEscala(tonica, tipo, cantidadTrastes) : null,
+    [conPatrones, tonica, tipo, cantidadTrastes])
 
   function agregar(nombre) {
     if (visibles.some(acorde => acorde.nombre === nombre)) return
@@ -47,28 +37,10 @@ export default function EscalaDiagrama({ escala, onResaltado }) {
   }
 
   return (
-    <div className="escala-diagrama">
-      <div className="escala-grafico rounded-lg focus-visible:outline-2 focus-visible:outline-butter"
-        role="button" tabIndex={0} aria-label="Mostrar todas las notas de la escala" aria-pressed={!nombreSeleccionado}
-        onClick={() => setSeleccionado(null)}
-        onKeyDown={evento => {
-          if (['Enter', ' ', 'Escape'].includes(evento.key)) { evento.preventDefault(); setSeleccionado(null) }
-        }}
-      >
-        <Diapason
-          etiqueta={`Diapasón de la escala ${tonica} ${tipo}`}
-          obtenerMarcador={(_cuerda, _traste, nota) => {
-            const marcador = notas.get(nota)
-            if (!marcador) return null
-            return {
-              ...marcador,
-              etiquetaIntervalo: vista.modo === 'Grados' ? marcador.intervalo : undefined,
-              gradoDestacado: vista.gradosDestacados.includes(marcador.grado) ? marcador.grado : undefined,
-            }
-          }}
-        />
-      </div>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-borde pt-3">
+    <GraficoDiapason claveVista={`${tonica}:${tipo}`} etiqueta={`Diapasón de la escala ${tonica} ${tipo}`}
+      etiquetaVisualizacion="Visualización de la escala" notas={notas} patrones={patrones} cantidadTrastes={cantidadTrastes}
+      acordeActivo={nombreSeleccionado} onQuitarAcorde={() => setSeleccionado(null)}>
+      {() => (
         <div role="group" aria-label="Acordes de la escala" className="flex min-w-0 flex-[1_1_15rem] items-center gap-2">
           <SelectorAcordeEscala onAgregar={agregar} />
           {visibles.length > 0 && <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto p-0.5 [scrollbar-width:thin]">
@@ -80,23 +52,7 @@ export default function EscalaDiagrama({ escala, onResaltado }) {
             </span>)}
           </div>}
         </div>
-        <div role="group" aria-label="Visualización de la escala" className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-[22rem]:gap-x-0.5">
-          {['Notas', 'Grados'].map(modo => (
-            <button key={modo} type="button" aria-pressed={vista.modo === modo}
-              onClick={() => setVista(actual => ({ ...actual, modo }))}
-              className="boton-funcion boton-funcion-compacto escala-control min-w-11 rounded-lg px-2.5 text-xs max-[22rem]:px-1.25">
-              {modo}
-            </button>
-          ))}
-          {gradosResaltables.map(grado => (
-            <button key={grado} type="button" data-grado={grado} disabled={!gradosPresentes.has(grado)}
-              aria-pressed={vista.gradosDestacados.includes(grado)} onClick={() => alternarGrado(grado)}
-              className="boton-funcion boton-funcion-compacto escala-control min-w-11 rounded-lg px-2.5 text-xs">
-              {grado}ª
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
+      )}
+    </GraficoDiapason>
   )
 }

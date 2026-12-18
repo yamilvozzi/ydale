@@ -110,7 +110,6 @@ body {
   .pizarra-funciones > button { gap: 0.25rem; padding: 0.375rem 0.25rem; font-size: 0.8125rem; line-height: 1.15; white-space: normal; }
   .pizarra-funciones > button > svg { width: 14px; height: 14px; }
   .pizarra-funciones > button:first-child { font-size: 0.6875rem; letter-spacing: 0.02em; }
-  .pizarra-funciones > button:last-child { grid-column: 2; }
   .pizarra-utilidades { gap: 0.375rem; }
   .pizarra-transposicion > button { min-width: 2.5rem; }
 }
@@ -382,11 +381,48 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   min-width: 0;
   margin-inline: auto;
 }
+.escala-diagrama-caged {
+  --escala-ancho-maximo: 88rem;
+  container: escala-caged / inline-size;
+}
+.escala-controles-caged {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+@container escala-caged (width < 49rem) {
+  .escala-controles-caged { grid-template-columns: minmax(0, 1fr) auto; }
+  .escala-controles-caged > :first-child { grid-column: 1 / -1; }
+}
+@container escala-caged (width < 32rem) {
+  .escala-controles-caged { grid-template-columns: minmax(0, 1fr); }
+  .escala-controles-caged > :not(:first-child) { margin-inline: auto; }
+}
 .escala-grafico {
   overflow-x: auto;
   /* Reserva espacio real para el encabezado desplazado y los círculos
      centrados sobre la última cuerda, sin recortarlos ni ocultar overflow. */
   padding: 0.5rem 0 1rem;
+}
+.diapason-columnas {
+  display: grid;
+  grid-template-columns: 2.75rem repeat(var(--diapason-trastes), minmax(var(--diapason-ancho-traste, 2.25rem), 1fr));
+}
+.diapason-ampliado {
+  /* En un contenedor angosto conserva la separación del diapasón móvil de 15 trastes. */
+  --diapason-ancho-traste: clamp(2.25rem, calc(5.75rem - 6cqi), 3rem);
+  min-width: calc(2.75rem + var(--diapason-trastes) * var(--diapason-ancho-traste));
+}
+.diagrama-punto-traste {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(0.3125rem, 0.65cqi, 0.4375rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--color-butter-muted);
+  opacity: 0.38;
+  pointer-events: none;
 }
 .escala-diagrama [data-grado="3"] { --color-grado: #d9aff0; }
 .escala-diagrama [data-grado="5"] { --color-grado: #9ccc83; }
@@ -433,6 +469,24 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 }
 .tarjeta-mover-sector { justify-self: start; }
 .tarjeta-editar-sector { display: flex; justify-self: end; }
+.tarjeta-referencia {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+@media (min-width: 48rem) {
+  .tarjeta-escala .tarjeta-cabecera-referencia {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .tarjeta-cabecera-referencia .tarjeta-editar-sector,
+  .tarjeta-cabecera-referencia .tarjeta-referencia {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .tarjeta-cabecera-referencia .tarjeta-referencia {
+    max-width: calc(100% - 88px);
+    margin-inline-end: 88px;
+  }
+}
 .tarjeta-controles {
   display: flex;
   justify-content: space-between;
@@ -545,6 +599,14 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 .diagrama-nota-blues {
   fill: var(--color-petroleo);
   color: var(--color-fondo);
+}
+
+.diagrama-nota-referencia {
+  fill: var(--fondo-marcador-referencia, var(--color-superficie));
+  stroke: color-mix(in srgb, var(--color-butter-muted) 66%, var(--color-superficie));
+}
+.arpegio-vista-previa {
+  --fondo-marcador-referencia: color-mix(in srgb, var(--color-fondo) 40%, var(--color-superficie));
 }
 
 .escala-diagrama .diagrama-nota[data-grado]:not(.diagrama-nota-tonica) {

@@ -5,7 +5,12 @@ export const NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#'
 // El orden coincide con la orientación visual pedida: 1.ª a 6.ª cuerda.
 export const AFINACION = ['E', 'B', 'G', 'D', 'A', 'E']
 export const CANTIDAD_TRASTES = 15
-export const TRASTES_DE_REFERENCIA = [3, 5, 7, 9, 12, 15]
+export const TRASTES_DIAPASON_COMPLETO = 22
+// Cada valor indica la cuerda superior del espacio que ocupa el punto, desde cero.
+export const PUNTOS_DE_TRASTE = {
+  3: [2], 5: [2], 7: [2], 9: [2], 12: [1, 3], 15: [2], 17: [2], 19: [2], 21: [2],
+}
+export const TRASTES_DE_REFERENCIA = Object.keys(PUNTOS_DE_TRASTE).map(Number)
 
 export const TIPOS_ESCALA = [
   { valor: 'mayor', etiqueta: 'Jónico (Mayor)' },
@@ -38,10 +43,12 @@ export function crearEscala() {
   return { tonica: 'C', tipo: 'mayor' }
 }
 
+export const normalizarTonica = tonica => typeof tonica === 'string' && /^[A-G][#b]?$/.test(tonica) ? tonica : 'C'
+
 export function normalizarEscala(escala = {}) {
   return {
     ...(escala.id ? { id: escala.id } : {}),
-    tonica: typeof escala.tonica === 'string' && /^[A-G][#b]?$/.test(escala.tonica) ? escala.tonica : 'C',
+    tonica: normalizarTonica(escala.tonica),
     tipo: Object.hasOwn(INTERVALOS_ESCALA, escala.tipo) ? escala.tipo : 'mayor',
     orden: Number.isInteger(escala.orden) ? escala.orden : 0,
   }
@@ -59,6 +66,12 @@ export function tituloEscala(escala) {
 const NATURALES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 const LETRAS = Object.keys(NATURALES)
 const DISTANCIAS_MAYORES = [0, 2, 4, 5, 7, 9, 11]
+
+export function etiquetaIntervalo(grado, semitonos) {
+  const diferencia = semitonos - DISTANCIAS_MAYORES[grado - 1]
+  const prefijo = diferencia < 0 ? '♭'.repeat(-diferencia) : '♯'.repeat(diferencia)
+  return prefijo + grado
+}
 // Grados desde cero. En blues, la quinta disminuida y la justa comparten letra.
 const GRADOS_ESCALA = {
   pentatonica_mayor: [0, 1, 2, 4, 5],
@@ -80,12 +93,10 @@ export function obtenerMarcadoresEscala(tonica, tipo) {
     const letra = LETRAS[(LETRAS.indexOf(escala.tonica[0]) + grado - 1) % 7]
     const alteracion = (clase - NATURALES[letra] + 18) % 12 - 6
     const nota = letra + (alteracion < 0 ? 'b'.repeat(-alteracion) : '#'.repeat(alteracion))
-    const diferencia = distancia - DISTANCIAS_MAYORES[grado - 1]
-    const prefijo = diferencia < 0 ? '♭'.repeat(-diferencia) : '♯'.repeat(diferencia)
     notas.set(NOTAS[clase], {
       nota,
       grado,
-      intervalo: prefijo + grado,
+      intervalo: etiquetaIntervalo(grado, distancia),
       esTonica: indice === 0,
       esNotaBlues: escala.tipo === 'blues' && indice === 3,
     })

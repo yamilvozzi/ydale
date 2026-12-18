@@ -50,7 +50,7 @@ export default function ModalExportarPDF({ tipo, datos, onCerrar }) {
     setError('')
     try {
       const html = tipo === 'tema' ? imprimirTema(contenido, marcadas, orientacion)
-        : tipo === 'setlist' ? imprimirSetlist(setlist) : imprimirPizarra(datos.pizarra, datos.proyecto, orientacion)
+        : tipo === 'setlist' ? imprimirSetlist(setlist) : imprimirPizarra(datos.pizarra, datos.proyecto, orientacion, datos.vistasArpegios)
       abrirImpresionPDF(html)
       onCerrar()
     } catch (error) {

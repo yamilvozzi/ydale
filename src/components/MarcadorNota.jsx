@@ -1,5 +1,11 @@
 /** El círculo y su texto comparten centro y escala en todos los diapasones. */
-export default function MarcadorNota({ nota, esTonica = false, esNotaBlues = false, esOpcional = false, esAtenuada = false, gradoDestacado }) {
+export default function MarcadorNota({ nota, esTonica = false, esNotaBlues = false, esOpcional = false, esAtenuada = false,
+  esReferencia = false, gradoDestacado }) {
+  if (esReferencia) {
+    return <svg aria-hidden="true" viewBox="0 0 24 24" className="diagrama-marcador diagrama-nota diagrama-nota-referencia">
+      <circle cx="12" cy="12" r="8.8" />
+    </svg>
+  }
   return (
     <svg
       aria-hidden="true"

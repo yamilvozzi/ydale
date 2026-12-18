@@ -1,21 +1,33 @@
-import { useRef, useState } from 'react'
+import { useContext, useRef, useState } from 'react'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Pencil, Trash2 } from 'lucide-react'
+import { Circle, GripVertical, Pencil, Trash2 } from 'lucide-react'
 import AcordeDiagrama from './AcordeDiagrama'
 import EscalaDiagrama from './EscalaDiagrama'
+import ArpegioDiagrama from './ArpegioDiagrama'
+import { tituloArpegio } from '../lib/arpegios'
 import { tituloEscala } from '../lib/escalas'
+import { nombreEscalaReferencia } from '../lib/referenciaArpegio'
+import { ContextoVistasArpegios } from '../context/vistasArpegios'
 
-const grupos = { escala: 'Escalas', acorde: 'Acordes' }
+const grupos = { escala: 'Escalas', acorde: 'Acordes', diapason: 'Escalas y arpegios' }
+const sinPatronesActivos = []
 
 function nombreTarjeta(tipo, datos) {
   if (tipo === 'escala') return tituloEscala(datos)
+  if (tipo === 'arpegio') return tituloArpegio(datos)
   return datos.nombre || 'Sin nombre'
 }
 
 function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, contextoArrastre, onMover }) {
   const nombre = nombreTarjeta(tipo, datos)
+  const esDiapason = tipo !== 'acorde'
+  const referencia = tipo === 'arpegio' && datos.escalaReferencia
+  const contexto = useContext(ContextoVistasArpegios)
+  const vistaArpegio = referencia ? contexto?.vistas.get(datos.id) : undefined
+  const referenciaActiva = Boolean(vistaArpegio?.referenciaActiva)
+  const cambiarVista = cambios => contexto?.actualizarVista(datos.id, cambios)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, isOver } =
     useSortable({ id: datos.id, disabled, data: { tipo, nombre, ...contextoArrastre } })
   const mover = <button
@@ -31,21 +43,33 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
     ref={setNodeRef}
     // Sólo traslación: nunca escalar el diapasón al pasar sobre una tarjeta de otro ancho.
     style={{ transform: CSS.Translate.toString(transform), transition }}
-    className={`tarjeta-musical tarjeta-${tipo}${isDragging ? ' tarjeta-arrastrando' : ''}`}
+    className={`tarjeta-musical ${esDiapason ? 'tarjeta-escala' : 'tarjeta-acorde'}${isDragging ? ' tarjeta-arrastrando' : ''}`}
     data-destino={contextoArrastre && isOver && !isDragging || undefined}
   >
-    <header className="tarjeta-cabecera">
-      {tipo === 'escala' && <div className="tarjeta-mover-sector">{mover}</div>}
+    <header className={referencia ? 'tarjeta-cabecera tarjeta-cabecera-referencia' : 'tarjeta-cabecera'}>
+      {esDiapason && <div className="tarjeta-mover-sector">{mover}</div>}
       <h3 className="tarjeta-nombre" title={nombre}>{nombre}</h3>
-      {tipo === 'escala' && <div className="tarjeta-editar-sector">{editar}{eliminar}</div>}
+      {esDiapason && <div className="tarjeta-editar-sector">{editar}{eliminar}</div>}
+      {referencia && <button type="button" aria-pressed={referenciaActiva}
+        title="Escala de referencia" onClick={() => cambiarVista({ referenciaActiva: !referenciaActiva })}
+        className="boton-funcion boton-funcion-compacto escala-control tarjeta-referencia rounded-lg px-2.5 text-xs">
+        <span className="flex items-center gap-1.5">
+          <Circle size={10} aria-hidden="true" className="shrink-0 text-butter-muted" />
+          {nombreEscalaReferencia(referencia)}
+        </span>
+      </button>}
     </header>
     <div
-      className={tipo === 'escala' ? 'min-w-0' : 'min-w-0 overflow-x-auto'}
+      className={esDiapason ? 'min-w-0' : 'min-w-0 overflow-x-auto'}
       data-arrastrable={arrastreDesdeDiagrama || undefined}
       onMouseDown={arrastreDesdeDiagrama ? listeners?.onMouseDown : undefined}
       onTouchStart={arrastreDesdeDiagrama ? listeners?.onTouchStart : undefined}
     >
-      {tipo === 'escala' ? <EscalaDiagrama escala={datos} onResaltado={onResaltado && (resaltado => onResaltado({ ...datos, resaltado }))} /> : <AcordeDiagrama acorde={datos} />}
+      {tipo === 'escala' && <EscalaDiagrama conPatrones escala={datos} onResaltado={onResaltado && (resaltado => onResaltado({ ...datos, resaltado }))} />}
+      {tipo === 'arpegio' && <ArpegioDiagrama conPatrones arpegio={datos} mostrarReferencia={referenciaActiva}
+        patronesActivos={referencia ? vistaArpegio?.patrones ?? sinPatronesActivos : undefined}
+        onPatrones={referencia ? patrones => cambiarVista({ patrones }) : undefined} />}
+      {tipo === 'acorde' && <AcordeDiagrama acorde={datos} />}
     </div>
     {tipo === 'acorde' && <footer className="tarjeta-controles">{mover}{editar}{eliminar}</footer>}
   </article>
@@ -54,7 +78,7 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
 export function ListaTarjetasOrdenables({ tipo, items, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, ocupada, contextoArrastre, onMover }) {
   return <SortableContext items={items} strategy={tipo === 'acorde' ? rectSortingStrategy : verticalListSortingStrategy}>
     <div role="group" aria-label={grupos[tipo]} aria-busy={ocupada} className={tipo === 'acorde' ? 'flex min-w-0 flex-wrap items-start gap-3' : 'flex min-w-0 flex-col gap-4'}>
-      {items.map(datos => <Tarjeta key={datos.id} tipo={tipo} datos={datos} disabled={disabled}
+      {items.map(datos => <Tarjeta key={datos.id} tipo={tipo === 'diapason' ? datos.tipoElemento : tipo} datos={datos} disabled={disabled}
         onEditar={onEditar} onEliminar={onEliminar} onResaltado={onResaltado} arrastreDesdeDiagrama={arrastreDesdeDiagrama}
         contextoArrastre={contextoArrastre} onMover={onMover}
       />)}
@@ -94,7 +118,10 @@ export default function TarjetasOrdenables({ tipo, items, onReordenar, onEditar,
   }
 
   const posicion = (id) => visibles.findIndex((item) => item.id === id) + 1
-  const nombre = (id) => nombreTarjeta(tipo, visibles.find((item) => item.id === id) ?? {})
+  const nombre = id => {
+    const datos = visibles.find(item => item.id === id) ?? {}
+    return nombreTarjeta(tipo === 'diapason' ? datos.tipoElemento : tipo, datos)
+  }
   return <div className="min-w-0">
     {error && <p role="alert" className="mb-3 text-sm text-butter-muted">{error}</p>}
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={alSoltar}

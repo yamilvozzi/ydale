@@ -1,11 +1,13 @@
-/** Reordena sólo un grupo de la pizarra, conservando los huecos del otro. */
+/** Reordena un grupo de la pizarra, conservando los lugares de los demás. */
 export function reordenarGrupo(elementos, tipo, ordenados) {
-  const originales = elementos.filter((elemento) => elemento.tipo === tipo)
+  const tipos = Array.isArray(tipo) ? tipo : [tipo]
+  const pertenece = elemento => tipos.includes(elemento.tipo)
+  const originales = elementos.filter(pertenece)
   const porId = new Map(originales.map((elemento) => [elemento.datos.id, elemento]))
   if (ordenados.length !== originales.length || new Set(ordenados.map(({ id }) => id)).size !== originales.length ||
       ordenados.some(({ id }) => !porId.has(id))) throw new Error('Orden inválido')
   let indice = 0
-  return elementos.map((elemento) => elemento.tipo === tipo ? porId.get(ordenados[indice++].id) : elemento)
+  return elementos.map(elemento => pertenece(elemento) ? porId.get(ordenados[indice++].id) : elemento)
 }
 
 /** Un único upsert guarda todas las posiciones en una transacción de Postgres. */

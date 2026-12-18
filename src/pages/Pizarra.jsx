@@ -3,6 +3,7 @@ import { useState } from 'react'
 import EncabezadoSeccion from '../components/EncabezadoSeccion'
 import BotonAccionEncabezado, { BotonExportarPDF } from '../components/BotonAccionEncabezado'
 import EditorEscalaModal from '../components/EditorEscalaModal'
+import EditorArpegioModal from '../components/EditorArpegioModal'
 import ContenidoPizarra from '../components/ContenidoPizarra'
 import GeneradorAcordesModal from '../components/GeneradorAcordesModal'
 import EditorAcordeModal from '../components/EditorAcordeModal'
@@ -15,10 +16,16 @@ import ModalProyectoPizarra from '../components/ModalProyectoPizarra'
 import ModalExportarPDF from '../components/ModalExportarPDF'
 import ModalBloqueMusical from '../components/ModalBloqueMusical'
 import { tituloEscala } from '../lib/escalas'
+import { tituloArpegio } from '../lib/arpegios'
 import { pizarrasDB, usePizarra } from '../hooks/usePizarra'
+import { ContextoVistasArpegios } from '../context/vistasArpegios'
 
-const nombreElemento = ({ tipo, datos }) => tipo === 'escala'
-  ? tituloEscala(datos) : datos.nombre || 'Sin nombre'
+const tituloEliminacion = { escala: '¿Eliminar escala?', arpegio: '¿Eliminar arpegio?', acorde: '¿Eliminar acorde?' }
+function nombreElemento({ tipo, datos }) {
+  if (tipo === 'escala') return tituloEscala(datos)
+  if (tipo === 'arpegio') return tituloArpegio(datos)
+  return datos.nombre || 'Sin nombre'
+}
 const botonAgregar = 'boton-funcion flex items-center gap-2 rounded-lg px-2.5 py-2.5 text-sm'
 
 function comprobarCambioLocal(resultado) {
@@ -30,7 +37,6 @@ export default function Pizarra() {
   const { elementos, proyecto, pendiente, error, lecturaFallida, guardar, eliminar, vaciar, transponer, cargarTema, desplazamiento, reiniciarTransposicion } = pizarra
   const acordes = elementos.filter(({ tipo }) => tipo === 'acorde').map(({ datos }) => datos)
   const bloques = elementos.filter(({ tipo }) => tipo === 'bloque').map(({ datos }) => datos)
-  const escalas = elementos.filter(({ tipo }) => tipo === 'escala').map(({ datos }) => datos)
   const [editor, setEditor] = useState(null)
   const [confirmacion, setConfirmacion] = useState(null)
   const [circuloAbierto, setCirculoAbierto] = useState(false)
@@ -39,19 +45,49 @@ export default function Pizarra() {
   const [bibliotecaAbierta, setBibliotecaAbierta] = useState(false)
   const [modalProyecto, setModalProyecto] = useState(null)
   const [exportar, setExportar] = useState(null)
+  const [vistasArpegios, setVistasArpegios] = useState(() => new Map())
+
+  function actualizarVista(id, cambios) {
+    setVistasArpegios(actual => new Map(actual).set(id, { ...actual.get(id), ...cambios }))
+  }
+
+  function limpiarVista(id) {
+    setVistasArpegios(actual => {
+      if (!actual.has(id)) return actual
+      const vistas = new Map(actual)
+      vistas.delete(id)
+      return vistas
+    })
+  }
 
   function alGuardar(tipo, datos) {
-    if (guardar(tipo, datos)) setEditor(null)
+    if (guardar(tipo, datos)) {
+      if (tipo === 'arpegio' && datos.id) limpiarVista(datos.id)
+      setEditor(null)
+    }
+  }
+
+  function vaciarConVistas() {
+    const resultado = vaciar()
+    if (resultado) setVistasArpegios(new Map())
+    return resultado
+  }
+
+  function eliminarElemento(id) {
+    const resultado = eliminar(id)
+    if (resultado) limpiarVista(id)
+    return resultado
   }
 
   function pedirVaciado() {
-    if (pendiente) setModalProyecto({ modo: 'pendientes', onContinuar: () => comprobarCambioLocal(vaciar()) })
+    if (pendiente) setModalProyecto({ modo: 'pendientes', onContinuar: () => comprobarCambioLocal(vaciarConVistas()) })
     else setConfirmacion({ todo: true })
   }
 
   async function pedirApertura(destino) {
     async function abrir() {
       comprobarCambioLocal(pizarra.abrirProyecto(await pizarrasDB.leer(destino.id)))
+      setVistasArpegios(new Map())
       setBibliotecaAbierta(false)
     }
     if (pendiente) setModalProyecto({ modo: 'pendientes', onContinuar: abrir })
@@ -59,9 +95,14 @@ export default function Pizarra() {
   }
 
   function cargarDesdeRepertorio(musica) {
-    if (!pendiente) return cargarTema(musica)
+    function cargar() {
+      const resultado = cargarTema(musica)
+      if (resultado) setVistasArpegios(new Map())
+      return resultado
+    }
+    if (!pendiente) return cargar()
     setModalProyecto({ modo: 'pendientes', onContinuar: () => {
-      comprobarCambioLocal(cargarTema(musica))
+      comprobarCambioLocal(cargar())
       setRepertorioAbierto(false)
     } })
     return false
@@ -77,6 +118,7 @@ export default function Pizarra() {
         <div role="group" aria-label="Funciones de pizarra" className="pizarra-funciones">
           <button type="button" disabled={lecturaFallida} onClick={() => setRepertorioAbierto(true)} className="boton-funcion flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs tracking-wide"><BookOpen size={17} /> REPERTORIO</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'escala' })} aria-label="+ Escala" className={botonAgregar}><Plus size={17} /> Escala</button>
+          <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'arpegio' })} aria-label="+ Arpegio" className={botonAgregar}><Plus size={17} /> Arpegio</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'bloque' })} aria-label="+ Bloque" className={botonAgregar}><Plus size={17} /> Bloque</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'acorde' })} aria-label="+ Acorde" className={botonAgregar}><Plus size={17} /> Acorde</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'generador' })} className={botonAgregar}><WandSparkles size={17} /> Generador</button>
@@ -109,16 +151,19 @@ export default function Pizarra() {
           {proyecto ? <>{proyecto.titulo}{pendiente ? ' · Cambios sin guardar' : ' · Guardada'}</> : 'Borrador local · Cambios sin guardar'}
         </p>
         {elementos.length > 0 && <div className="shrink-0 self-start">
-          <BotonExportarPDF onClick={() => setExportar({ pizarra: pizarra.datos, proyecto })} />
+          <BotonExportarPDF onClick={() => setExportar({ pizarra: pizarra.datos, proyecto, vistasArpegios })} />
         </div>}
       </div>}
       {error && !editor && !repertorioAbierto && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
       {!elementos.length && !lecturaFallida && <p className="text-sm italic text-butter-muted">Pizarra vacía.</p>}
-      <ContenidoPizarra pizarra={pizarra} bloques={bloques} acordes={acordes} escalas={escalas}
-        onEditar={(tipo, datos) => setEditor({ tipo, datos })}
-        onEliminar={(tipo, datos) => setConfirmacion({ elemento: { tipo, datos } })} />
+      <ContextoVistasArpegios.Provider value={{ vistas: vistasArpegios, actualizarVista }}>
+        <ContenidoPizarra pizarra={pizarra} bloques={bloques} acordes={acordes}
+          onEditar={(tipo, datos) => setEditor({ tipo, datos })}
+          onEliminar={(tipo, datos) => setConfirmacion({ elemento: { tipo, datos } })} />
+      </ContextoVistasArpegios.Provider>
       {editor?.tipo === 'bloque' && <ModalBloqueMusical onGuardar={datos => guardar('bloque', datos)} onCerrar={() => setEditor(null)} error={error} />}
       {editor?.tipo === 'escala' && <EditorEscalaModal key={editor.datos?.id ?? 'nueva'} escala={editor.datos} onCerrar={() => setEditor(null)} onGuardar={(datos) => alGuardar('escala', datos)} errorGuardado={error} />}
+      {editor?.tipo === 'arpegio' && <EditorArpegioModal arpegio={editor.datos} onCerrar={() => setEditor(null)} onGuardar={datos => alGuardar('arpegio', datos)} errorGuardado={error} />}
       {editor?.tipo === 'generador' && <GeneradorAcordesModal
         onCerrar={() => setEditor(null)}
         onElegir={(datos) => alGuardar('acorde', datos)}
@@ -137,11 +182,11 @@ export default function Pizarra() {
       {exportar && <ModalExportarPDF tipo="pizarra" datos={exportar} onCerrar={() => setExportar(null)} />}
       {confirmacion && <ConfirmarEliminacionModal
         preguntaComoTitulo={confirmacion.todo}
-        titulo={confirmacion.todo ? undefined : confirmacion.elemento.tipo === 'escala' ? '¿Eliminar escala?' : '¿Eliminar acorde?'}
+        titulo={confirmacion.todo ? undefined : tituloEliminacion[confirmacion.elemento.tipo]}
         mensaje={confirmacion.todo ? '¿Vaciar toda la pizarra?' : nombreElemento(confirmacion.elemento)}
         etiquetaConfirmar={confirmacion.todo ? 'VACIAR' : 'ELIMINAR'}
         onCancelar={() => setConfirmacion(null)}
-        onConfirmar={() => confirmacion.todo ? vaciar() : eliminar(confirmacion.elemento.datos.id)}
+        onConfirmar={() => confirmacion.todo ? vaciarConVistas() : eliminarElemento(confirmacion.elemento.datos.id)}
       />}
       </div>
     </main>

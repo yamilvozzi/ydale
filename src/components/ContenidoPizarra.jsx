@@ -7,6 +7,7 @@ import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import BloqueMusical from './BloqueMusical'
 import TarjetasOrdenables, { ListaTarjetasOrdenables } from './TarjetasOrdenables'
 import { colocarAcordeEnBloque, columnaBloque, COLUMNAS_BLOQUES, moverBloque } from '../lib/bloquesPizarra'
+import { TIPOS_DIAPASON_PIZARRA } from '../lib/pizarra'
 
 function admiteDestino(origen, destino, teclado) {
   if (origen.tipo === 'bloque') return destino.tipo === 'bloque' || (destino.tipo === 'columna' && (!teclado || destino.vacia))
@@ -82,8 +83,11 @@ function ColumnaBloques({ columna, bloques, onMover, onGuardar, onEliminar, acor
   </div>
 }
 
-export default function ContenidoPizarra({ pizarra, bloques, acordes, escalas, onEditar, onEliminar }) {
+export default function ContenidoPizarra({ pizarra, bloques, acordes, onEditar, onEliminar }) {
   const { actualizarElementos, reordenar, guardar, eliminar, lecturaFallida, error } = pizarra
+  const diagramas = pizarra.elementos.filter(({ tipo }) => TIPOS_DIAPASON_PIZARRA.includes(tipo))
+    .map(({ tipo, datos }) => ({ ...datos, tipoElemento: tipo }))
+  const hayArpegios = diagramas.some(({ tipoElemento }) => tipoElemento === 'arpegio')
   const [arrastre, setArrastre] = useState(null)
   const sensores = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -138,8 +142,10 @@ export default function ContenidoPizarra({ pizarra, bloques, acordes, escalas, o
         {arrastre && <div className="pizarra-arrastre" aria-hidden="true">{arrastre.nombre}</div>}
       </DragOverlay>
     </DndContext>
-    {escalas.length > 0 && <TarjetasOrdenables tipo="escala" items={escalas} disabled={lecturaFallida}
-      onReordenar={ordenados => reordenar('escala', ordenados)} onEditar={datos => onEditar('escala', datos)}
-      onEliminar={datos => onEliminar('escala', datos)} onResaltado={datos => guardar('escala', datos)} />}
+    {diagramas.length > 0 && <TarjetasOrdenables tipo={hayArpegios ? 'diapason' : 'escala'} items={diagramas} disabled={lecturaFallida}
+      onReordenar={ordenados => reordenar(TIPOS_DIAPASON_PIZARRA, ordenados)}
+      onEditar={({ tipoElemento, ...datos }) => onEditar(tipoElemento, datos)}
+      onEliminar={({ tipoElemento, ...datos }) => onEliminar(tipoElemento, datos)}
+      onResaltado={datos => guardar('escala', datos)} />}
   </>
 }
