@@ -1,12 +1,14 @@
 import { useMemo } from 'react'
+import { Circle } from 'lucide-react'
 import GraficoDiapason from './GraficoDiapason'
 import { cifradoArpegio, obtenerMarcadoresArpegio } from '../lib/arpegios'
 import { patronesCagedArpegio } from '../lib/cagedArpegios'
-import { crearCapaReferencia } from '../lib/referenciaArpegio'
+import { crearCapaReferencia, nombreEscalaReferencia } from '../lib/referenciaArpegio'
 import { CANTIDAD_TRASTES, TRASTES_DIAPASON_COMPLETO } from '../lib/escalas'
 
-export default function ArpegioDiagrama({ arpegio, conPatrones = false, mostrarReferencia, patronesActivos, onPatrones }) {
+export default function ArpegioDiagrama({ arpegio, conPatrones = false, mostrarReferencia, onAlternarReferencia, patronesActivos, onPatrones }) {
   const { tonica, calidad, escalaReferencia } = arpegio
+  const mostrarSelector = escalaReferencia && onAlternarReferencia
   const cantidadTrastes = conPatrones ? TRASTES_DIAPASON_COMPLETO : CANTIDAD_TRASTES
   const notas = useMemo(() => obtenerMarcadoresArpegio({ tonica, calidad }), [tonica, calidad])
   const patrones = useMemo(() => conPatrones ? patronesCagedArpegio({ tonica, calidad }, cantidadTrastes) : null,
@@ -19,9 +21,20 @@ export default function ArpegioDiagrama({ arpegio, conPatrones = false, mostrarR
       etiquetaVisualizacion="Visualización del arpegio" notas={notas} patrones={patrones} cantidadTrastes={cantidadTrastes}
       patronesActivos={patronesActivos} onPatrones={onPatrones} capaReferencia={capaReferencia}>
       {enGrados => (
-        <div className="min-w-0 space-y-0.5">
-          <p className="text-xs uppercase tracking-wide text-butter-muted">Composición</p>
-          <p className="text-sm" aria-live="polite">{[...notas.values()].map(marcador => enGrados ? marcador.intervalo : marcador.nota).join(' · ')}</p>
+        <div className={mostrarSelector ? 'arpegio-composicion-con-referencia' : 'min-w-0'}>
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-xs uppercase tracking-wide text-butter-muted">Composición</p>
+            <p className="text-sm" aria-live="polite">{[...notas.values()].map(marcador => enGrados ? marcador.intervalo : marcador.nota).join(' · ')}</p>
+          </div>
+          {mostrarSelector && (
+            <button type="button" aria-pressed={mostrarReferencia} title="Escala de referencia" onClick={onAlternarReferencia}
+              className="boton-funcion boton-funcion-compacto escala-control shrink-0 rounded-lg px-2.5 text-xs">
+              <span className="flex items-center gap-1.5">
+                <Circle size={10} aria-hidden="true" className="shrink-0 text-butter-muted" />
+                {nombreEscalaReferencia(escalaReferencia)}
+              </span>
+            </button>
+          )}
         </div>
       )}
     </GraficoDiapason>

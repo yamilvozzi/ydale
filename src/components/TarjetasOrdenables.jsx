@@ -2,13 +2,12 @@ import { useContext, useRef, useState } from 'react'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Circle, GripVertical, Pencil, Trash2 } from 'lucide-react'
+import { GripVertical, Pencil, Trash2 } from 'lucide-react'
 import AcordeDiagrama from './AcordeDiagrama'
 import EscalaDiagrama from './EscalaDiagrama'
 import ArpegioDiagrama from './ArpegioDiagrama'
 import { tituloArpegio } from '../lib/arpegios'
 import { tituloEscala } from '../lib/escalas'
-import { nombreEscalaReferencia } from '../lib/referenciaArpegio'
 import { ContextoVistasArpegios } from '../context/vistasArpegios'
 
 const grupos = { escala: 'Escalas', acorde: 'Acordes', diapason: 'Escalas y arpegios' }
@@ -46,18 +45,10 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
     className={`tarjeta-musical ${esDiapason ? 'tarjeta-escala' : 'tarjeta-acorde'}${isDragging ? ' tarjeta-arrastrando' : ''}`}
     data-destino={contextoArrastre && isOver && !isDragging || undefined}
   >
-    <header className={referencia ? 'tarjeta-cabecera tarjeta-cabecera-referencia' : 'tarjeta-cabecera'}>
+    <header className="tarjeta-cabecera">
       {esDiapason && <div className="tarjeta-mover-sector">{mover}</div>}
       <h3 className="tarjeta-nombre" title={nombre}>{nombre}</h3>
       {esDiapason && <div className="tarjeta-editar-sector">{editar}{eliminar}</div>}
-      {referencia && <button type="button" aria-pressed={referenciaActiva}
-        title="Escala de referencia" onClick={() => cambiarVista({ referenciaActiva: !referenciaActiva })}
-        className="boton-funcion boton-funcion-compacto escala-control tarjeta-referencia rounded-lg px-2.5 text-xs">
-        <span className="flex items-center gap-1.5">
-          <Circle size={10} aria-hidden="true" className="shrink-0 text-butter-muted" />
-          {nombreEscalaReferencia(referencia)}
-        </span>
-      </button>}
     </header>
     <div
       className={esDiapason ? 'min-w-0' : 'min-w-0 overflow-x-auto'}
@@ -67,6 +58,7 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
     >
       {tipo === 'escala' && <EscalaDiagrama conPatrones escala={datos} onResaltado={onResaltado && (resaltado => onResaltado({ ...datos, resaltado }))} />}
       {tipo === 'arpegio' && <ArpegioDiagrama conPatrones arpegio={datos} mostrarReferencia={referenciaActiva}
+        onAlternarReferencia={referencia ? () => cambiarVista({ referenciaActiva: !referenciaActiva }) : undefined}
         patronesActivos={referencia ? vistaArpegio?.patrones ?? sinPatronesActivos : undefined}
         onPatrones={referencia ? patrones => cambiarVista({ patrones }) : undefined} />}
       {tipo === 'acorde' && <AcordeDiagrama acorde={datos} />}

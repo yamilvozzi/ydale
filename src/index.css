@@ -389,9 +389,16 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
+.arpegio-composicion-con-referencia {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.625rem;
+}
 @container escala-caged (width < 49rem) {
   .escala-controles-caged { grid-template-columns: minmax(0, 1fr) auto; }
   .escala-controles-caged > :first-child { grid-column: 1 / -1; }
+  .arpegio-composicion-con-referencia { justify-content: space-between; }
 }
 @container escala-caged (width < 32rem) {
   .escala-controles-caged { grid-template-columns: minmax(0, 1fr); }
@@ -469,24 +476,6 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 }
 .tarjeta-mover-sector { justify-self: start; }
 .tarjeta-editar-sector { display: flex; justify-self: end; }
-.tarjeta-referencia {
-  grid-column: 1 / -1;
-  justify-self: end;
-}
-@media (min-width: 48rem) {
-  .tarjeta-escala .tarjeta-cabecera-referencia {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  }
-  .tarjeta-cabecera-referencia .tarjeta-editar-sector,
-  .tarjeta-cabecera-referencia .tarjeta-referencia {
-    grid-column: 3;
-    grid-row: 1;
-  }
-  .tarjeta-cabecera-referencia .tarjeta-referencia {
-    max-width: calc(100% - 88px);
-    margin-inline-end: 88px;
-  }
-}
 .tarjeta-controles {
   display: flex;
   justify-content: space-between;
