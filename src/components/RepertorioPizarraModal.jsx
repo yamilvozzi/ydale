@@ -4,6 +4,7 @@ import { useTemas } from '../hooks/useTemas'
 import { supabase } from '../lib/supabaseClient'
 import { leerMusicaTema } from '../lib/musicaRepertorio'
 import { etiquetaTipo } from '../lib/escalas'
+import { cifradoArpegio } from '../lib/arpegios'
 
 export default function RepertorioPizarraModal({ onCerrar, onCargar, contieneElementos, errorGuardado = '' }) {
   const { temas, cargando, error, recargar } = useTemas()
@@ -20,7 +21,7 @@ export default function RepertorioPizarraModal({ onCerrar, onCargar, contieneEle
   const q = consulta.trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   const filtrados = temas.filter(tema => tema.nombre.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q))
   const musica = vista.musica
-  const hayMusica = Boolean(musica && (musica.escalas.length || musica.acordes.length))
+  const hayMusica = Boolean(musica && (musica.escalas.length || musica.acordes.length || musica.arpegios.length))
 
   useEffect(() => {
     const anterior = document.activeElement
@@ -90,12 +91,13 @@ export default function RepertorioPizarraModal({ onCerrar, onCargar, contieneEle
       </>}
       {seleccionado && <section aria-label="Vista previa del tema" aria-busy={vista.cargando} className="rounded-lg border border-borde bg-fondo/40 p-4">
         <h3 className="mb-2 break-words text-base text-butter">{musica?.nombre ?? seleccionado.nombre}</h3>
-        {vista.cargando ? <p role="status" className="text-sm text-butter-muted">Cargando acordes y escalas…</p>
+        {vista.cargando ? <p role="status" className="text-sm text-butter-muted">Cargando diagramas…</p>
           : vista.error ? <div role="alert" className="text-sm text-butter-muted"><p>{vista.error}</p><button type="button" onClick={reintentar} className="mt-2 min-h-11 rounded-lg border border-borde px-3 hover:text-butter">Reintentar</button></div>
           : musica && <div className="space-y-2 break-words text-sm text-butter-muted">
             <p><span className="text-butter">Escala: </span>{musica.escalas.length ? musica.escalas.map(escala => `${escala.tonica}${escala.tipo === 'menor' ? 'm' : ''} / ${etiquetaTipo(escala.tipo)}`).join(' · ') : 'Sin escala cargada'}</p>
+            {musica.arpegios.length > 0 && <p><span className="text-butter">Arpegios: </span>{musica.arpegios.map(cifradoArpegio).join(' · ')}</p>}
             <p><span className="text-butter">Acordes: </span>{musica.acordes.length ? musica.acordes.map(acorde => acorde.nombre || 'Sin nombre').join(' · ') : 'Sin acordes guardados'}</p>
-            {!hayMusica && <p>Este tema no tiene escalas ni acordes para cargar.</p>}
+            {!hayMusica && <p>Este tema no tiene diagramas para cargar.</p>}
           </div>}
       </section>}
       {confirmar && <p role="alert" className="mt-4 rounded-lg border border-borde bg-fondo p-4 text-sm text-butter">Cargar este tema reemplaza lo que hay en la pizarra.</p>}

@@ -10,7 +10,9 @@ import { CANTIDAD_TRASTES, TRASTES_DIAPASON_COMPLETO } from '../lib/escalas'
 
 const resaltadoVacio = { acordes: [], seleccionado: null }
 
-export default function EscalaDiagrama({ escala, onResaltado, conPatrones = false, tonicaVisible = escala.tonica }) {
+export default function EscalaDiagrama({
+  escala, onResaltado, conPatrones = false, tonicaVisible = escala.tonica, vistaGrafico, onVistaGrafico,
+}) {
   const { tonica, tipo } = escala
   const [resaltadoLocal, setResaltadoLocal] = useState(resaltadoVacio)
   const { acordes, seleccionado } = onResaltado ? escala.resaltado ?? resaltadoVacio : resaltadoLocal
@@ -39,6 +41,7 @@ export default function EscalaDiagrama({ escala, onResaltado, conPatrones = fals
   return (
     <GraficoDiapason claveVista={`${tonica}:${tipo}`} etiqueta={`Diapasón de la escala ${tonicaVisible} ${tipo}`}
       etiquetaVisualizacion="Visualización de la escala" notas={notas} patrones={patrones} cantidadTrastes={cantidadTrastes}
+      vistaGrafico={vistaGrafico} onVistaGrafico={onVistaGrafico}
       acordeActivo={nombreSeleccionado} onQuitarAcorde={() => setSeleccionado(null)}>
       {() => (
         <div role="group" aria-label="Acordes de la escala" className="flex min-w-0 flex-[1_1_15rem] items-center gap-2">

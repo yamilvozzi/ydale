@@ -9,9 +9,12 @@ const alternar = (valores, valor) => valores.includes(valor)
   : [...valores, valor]
 
 export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualizacion, cantidadTrastes, notas, patrones, patronesActivos,
-  onPatrones, capaReferencia, acordeActivo, onQuitarAcorde, children }) {
-  const [vista, setVista] = useState(() => ({ claveVista, ...vistaPredeterminada }))
-  if (vista.claveVista !== claveVista) setVista({ claveVista, ...vistaPredeterminada })
+  onPatrones, vistaGrafico, onVistaGrafico, capaReferencia, acordeActivo, onQuitarAcorde, children }) {
+  const [vistaLocal, setVistaLocal] = useState(() => ({ claveVista, ...vistaPredeterminada }))
+  const guardada = onVistaGrafico ? vistaGrafico : vistaLocal
+  const vista = guardada?.claveVista === claveVista ? guardada : vistaPredeterminada
+  if (!onVistaGrafico && vistaLocal.claveVista !== claveVista) setVistaLocal({ claveVista, ...vistaPredeterminada })
+  const cambiarVista = cambios => (onVistaGrafico ?? setVistaLocal)({ ...vista, ...cambios, claveVista })
   const seleccion = patronesActivos ?? vista.patronesDestacados
   const posicionesDestacadas = patrones && unionPatronesCaged(patrones, seleccion)
   const gradosPresentes = new Set([...notas.values()].map(({ grado }) => grado))
@@ -32,7 +35,7 @@ export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualiz
 
   function alternarPatron(numero) {
     if (onPatrones) onPatrones(alternar(seleccion, numero))
-    else setVista(actual => ({ ...actual, patronesDestacados: alternar(actual.patronesDestacados, numero) }))
+    else cambiarVista({ patronesDestacados: alternar(seleccion, numero) })
   }
 
   return (
@@ -67,7 +70,7 @@ export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualiz
         <div role="group" aria-label={etiquetaVisualizacion} className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-[22rem]:gap-x-0.5">
           {['Notas', 'Grados'].map(modo => (
             <button key={modo} type="button" aria-pressed={vista.modo === modo}
-              onClick={() => setVista(actual => ({ ...actual, modo }))}
+              onClick={() => cambiarVista({ modo })}
               className="boton-funcion boton-funcion-compacto escala-control min-w-11 rounded-lg px-2.5 text-xs max-[22rem]:px-1.25">
               {modo}
             </button>
@@ -75,7 +78,7 @@ export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualiz
           {gradosResaltables.map(grado => (
             <button key={grado} type="button" data-grado={grado} disabled={!gradosPresentes.has(grado)}
               aria-pressed={vista.gradosDestacados.includes(grado)}
-              onClick={() => setVista(actual => ({ ...actual, gradosDestacados: alternar(actual.gradosDestacados, grado) }))}
+              onClick={() => cambiarVista({ gradosDestacados: alternar(vista.gradosDestacados, grado) })}
               className="boton-funcion boton-funcion-compacto escala-control min-w-11 rounded-lg px-2.5 text-xs">
               {grado}ª
             </button>

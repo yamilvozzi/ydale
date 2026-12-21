@@ -34,51 +34,39 @@ export function useEscalas(temaId) {
   async function guardarEscala(escala) {
     setGuardando(true)
     const datos = normalizarEscala(escala)
-    let errorGuardado
-
-    if (datos.id) {
-      const { error } = await supabase
-        .from('escalas')
-        .update({ tonica: datos.tonica, tipo: datos.tipo })
-        .eq('id', datos.id)
-        .eq('tema_id', temaId)
-      errorGuardado = error
-    } else {
-      const siguienteOrden = escalas.reduce(
-        (mayor, actual) => Math.max(mayor, actual.orden),
-        -1
-      ) + 1
-      const { error } = await supabase.from('escalas').insert({
-        tema_id: temaId,
-        tonica: datos.tonica,
-        tipo: datos.tipo,
-        orden: siguienteOrden,
-      })
-      errorGuardado = error
-    }
-
-    setGuardando(false)
-    if (errorGuardado) {
+    const campos = { tonica: datos.tonica, tipo: datos.tipo }
+    const tabla = supabase.from('escalas')
+    const siguienteOrden = escalas.reduce((mayor, actual) => Math.max(mayor, actual.orden), -1) + 1
+    try {
+      const consulta = datos.id ? tabla.update(campos).eq('id', datos.id).eq('tema_id', temaId) :
+        tabla.insert({ ...campos, tema_id: temaId, orden: siguienteOrden })
+      const { data, error: errorGuardado } = await consulta.select('id, tonica, tipo, orden').single()
+      if (errorGuardado || !data?.id || (datos.id && data.id !== datos.id)) throw new Error('Guardado sin confirmar')
+      const guardada = normalizarEscala(data)
+      setEscalas(actual => datos.id ? actual.map(escala => escala.id === datos.id ? guardada : escala) : [...actual, guardada])
+      return true
+    } catch {
       alert('No se pudo guardar la escala. Revisá la conexión e intentá de nuevo.')
       return false
+    } finally {
+      setGuardando(false)
     }
-
-    await recargar()
-    return true
   }
 
   async function eliminarEscala(escala) {
     setGuardando(true)
     try {
-      const { error: errorEliminacion } = await supabase
+      const { data, error: errorEliminacion } = await supabase
         .from('escalas')
         .delete()
         .eq('id', escala.id)
         .eq('tema_id', temaId)
+        .select('id')
+        .single()
 
-      if (errorEliminacion) return false
+      if (errorEliminacion || data?.id !== escala.id) return false
 
-      await recargar()
+      setEscalas(actual => actual.filter(item => item.id !== escala.id))
       return true
     } finally {
       setGuardando(false)

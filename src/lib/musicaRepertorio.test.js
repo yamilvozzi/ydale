@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createClient } from '@supabase/supabase-js'
 import { copiarMusicaAPizarra, leerMusicaTema, prepararMusicaTema } from './musicaRepertorio.js'
 import { generarPosiciones, interpretarAcorde, propuestaAEditable } from './generadorAcordes.js'
-import { guardarNotas } from './notasConAcordes.js'
+import { guardarNotas, leerNotas } from './notasConAcordes.js'
 import { guardarPizarra, leerPizarra, pizarraVacia, ponerElemento, transponerPizarra } from './pizarra.js'
 
 function datosPrueba() {
@@ -113,8 +113,30 @@ test('permite escalas o acordes por separado y no transforma el texto histórico
   assert.equal(copiarMusicaAPizarra(prepararMusicaTema({ ...tema, notas: 'Em C D' }, escalas)).elementos.length, 2)
   assert.equal(copiarMusicaAPizarra(prepararMusicaTema({ ...tema, tonalidad: '', escala_nombre: '' }, [])).elementos[0].tipo, 'acorde')
   const vacia = prepararMusicaTema({ nombre: 'Vacío', notas: 'Texto libre' }, [])
-  assert.deepEqual(vacia, { nombre: 'Vacío', escalas: [], acordes: [] })
-  assert.throws(() => copiarMusicaAPizarra(vacia), /no tiene escalas ni acordes/)
+  assert.deepEqual(vacia, { nombre: 'Vacío', escalas: [], acordes: [], arpegios: [] })
+  assert.throws(() => copiarMusicaAPizarra(vacia), /no tiene diagramas/)
+})
+
+test('guarda arpegios ordenados sin vincularlos a acordes y los transporta en una copia independiente', () => {
+  const { tema, acorde } = datosPrueba()
+  const notas = leerNotas(tema.notas)
+  const a = { id: 'a', tonica: 'G#', calidad: 'maj7', escalaReferencia: { tonica: 'G#', tipo: 'mayor' } }
+  const b = { id: 'b', tonica: 'D', calidad: 'dim7' }
+  const reabiertas = leerNotas(guardarNotas({ ...notas, arpegios: [b, a] }))
+  assert.deepEqual(reabiertas, { ...notas, arpegios: [b, a] })
+  const textoEditado = guardarNotas({ ...reabiertas, texto: 'Nueva indicación', acordes: [] })
+  assert.deepEqual(leerNotas(textoEditado).arpegios, [b, a])
+  assert.equal(notas.acordes[0].id, acorde.id)
+
+  const musica = prepararMusicaTema({ ...tema, tonalidad: 'Indicación histórica', notas: textoEditado }, [])
+  const copia = copiarMusicaAPizarra(musica)
+  assert.deepEqual(copia.elementos.map(e => e.tipo), ['arpegio', 'arpegio'])
+  assert.notEqual(copia.elementos[1].datos.id, a.id)
+  assert.notStrictEqual(copia.elementos[1].datos.escalaReferencia, a.escalaReferencia)
+  const transportada = transponerPizarra(copia, 1)
+  assert.equal(transportada.elementos[1].datos.tonica, 'A')
+  assert.deepEqual(transportada.elementos[1].datos.escalaReferencia, { tonica: 'A', tipo: 'mayor' })
+  assert.deepEqual(musica.arpegios, [b, a])
 })
 
 test('un error, fila ausente o respuesta incompleta no produce una carga parcial', async () => {

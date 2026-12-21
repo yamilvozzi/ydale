@@ -19,6 +19,7 @@ import { tituloEscala } from '../lib/escalas'
 import { tituloArpegio } from '../lib/arpegios'
 import { tonicaEnarmonica } from '../lib/enarmoniaDiapason'
 import { pizarrasDB, usePizarra } from '../hooks/usePizarra'
+import { useVistasDiapasones } from '../hooks/useVistasDiapasones'
 import { ContextoVistasDiapasones } from '../context/vistasDiapasones'
 
 const tituloEliminacion = { escala: '¿Eliminar escala?', arpegio: '¿Eliminar arpegio?', acorde: '¿Eliminar acorde?' }
@@ -46,31 +47,21 @@ export default function Pizarra() {
   const [bibliotecaAbierta, setBibliotecaAbierta] = useState(false)
   const [modalProyecto, setModalProyecto] = useState(null)
   const [exportar, setExportar] = useState(null)
-  const [vistasDiapasones, setVistasDiapasones] = useState(() => new Map())
-
-  function actualizarVista(id, cambios) {
-    setVistasDiapasones(actual => new Map(actual).set(id, { ...actual.get(id), ...cambios }))
-  }
-
-  function limpiarVista(id) {
-    setVistasDiapasones(actual => {
-      if (!actual.has(id)) return actual
-      const vistas = new Map(actual)
-      vistas.delete(id)
-      return vistas
-    })
-  }
+  const { vistas: vistasDiapasones, setVistas: setVistasDiapasones, actualizarVista, limpiarVista } = useVistasDiapasones()
 
   function transponerConVistas(accion) {
     const resultado = accion()
-    if (!resultado) return
+    if (!resultado || resultado === pizarra.datos) return
     setVistasDiapasones(actual => {
       const vistas = new Map(actual)
+      const anteriores = new Map(elementos.map(({ datos }) => [datos.id, datos.tonica]))
       for (const { datos } of resultado.elementos) {
         const vista = vistas.get(datos.id)
-        if (vista?.preferenciaEnarmonica && !tonicaEnarmonica(datos.tonica)) {
-          vistas.set(datos.id, { ...vista, preferenciaEnarmonica: null })
-        }
+        if (!vista || anteriores.get(datos.id) === datos.tonica) continue
+        vistas.set(datos.id, {
+          ...vista, grafico: undefined,
+          preferenciaEnarmonica: tonicaEnarmonica(datos.tonica) ? vista.preferenciaEnarmonica : null,
+        })
       }
       return vistas
     })

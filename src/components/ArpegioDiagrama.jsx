@@ -6,7 +6,10 @@ import { patronesCagedArpegio } from '../lib/cagedArpegios'
 import { crearCapaReferencia, nombreEscalaReferencia } from '../lib/referenciaArpegio'
 import { CANTIDAD_TRASTES, TRASTES_DIAPASON_COMPLETO } from '../lib/escalas'
 
-export default function ArpegioDiagrama({ arpegio, arpegioVisible = arpegio, conPatrones = false, mostrarReferencia, onAlternarReferencia, patronesActivos, onPatrones }) {
+export default function ArpegioDiagrama({
+  arpegio, arpegioVisible = arpegio, conPatrones = false, mostrarReferencia, onAlternarReferencia,
+  patronesActivos, onPatrones, vistaGrafico, onVistaGrafico,
+}) {
   const { tonica, calidad } = arpegio
   const { tonica: tonicaVisible, escalaReferencia } = arpegioVisible
   const mostrarSelector = escalaReferencia && onAlternarReferencia
@@ -20,7 +23,8 @@ export default function ArpegioDiagrama({ arpegio, arpegioVisible = arpegio, con
   return (
     <GraficoDiapason claveVista={`${tonica}:${calidad}`} etiqueta={`Diapasón del arpegio ${cifradoArpegio(arpegioVisible)}`}
       etiquetaVisualizacion="Visualización del arpegio" notas={notas} patrones={patrones} cantidadTrastes={cantidadTrastes}
-      patronesActivos={patronesActivos} onPatrones={onPatrones} capaReferencia={capaReferencia}>
+      patronesActivos={patronesActivos} onPatrones={onPatrones} vistaGrafico={vistaGrafico} onVistaGrafico={onVistaGrafico}
+      capaReferencia={capaReferencia}>
       {enGrados => (
         <div className={mostrarSelector ? 'arpegio-composicion-con-referencia' : 'min-w-0'}>
           <div className="min-w-0 space-y-0.5">

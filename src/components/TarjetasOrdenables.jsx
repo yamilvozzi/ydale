@@ -11,13 +11,20 @@ import { tituloEscala } from '../lib/escalas'
 import { datosConGrafia, tonicaEnarmonica } from '../lib/enarmoniaDiapason'
 import { ContextoVistasDiapasones } from '../context/vistasDiapasones'
 
-const grupos = { escala: 'Escalas', acorde: 'Acordes', diapason: 'Escalas y arpegios' }
+const grupos = { escala: 'Escalas', acorde: 'Acordes', arpegio: 'Arpegios', diapason: 'Escalas y arpegios' }
 const sinPatronesActivos = []
 
 function nombreTarjeta(tipo, datos) {
   if (tipo === 'escala') return tituloEscala(datos)
   if (tipo === 'arpegio') return tituloArpegio(datos)
   return datos.nombre || 'Sin nombre'
+}
+
+function SignoEnarmonico({ bemol }) {
+  return <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">
+    {bemol ? <path d="M6 1.5v12.75c2.6-1.4 5-3.1 5-5.2 0-2.35-2.85-2.4-5-.55" /> :
+      <path d="M6 2v12m4-13v12M3.75 6.75l8.5-2.5m-8.5 7l8.5-2.5" />}
+  </svg>
 }
 
 function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, contextoArrastre, onMover }) {
@@ -30,6 +37,7 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
   const referenciaActiva = Boolean(vista?.referenciaActiva)
   const tonicaAlternativa = contexto && esDiapason ? tonicaEnarmonica(visibles.tonica) : undefined
   const cambiarVista = cambios => contexto?.actualizarVista(datos.id, cambios)
+  const propsVista = contexto ? { vistaGrafico: vista?.grafico, onVistaGrafico: grafico => cambiarVista({ grafico }) } : {}
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, isOver } =
     useSortable({ id: datos.id, disabled, data: { tipo, nombre, ...contextoArrastre } })
   const mover = <button
@@ -52,10 +60,10 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
       {esDiapason && <div className="tarjeta-mover-sector flex">
         {mover}
         {tonicaAlternativa && (
-          <button type="button" disabled={disabled} className="tarjeta-control text-base leading-none"
+          <button type="button" disabled={disabled} className="tarjeta-control"
             aria-label={`Mostrar como ${tonicaAlternativa}`} title={`Mostrar como ${tonicaAlternativa}`}
             onClick={() => cambiarVista({ preferenciaEnarmonica: visibles.tonica === datos.tonica ? tonicaAlternativa.at(-1) : null })}>
-            {tonicaAlternativa.endsWith('b') ? '♭' : '♯'}
+            <SignoEnarmonico bemol={tonicaAlternativa.endsWith('b')} />
           </button>
         )}
       </div>}
@@ -68,9 +76,11 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
       onMouseDown={arrastreDesdeDiagrama ? listeners?.onMouseDown : undefined}
       onTouchStart={arrastreDesdeDiagrama ? listeners?.onTouchStart : undefined}
     >
-      {tipo === 'escala' && <EscalaDiagrama conPatrones escala={datos} tonicaVisible={visibles.tonica}
-        onResaltado={onResaltado && (resaltado => onResaltado({ ...datos, resaltado }))} />}
-      {tipo === 'arpegio' && <ArpegioDiagrama conPatrones arpegio={datos} arpegioVisible={visibles} mostrarReferencia={referenciaActiva}
+      {tipo === 'escala' && <EscalaDiagrama conPatrones {...propsVista}
+        escala={onResaltado || !contexto ? datos : { ...datos, resaltado: vista?.resaltado }} tonicaVisible={visibles.tonica}
+        onResaltado={onResaltado ? resaltado => onResaltado({ ...datos, resaltado }) :
+          contexto ? resaltado => cambiarVista({ resaltado }) : undefined} />}
+      {tipo === 'arpegio' && <ArpegioDiagrama conPatrones {...propsVista} arpegio={datos} arpegioVisible={visibles} mostrarReferencia={referenciaActiva}
         onAlternarReferencia={referencia ? () => cambiarVista({ referenciaActiva: !referenciaActiva }) : undefined}
         patronesActivos={referencia ? vista?.patrones ?? sinPatronesActivos : undefined}
         onPatrones={referencia ? patrones => cambiarVista({ patrones }) : undefined} />}

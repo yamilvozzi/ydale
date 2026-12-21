@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import BotonAccionEncabezado from '../BotonAccionEncabezado'
 import EditorEscalaModal from '../EditorEscalaModal'
@@ -7,16 +7,21 @@ import TarjetasOrdenables from '../TarjetasOrdenables'
 import ConfirmarEliminacionModal from '../ConfirmarEliminacionModal'
 import { useEscalas } from '../../hooks/useEscalas'
 import { etiquetaTipo } from '../../lib/escalas'
+import { ContextoVistasDiapasones } from '../../context/vistasDiapasones'
 
 export default function Escala() {
   const { tema } = useOutletContext()
+  const { limpiarVista } = useContext(ContextoVistasDiapasones)
   const { escalas, cargando, guardando, error, guardarEscala, eliminarEscala, reordenarEscalas } =
     useEscalas(tema.id)
   const [editor, setEditor] = useState(null)
   const [escalaAEliminar, setEscalaAEliminar] = useState(null)
 
   async function alGuardar(escala) {
-    if (await guardarEscala(escala)) setEditor(null)
+    if (await guardarEscala(escala)) {
+      if (editor.id && (editor.tonica !== escala.tonica || editor.tipo !== escala.tipo)) limpiarVista(editor.id)
+      setEditor(null)
+    }
   }
 
   return (
@@ -49,7 +54,11 @@ export default function Escala() {
       {escalaAEliminar && <ConfirmarEliminacionModal
         mensaje={`¿Eliminar la escala ${escalaAEliminar.tonica} ${etiquetaTipo(escalaAEliminar.tipo)}?`}
         onCancelar={() => setEscalaAEliminar(null)}
-        onConfirmar={() => eliminarEscala(escalaAEliminar)}
+        onConfirmar={async () => {
+          if (!await eliminarEscala(escalaAEliminar)) return false
+          limpiarVista(escalaAEliminar.id)
+          return true
+        }}
       />}
 
       {editor && (

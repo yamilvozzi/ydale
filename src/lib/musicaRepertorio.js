@@ -1,10 +1,11 @@
 import { normalizarEscala, TIPOS_ESCALA } from './escalas.js'
 import { leerNotas, normalizarAcorde } from './notasConAcordes.js'
 import { interpretarAcorde } from './generadorAcordes.js'
+import { normalizarArpegio } from './arpegios.js'
 
 const normalizarTexto = texto => texto.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('_', ' ')
 
-function escalaDeReferencia(tema) {
+function escalaDeReferencia(tema, opcional) {
   if (!tema.tonalidad?.trim()) return null
   const tonalidad = interpretarAcorde(tema.tonalidad)
   const nombreTipo = normalizarTexto(tema.escala_nombre ?? '')
@@ -12,6 +13,7 @@ function escalaDeReferencia(tema) {
     ?? (nombreTipo === 'menor natural' ? 'menor' : null)
     ?? (!nombreTipo && tonalidad ? tonalidad.calidad === 'm' ? 'menor' : 'mayor' : null)
   if (!tonalidad || !['', 'm'].includes(tonalidad.calidad) || tonalidad.bajo || !tipo) {
+    if (opcional) return null
     throw new Error('Esa referencia de tonalidad o escala no es compatible. Agregá un diagrama en la pestaña ESCALA del tema y volvé a intentar.')
   }
   return normalizarEscala({ tonica: tonalidad.raiz.nombre, tipo })
@@ -20,11 +22,13 @@ function escalaDeReferencia(tema) {
 /** Sólo datos musicales; la referencia escrita se usa si no hay diagramas. */
 export function prepararMusicaTema(tema, escalas) {
   const diagramas = escalas.map(normalizarEscala)
-  const referencia = diagramas.length ? null : escalaDeReferencia(tema)
+  const { acordes, arpegios = [] } = leerNotas(tema.notas)
+  const referencia = diagramas.length ? null : escalaDeReferencia(tema, arpegios.length > 0)
   return {
     nombre: tema.nombre,
     escalas: referencia ? [referencia] : diagramas,
-    acordes: leerNotas(tema.notas).acordes,
+    acordes,
+    arpegios,
   }
 }
 
@@ -45,8 +49,9 @@ export async function leerMusicaTema(cliente, temaId) {
 export function copiarMusicaAPizarra(musica) {
   const elementos = [
     ...musica.escalas.map(escala => ({ tipo: 'escala', datos: normalizarEscala({ ...escala, id: globalThis.crypto.randomUUID() }) })),
+    ...(musica.arpegios ?? []).map(arpegio => ({ tipo: 'arpegio', datos: normalizarArpegio({ ...arpegio, id: globalThis.crypto.randomUUID() }) })),
     ...musica.acordes.map(acorde => ({ tipo: 'acorde', datos: normalizarAcorde({ ...acorde, id: globalThis.crypto.randomUUID() }) })),
   ]
-  if (!elementos.length) throw new Error('Este tema no tiene escalas ni acordes para cargar.')
+  if (!elementos.length) throw new Error('Este tema no tiene diagramas para cargar.')
   return { version: 1, elementos }
 }

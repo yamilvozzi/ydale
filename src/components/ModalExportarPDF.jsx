@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabaseClient'
 import { prepararMusicaTema } from '../lib/musicaRepertorio'
 import { abrirImpresionPDF, contenidoTemaPDF, imprimirPizarra, imprimirSetlist, imprimirTema, seccionesDisponiblesPDF, SECCIONES_PDF } from '../lib/impresionPDF'
 
-export default function ModalExportarPDF({ tipo, datos, onCerrar }) {
+export default function ModalExportarPDF({ tipo, datos, onCerrar, vistasDiapasones }) {
   const necesitaCarga = tipo === 'tema' || (tipo === 'setlist' && !datos.items)
   const [carga, setCarga] = useState({ cargando: necesitaCarga, escalas: [], setlist: null, error: '' })
   const [intento, setIntento] = useState(0)
@@ -49,7 +49,7 @@ export default function ModalExportarPDF({ tipo, datos, onCerrar }) {
     e.preventDefault()
     setError('')
     try {
-      const html = tipo === 'tema' ? imprimirTema(contenido, marcadas, orientacion)
+      const html = tipo === 'tema' ? imprimirTema(contenido, marcadas, orientacion, vistasDiapasones)
         : tipo === 'setlist' ? imprimirSetlist(setlist) : imprimirPizarra(datos.pizarra, datos.proyecto, orientacion, datos.vistasDiapasones)
       abrirImpresionPDF(html)
       onCerrar()

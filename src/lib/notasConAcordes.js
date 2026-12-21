@@ -1,3 +1,5 @@
+import { normalizarArpegio } from './arpegios.js'
+
 const VERSION = 1
 const TRASTES_PREDETERMINADOS = 4
 export const TRASTES_MANUALES_MIN = 2
@@ -33,6 +35,17 @@ function normalizarBloquesRepertorio(bloques, acordes) {
   })
 }
 
+function arpegiosDeNotas(datos) {
+  if (!Array.isArray(datos.arpegios)) return {}
+  const vistos = new Set()
+  const arpegios = datos.arpegios.flatMap(arpegio => {
+    if (typeof arpegio?.id !== 'string' || !arpegio.id || vistos.has(arpegio.id)) return []
+    vistos.add(arpegio.id)
+    return [normalizarArpegio(arpegio)]
+  })
+  return arpegios.length ? { arpegios } : {}
+}
+
 /**
  * `notas` era un campo de texto antes de que existieran los diagramas. Para no
  * requerir una migración de la base ni perder notas ya cargadas, el campo acepta
@@ -55,6 +68,7 @@ export function leerNotas(valor) {
         texto: datos.texto,
         acordes,
         ...(datos.bloquesAcordes ? { bloquesAcordes: normalizarBloquesRepertorio(datos.bloquesAcordes, acordes) } : {}),
+        ...arpegiosDeNotas(datos),
       }
     }
   } catch {
@@ -70,6 +84,7 @@ export function guardarNotas(datos) {
     texto: datos.texto ?? '',
     acordes: (datos.acordes ?? []).map(normalizarAcorde),
     ...(datos.bloquesAcordes ? { bloquesAcordes: normalizarBloquesRepertorio(datos.bloquesAcordes, datos.acordes ?? []) } : {}),
+    ...arpegiosDeNotas(datos),
   })
 }
 

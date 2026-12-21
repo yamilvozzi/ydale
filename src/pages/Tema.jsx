@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { BotonExportarPDF } from '../components/BotonAccionEncabezado'
 import ModalExportarPDF from '../components/ModalExportarPDF'
 import { useTema } from '../hooks/useTema'
+import { useVistasDiapasones } from '../hooks/useVistasDiapasones'
+import { ContextoVistasDiapasones } from '../context/vistasDiapasones'
 import { origenTema } from '../lib/navegacionTema'
 
 const SECCIONES = [
@@ -16,10 +18,15 @@ const SECCIONES = [
 
 export default function Tema() {
   const { id } = useParams()
+  return <TemaAbierto key={id} id={id} />
+}
+
+function TemaAbierto({ id }) {
   const location = useLocation()
   const origen = origenTema(location.search)
   const { tema, cargando, actualizarCampoLocal } = useTema(id)
   const [exportar, setExportar] = useState(false)
+  const vistasDiapasones = useVistasDiapasones()
 
   if (cargando) {
     return <div className="min-h-dvh flex items-center justify-center text-butter-muted">Cargando…</div>
@@ -74,9 +81,11 @@ export default function Tema() {
       </header>
 
       <main className="tema-contenido w-full flex flex-col flex-1 p-4 sm:p-6 lg:px-8 min-h-0">
-        <Outlet context={{ tema, actualizarCampoLocal }} />
+        <ContextoVistasDiapasones.Provider value={vistasDiapasones}>
+          <Outlet context={{ tema, actualizarCampoLocal }} />
+        </ContextoVistasDiapasones.Provider>
       </main>
-      {exportar && <ModalExportarPDF tipo="tema" datos={tema} onCerrar={() => setExportar(false)} />}
+      {exportar && <ModalExportarPDF tipo="tema" datos={tema} vistasDiapasones={vistasDiapasones.vistas} onCerrar={() => setExportar(false)} />}
     </div>
   )
 }

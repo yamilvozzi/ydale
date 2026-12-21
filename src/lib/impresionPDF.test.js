@@ -50,3 +50,25 @@ test('la pizarra sin guardar imprime la digitación manual y las marcas almacena
   assert.match(html, /stroke-dasharray="4 2"/)
   assert.match(html, /aria-label="Posición propia"/)
 })
+
+test('la exportación de una canción comparte las vistas de escala y arpegios y conserva el orden guardado', () => {
+  const arpegios = [
+    { id: 'a', tonica: 'G#', calidad: 'maj7', escalaReferencia: { tonica: 'G#', tipo: 'mayor' } },
+    { id: 'b', tonica: 'D', calidad: 'm' },
+  ]
+  const tema = { nombre: 'Canción', notas: guardarNotas({ arpegios }) }
+  const contenido = contenidoTemaPDF(tema, [{ id: 'e', tonica: 'G#', tipo: 'mayor' }])
+  const vistas = new Map([
+    ['e', { preferenciaEnarmonica: 'b', resaltado: { acordes: [{ id: 'chip', nombre: 'C#', tonica: 'G#' }], seleccionado: 'chip' } }],
+    ['a', { preferenciaEnarmonica: 'b', referenciaActiva: true, patrones: [2] }],
+  ])
+  assert.equal(seccionesDisponiblesPDF(contenido).acordes, true)
+  const html = imprimirTema(contenido, ['escala', 'acordes'], 'vertical', vistas)
+  assert.match(html, /Ab · Jónico/)
+  assert.match(html, /Acorde destacado: C#/)
+  assert.match(html, /Composición: Ab · C · Eb · G/)
+  assert.match(html, /Escala de referencia: Ab mayor/)
+  assert.match(html, /class="nota-referencia"/)
+  assert.ok(html.indexOf('Arpegio · Abmaj7') < html.indexOf('Arpegio · Dm'))
+  assert.match(imprimirTema(contenido, ['acordes']), /Arpegio · G#maj7/)
+})

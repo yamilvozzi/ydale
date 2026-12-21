@@ -109,7 +109,8 @@ function marcador(x, y, { nota, esTonica, esOpcional, esNotaBlues, esAtenuada, e
 }
 
 function diagramaEscala(escala, vista) {
-  const chip = escala.resaltado?.acordes.find(a => a.id === escala.resaltado.seleccionado)
+  const resaltado = escala.resaltado ?? vista?.resaltado
+  const chip = resaltado?.acordes.find(a => a.id === resaltado.seleccionado)
   const distancia = chip ? claseDeNota(escala.tonica) - claseDeNota(chip.tonica) : 0
   const acorde = chip && (distancia ? transponerNombreAcorde(chip.nombre, distancia) : chip.nombre)
   const visible = datosConGrafia(escala, vista?.preferenciaEnarmonica)
@@ -225,11 +226,11 @@ function imprimirBloquePizarra(bloque) {
 }
 
 export function contenidoTemaPDF(tema, escalas = []) {
-  const { acordes, bloquesAcordes = [] } = leerNotas(tema.notas)
+  const { acordes, arpegios = [], bloquesAcordes = [] } = leerNotas(tema.notas)
   let bloques = [], estructuraIncompatible = false
   try { bloques = leerEstructura(tema.estructura).bloques }
   catch { estructuraIncompatible = true }
-  return { tema, escalas, acordes, bloquesAcordes, bloques, estructuraIncompatible }
+  return { tema, escalas, acordes, arpegios, bloquesAcordes, bloques, estructuraIncompatible }
 }
 
 function diagramasTema(contenido, orientacion) {
@@ -253,13 +254,13 @@ export const SECCIONES_PDF = [
   ['percusion', 'Percusión'], ['acordes', 'Diagramas de acordes'],
 ]
 
-export function seccionesDisponiblesPDF({ tema, escalas, acordes, bloques }) {
+export function seccionesDisponiblesPDF({ tema, escalas, acordes, arpegios = [], bloques }) {
   return {
     letra: Boolean(tema.letra?.trim() || bloques.some(bloque => bloque.letra || bloque.anclas?.length)),
     estructura: bloques.length > 0,
     escala: escalas.length > 0,
     percusion: Boolean(tema.percusion?.trim()),
-    acordes: acordes.length > 0,
+    acordes: acordes.length > 0 || arpegios.length > 0,
   }
 }
 
@@ -322,8 +323,8 @@ function letraTema({ tema, bloques }, porId, orientacion) {
   return `<div class="${dosColumnas ? 'columnas' : ''}">${partes.map(b => `<div class="estrofa">${letraAnclada(b.letra, b.anclas, porId, ancho)}</div>`).join('')}</div>`
 }
 
-export function imprimirTema(contenido, seleccion, orientacion = 'vertical') {
-  const { tema, bloques, escalas, acordes } = contenido
+export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vistasDiapasones) {
+  const { tema, bloques, escalas, acordes, arpegios = [] } = contenido
   const disponibles = seccionesDisponiblesPDF(contenido)
   const porId = new Map(acordes.map(acorde => [acorde.id, acorde]))
   const dosColumnas = orientacion === 'apaisado' && bloques.length > 1 && bloques.every(b => cabeEnColumna(b, porId))
@@ -331,9 +332,10 @@ export function imprimirTema(contenido, seleccion, orientacion = 'vertical') {
   const secciones = {
     letra: () => letraTema(contenido, porId, orientacion),
     estructura: () => `<div class="${dosColumnas ? 'columnas' : ''}">${bloques.map((bloque, i) => `<article class="bloque"><h3><span>${i + 1}. ${texto(nombreBloque(bloque))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${bloque.letra || bloque.anclas?.length ? letraAnclada(bloque.letra, bloque.anclas, porId, ancho - 3) : ''}${bloque.nota ? `<p class="dato pre indicacion">${texto(bloque.nota)}</p>` : ''}</article>`).join('')}</div>`,
-    escala: () => escalas.map(escala => diagramaEscala(escala)).join(''),
+    escala: () => escalas.map(escala => diagramaEscala(escala, vistasDiapasones?.get(escala.id))).join(''),
     percusion: () => `<p class="pre">${texto(tema.percusion)}</p>`,
-    acordes: () => diagramasTema(contenido, orientacion),
+    acordes: () => arpegios.map(arpegio => diagramaArpegio(arpegio, vistasDiapasones?.get(arpegio.id))).join('') +
+      diagramasTema(contenido, orientacion),
   }
   const cuerpo = SECCIONES_PDF.filter(([clave]) => disponibles[clave] && seleccion.includes(clave))
     .map(([clave, nombre]) => `<section><h2>${nombre}</h2>${secciones[clave]()}</section>`).join('')

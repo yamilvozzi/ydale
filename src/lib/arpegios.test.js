@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { obtenerMarcadoresArpegio } from './arpegios.js'
 import { clavePosicion, unionPatronesCaged } from './caged.js'
-import { patronesCagedArpegio } from './cagedArpegios.js'
+import { patronesCagedArpegio, ventanasCagedArpegio } from './cagedArpegios.js'
 import { NOTAS } from './escalas.js'
 import { imprimirPizarra } from './impresionPDF.js'
 import { reordenarGrupo } from './ordenTarjetas.js'
@@ -86,6 +86,70 @@ test('A7 reproduce las digitaciones de clase y completa las posiciones graves de
   assert.ok(unionPatronesCaged(patrones, [3, 4]).has(clavePosicion(5, 5)))
   assert.equal(unionPatronesCaged(patrones, []), null)
   assert.equal(unionPatronesCaged(patrones, [1, 2, 3, 4, 5]), null)
+})
+
+test('G#maj7 conserva el registro en las nuevas posiciones de la séptima y los anclajes de la forma G', () => {
+  const arpegio = { tonica: 'G#', calidad: 'maj7' }
+  const patrones = patronesCagedArpegio(arpegio, 22)
+  const filas = (patron, desde, hasta) => abiertas.map((_, cuerda) => Array.from({ length: hasta - desde + 1 }, (_, i) => i + desde)
+    .filter(traste => patrones.get(patron).has(clavePosicion(cuerda, traste))))
+  assert.deepEqual(filas(2, 10, 15), [[11, 15], [13], [12, 13], [10, 13], [10, 11], [11]])
+  assert.deepEqual(filas(3, 12, 16), [[15, 16], [13, 16], [12, 13], [13], [15], [15, 16]])
+  assert.deepEqual(ventanasCagedArpegio(arpegio, [2, 3], 22),
+    [{ desde: 0, hasta: 3 }, { desde: 10, hasta: 15 }, { desde: 22, hasta: 22 },
+      { desde: 0, hasta: 4 }, { desde: 12, hasta: 16 }])
+})
+
+test('las apariciones de arpegios conservan la extensión esperada, el recorrido, las tónicas y la cobertura a 22 trastes', () => {
+  const rangos = [
+    [[0, 3], [2, 5], [5, 8], [7, 10], [9, 13]],
+    [[11, 15], [1, 5], [4, 8], [6, 10], [10, 13]],
+    [[11, 15], [1, 5], [4, 8], [6, 10], [9, 13]],
+    [[0, 4], [2, 6], [5, 9], [7, 11], [9, 13]],
+    [[0, 3], [2, 6], [5, 8], [7, 11], [9, 13]],
+    [[0, 4], [2, 7], [4, 8], [7, 10], [9, 13]],
+    [[11, 15], [3, 6], [4, 8], [8, 11], [10, 13]],
+    [[11, 15], [2, 6], [4, 8], [7, 11], [9, 13]],
+    [[11, 15], [1, 5], [4, 8], [6, 10], [9, 13]],
+  ]
+  const midi = [64, 59, 55, 50, 45, 40]
+  for (const [i, [calidad, intervalos]] of casos.entries()) for (const [raiz, tonica] of NOTAS.entries()) {
+    const arpegio = { tonica, calidad }
+    const patrones = patronesCagedArpegio(arpegio, 22)
+    const mayor = patronesCagedArpegio({ tonica, calidad: '' }, 22)
+    const clases = new Set(intervalos.map(intervalo => (raiz + intervalo) % 12))
+    const esTonica = coordenada => {
+      const [cuerda, traste] = coordenada.split(':').map(Number)
+      return (midi[cuerda] + traste) % 12 === raiz
+    }
+    const mapa = new Set()
+    const union = new Set()
+    for (const [numero, posiciones] of patrones) {
+      const [desde, hasta] = rangos[i][numero - 1]
+      const contexto = `${tonica}${calidad} · ${numero}`
+      assert.deepEqual([...posiciones].filter(esTonica).sort(), [...mayor.get(numero)].filter(esTonica).sort(), contexto)
+      let completas = 0
+      for (let salto = raiz - 24; salto <= 22 - desde; salto += 12) {
+        const inicio = desde + salto, fin = hasta + salto
+        if (inicio < 0 || fin > 22) continue
+        completas++
+        const filas = midi.map((_, cuerda) => Array.from({ length: fin - inicio + 1 }, (_, k) => inicio + k)
+          .filter(traste => posiciones.has(clavePosicion(cuerda, traste))))
+        assert.ok(filas.every(fila => fila.length && fila.length <= 2 && fila.at(-1) - fila[0] <= 4), contexto)
+        assert.deepEqual([Math.min(...filas.flat()), Math.max(...filas.flat())], [inicio, fin], contexto)
+        const ordenadas = filas.map((fila, cuerda) => fila.map(traste => midi[cuerda] + traste)).reverse().flat()
+        const esperadas = Array.from({ length: ordenadas.at(-1) - ordenadas[0] + 1 }, (_, k) => ordenadas[0] + k)
+          .filter(altura => clases.has(altura % 12))
+        assert.deepEqual(ordenadas, esperadas, contexto)
+      }
+      assert.ok(completas > 0, contexto)
+      for (const pos of posiciones) union.add(pos)
+    }
+    for (const [cuerda, nota] of midi.entries()) for (let traste = 0; traste <= 22; traste++) {
+      if (clases.has((nota + traste) % 12)) mapa.add(clavePosicion(cuerda, traste))
+    }
+    assert.deepEqual(union, mapa)
+  }
 })
 
 test('la pizarra mantiene IDs, orden entre diagramas y calidad al editar, transportar y recuperar', () => {
