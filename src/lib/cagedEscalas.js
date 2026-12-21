@@ -1,5 +1,5 @@
-import { ubicarPatronesCaged } from './caged.js'
-import { AFINACION, normalizarEscala, notaEnTraste, NOTAS, obtenerMarcadoresEscala } from './escalas.js'
+import { FORMAS_CAGED, ubicarPatronesCaged } from './caged.js'
+import { normalizarEscala } from './escalas.js'
 
 // Plantillas en C, de la sexta a la primera cuerda. Los puntos que
 // comparten dos dibujos se indican en ambos.
@@ -48,31 +48,22 @@ const BLUES = Object.fromEntries(Object.entries(PENTATONICA_MENOR).map(([forma, 
   forma, filas.map((trastes, fila) => [...trastes, ...QUINTA_BLUES[forma][fila]]),
 ]))
 
-// Los modos conservan la asignación de los grados a las cuerdas del
-// dibujo mayor o menor. Sólo se desplazan los grados que altera el modo.
-function adaptarModo(plantillas, origen, destino) {
-  const marcadores = obtenerMarcadoresEscala('C', origen)
-  const semitonos = [...obtenerMarcadoresEscala('C', destino).keys()].map(nota => NOTAS.indexOf(nota))
-  return Object.fromEntries(Object.entries(plantillas).map(([forma, filas]) => [
-    forma, filas.map((trastes, fila) => {
-      const cuerda = AFINACION.at(-1 - fila)
-      return trastes.map(traste => {
-        const nota = notaEnTraste(cuerda, traste)
-        const { grado } = marcadores.get(nota)
-        return traste + semitonos[grado - 1] - NOTAS.indexOf(nota)
-      })
-    }),
+// Se conserva el dibujo entero de la mayor relativa. El orden de las formas
+// de origen sitúa las tónicas del modo en los anclajes CAGED de YDALE.
+function desdeMayorRelativa(distancia, formasDeOrigen) {
+  return Object.fromEntries(FORMAS_CAGED.map(({ forma }, indice) => [
+    forma, JONICO[formasDeOrigen[indice]].map(fila => fila.map(traste => traste - distancia)),
   ]))
 }
 
 const PLANTILLAS = {
   mayor: JONICO,
   menor: EOLICO,
-  lidio: adaptarModo(JONICO, 'mayor', 'lidio'),
-  mixolidio: adaptarModo(JONICO, 'mayor', 'mixolidio'),
-  dorico: adaptarModo(EOLICO, 'menor', 'dorico'),
-  frigio: adaptarModo(EOLICO, 'menor', 'frigio'),
-  locrio: adaptarModo(EOLICO, 'menor', 'locrio'),
+  lidio: desdeMayorRelativa(5, 'GEDCA'),
+  mixolidio: desdeMayorRelativa(7, 'EDCAG'),
+  dorico: desdeMayorRelativa(2, 'AGEDC'),
+  frigio: desdeMayorRelativa(4, 'GEDCA'),
+  locrio: desdeMayorRelativa(11, 'CAGED'),
   pentatonica_mayor: PENTATONICA_MAYOR,
   pentatonica_menor: PENTATONICA_MENOR,
   blues: BLUES,

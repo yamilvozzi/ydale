@@ -8,7 +8,8 @@ import EscalaDiagrama from './EscalaDiagrama'
 import ArpegioDiagrama from './ArpegioDiagrama'
 import { tituloArpegio } from '../lib/arpegios'
 import { tituloEscala } from '../lib/escalas'
-import { ContextoVistasArpegios } from '../context/vistasArpegios'
+import { datosConGrafia, tonicaEnarmonica } from '../lib/enarmoniaDiapason'
+import { ContextoVistasDiapasones } from '../context/vistasDiapasones'
 
 const grupos = { escala: 'Escalas', acorde: 'Acordes', diapason: 'Escalas y arpegios' }
 const sinPatronesActivos = []
@@ -20,12 +21,14 @@ function nombreTarjeta(tipo, datos) {
 }
 
 function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, contextoArrastre, onMover }) {
-  const nombre = nombreTarjeta(tipo, datos)
   const esDiapason = tipo !== 'acorde'
+  const contexto = useContext(ContextoVistasDiapasones)
+  const vista = esDiapason ? contexto?.vistas.get(datos.id) : undefined
+  const visibles = datosConGrafia(datos, vista?.preferenciaEnarmonica)
+  const nombre = nombreTarjeta(tipo, visibles)
   const referencia = tipo === 'arpegio' && datos.escalaReferencia
-  const contexto = useContext(ContextoVistasArpegios)
-  const vistaArpegio = referencia ? contexto?.vistas.get(datos.id) : undefined
-  const referenciaActiva = Boolean(vistaArpegio?.referenciaActiva)
+  const referenciaActiva = Boolean(vista?.referenciaActiva)
+  const tonicaAlternativa = contexto && esDiapason ? tonicaEnarmonica(visibles.tonica) : undefined
   const cambiarVista = cambios => contexto?.actualizarVista(datos.id, cambios)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, isOver } =
     useSortable({ id: datos.id, disabled, data: { tipo, nombre, ...contextoArrastre } })
@@ -46,7 +49,16 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
     data-destino={contextoArrastre && isOver && !isDragging || undefined}
   >
     <header className="tarjeta-cabecera">
-      {esDiapason && <div className="tarjeta-mover-sector">{mover}</div>}
+      {esDiapason && <div className="tarjeta-mover-sector flex">
+        {mover}
+        {tonicaAlternativa && (
+          <button type="button" disabled={disabled} className="tarjeta-control text-base leading-none"
+            aria-label={`Mostrar como ${tonicaAlternativa}`} title={`Mostrar como ${tonicaAlternativa}`}
+            onClick={() => cambiarVista({ preferenciaEnarmonica: visibles.tonica === datos.tonica ? tonicaAlternativa.at(-1) : null })}>
+            {tonicaAlternativa.endsWith('b') ? '♭' : '♯'}
+          </button>
+        )}
+      </div>}
       <h3 className="tarjeta-nombre" title={nombre}>{nombre}</h3>
       {esDiapason && <div className="tarjeta-editar-sector">{editar}{eliminar}</div>}
     </header>
@@ -56,10 +68,11 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
       onMouseDown={arrastreDesdeDiagrama ? listeners?.onMouseDown : undefined}
       onTouchStart={arrastreDesdeDiagrama ? listeners?.onTouchStart : undefined}
     >
-      {tipo === 'escala' && <EscalaDiagrama conPatrones escala={datos} onResaltado={onResaltado && (resaltado => onResaltado({ ...datos, resaltado }))} />}
-      {tipo === 'arpegio' && <ArpegioDiagrama conPatrones arpegio={datos} mostrarReferencia={referenciaActiva}
+      {tipo === 'escala' && <EscalaDiagrama conPatrones escala={datos} tonicaVisible={visibles.tonica}
+        onResaltado={onResaltado && (resaltado => onResaltado({ ...datos, resaltado }))} />}
+      {tipo === 'arpegio' && <ArpegioDiagrama conPatrones arpegio={datos} arpegioVisible={visibles} mostrarReferencia={referenciaActiva}
         onAlternarReferencia={referencia ? () => cambiarVista({ referenciaActiva: !referenciaActiva }) : undefined}
-        patronesActivos={referencia ? vistaArpegio?.patrones ?? sinPatronesActivos : undefined}
+        patronesActivos={referencia ? vista?.patrones ?? sinPatronesActivos : undefined}
         onPatrones={referencia ? patrones => cambiarVista({ patrones }) : undefined} />}
       {tipo === 'acorde' && <AcordeDiagrama acorde={datos} />}
     </div>

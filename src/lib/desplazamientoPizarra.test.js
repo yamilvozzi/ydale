@@ -6,6 +6,7 @@ import { reordenarGrupo } from './ordenTarjetas.js'
 import { AFINACION } from './escalas.js'
 import { claseDeNota } from './circuloQuintas.js'
 import { copiarMusicaAPizarra } from './musicaRepertorio.js'
+import { conservarGrafiasVigentes, revisarGrafiasTranspuestas } from './grafiasTransposicion.js'
 
 function diagrama(nombre) {
   const acorde = interpretarAcorde(nombre)
@@ -89,4 +90,38 @@ test('si una edición impide transportar, reset falla sin cambiar elementos ni c
   assert.throws(() => reiniciarTransposicionPizarra(datos), /Definí los números/)
   assert.deepEqual(datos, actual)
   for (const delta of [NaN, Infinity, '1', 0.5]) assert.throws(() => transponerPizarra(datos, delta), /entero/)
+})
+
+test('el registro de sesión recupera las grafías de escalas, arpegios y referencias al volver a cero', () => {
+  for (const tonica of ['C#', 'D#', 'G#', 'A#', 'Db', 'Gb', 'Cb', 'E#']) {
+    const escala = { id: 'esc', tonica, tipo: 'frigio' }
+    const arpegio = { id: 'arp', tonica, calidad: 'm7', escalaReferencia: { tonica, tipo: 'menor' } }
+    const original = ponerElemento(ponerElemento(pizarraVacia(), 'escala', escala), 'arpegio', arpegio)
+    const subida = revisarGrafiasTranspuestas(original, transponerPizarra(original, 1), new Map())
+    const continua = revisarGrafiasTranspuestas(subida.datos, transponerPizarra(subida.datos, 4), subida.grafias)
+    for (const aplicar of [reiniciarTransposicionPizarra, datos => transponerPizarra(datos, -5)]) {
+      const resultado = revisarGrafiasTranspuestas(continua.datos, aplicar(continua.datos), continua.grafias)
+      assert.deepEqual(resultado.datos, original)
+      assert.equal(resultado.grafias.size, 0)
+    }
+    const storage = almacenamiento()
+    guardarPizarra(storage, subida.datos)
+    assert.deepEqual(leerPizarra(storage), transponerPizarra(original, 1))
+  }
+})
+
+test('el restablecimiento aplica la inversa a las tónicas editadas y preserva otros cambios', () => {
+  const original = ponerElemento(pizarraVacia(), 'arpegio', {
+    id: 'arp', tonica: 'G#', calidad: 'm7', escalaReferencia: { tonica: 'D#', tipo: 'mayor' },
+  })
+  const subida = revisarGrafiasTranspuestas(original, transponerPizarra(original, 1), new Map())
+  const editada = ponerElemento(subida.datos, 'arpegio', {
+    id: 'arp', calidad: 'dim7', escalaReferencia: { tonica: 'D', tipo: 'frigio' },
+  })
+  const conNuevaEscala = ponerElemento(editada, 'escala', { id: 'nueva', tonica: 'B', tipo: 'menor' })
+  const vigentes = conservarGrafiasVigentes(conNuevaEscala, subida.grafias)
+  const { datos } = revisarGrafiasTranspuestas(conNuevaEscala, reiniciarTransposicionPizarra(conNuevaEscala), vigentes)
+  assert.deepEqual(datos.elementos.map(e => [e.datos.id, e.datos.tonica]), [['arp', 'G#'], ['nueva', 'Bb']])
+  assert.equal(datos.elementos[0].datos.calidad, 'dim7')
+  assert.deepEqual(datos.elementos[0].datos.escalaReferencia, { tonica: 'Db', tipo: 'frigio' })
 })

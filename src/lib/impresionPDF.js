@@ -7,6 +7,7 @@ import { leerEstructura, nombreBloque, separarParrafos } from './estructura.js'
 import { leerNotas } from './notasConAcordes.js'
 import { obtenerMarcadoresEscalaConAcorde } from './resaltadoEscala.js'
 import { obtenerMarcadoresArpegio, tituloArpegio } from './arpegios.js'
+import { datosConGrafia } from './enarmoniaDiapason.js'
 import { clavePosicion, unionPatronesCaged } from './caged.js'
 import { patronesCagedArpegio } from './cagedArpegios.js'
 import { crearCapaReferencia, nombreEscalaReferencia } from './referenciaArpegio.js'
@@ -107,15 +108,17 @@ function marcador(x, y, { nota, esTonica, esOpcional, esNotaBlues, esAtenuada, e
   return `<g${esAtenuada ? ' class="tenue"' : ''}>${exterior}${punto}${nota ? rotulo(x, y, nota) : ''}${esBajo ? rotulo(x + 13, y - 7, 'B', 'bajo') : ''}</g>`
 }
 
-function diagramaEscala(escala) {
+function diagramaEscala(escala, vista) {
   const chip = escala.resaltado?.acordes.find(a => a.id === escala.resaltado.seleccionado)
   const distancia = chip ? claseDeNota(escala.tonica) - claseDeNota(chip.tonica) : 0
   const acorde = chip && (distancia ? transponerNombreAcorde(chip.nombre, distancia) : chip.nombre)
-  const notas = obtenerMarcadoresEscalaConAcorde(escala.tonica, escala.tipo, acorde)
-  return diagramaDiapason(tituloEscala(escala), notas, acorde ? `Acorde destacado: ${acorde}` : '')
+  const visible = datosConGrafia(escala, vista?.preferenciaEnarmonica)
+  const notas = obtenerMarcadoresEscalaConAcorde(visible.tonica, visible.tipo, acorde)
+  return diagramaDiapason(tituloEscala(visible), notas, acorde ? `Acorde destacado: ${acorde}` : '')
 }
 
-function diagramaArpegio(arpegio, vista) {
+function diagramaArpegio(datos, vista) {
+  const arpegio = datosConGrafia(datos, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresArpegio(arpegio)
   const composicion = [...notas.values()].map(marcador => marcador.nota).join(' · ')
   const grados = [...notas.values()].map(marcador => marcador.intervalo).join(' · ')
@@ -192,7 +195,7 @@ function grupoAcordes(acordes, orientacion) {
   return `${referencias.length ? `<p class="dato" style="margin-bottom:2mm;break-after:avoid">${referencias.join(' · ')}</p>` : ''}${filas.join('')}`
 }
 
-export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vistasArpegios) {
+export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vistasDiapasones) {
   const diagramas = pizarra.elementos.filter(({ tipo }) => TIPOS_DIAPASON_PIZARRA.includes(tipo))
   const hayArpegios = diagramas.some(({ tipo }) => tipo === 'arpegio')
   const hayEscalas = diagramas.some(({ tipo }) => tipo === 'escala')
@@ -202,9 +205,10 @@ export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vis
   const secciones = [
     bloques.length ? `<section><h2>Bloques musicales</h2>${bloques.map(imprimirBloquePizarra).join('')}</section>` : '',
     acordes.length ? `<section><h2>Acordes</h2>${grupoAcordes(acordes, orientacion)}</section>` : '',
-    diagramas.length ? `<section><h2>${tituloDiagramas}</h2>${diagramas.map(({ tipo, datos }) =>
-      tipo === 'arpegio' ? diagramaArpegio(datos, vistasArpegios?.get(datos.id)) : diagramaEscala(datos),
-    ).join('')}</section>` : '',
+    diagramas.length ? `<section><h2>${tituloDiagramas}</h2>${diagramas.map(({ tipo, datos }) => {
+      const vista = vistasDiapasones?.get(datos.id)
+      return tipo === 'arpegio' ? diagramaArpegio(datos, vista) : diagramaEscala(datos, vista)
+    }).join('')}</section>` : '',
   ]
   return documento(proyecto?.titulo ?? 'Pizarra musical', [proyecto?.fecha ? fechaEvento.format(new Date(`${proyecto.fecha}T12:00:00Z`)) : ''],
     secciones.join(''), orientacion)
@@ -327,7 +331,7 @@ export function imprimirTema(contenido, seleccion, orientacion = 'vertical') {
   const secciones = {
     letra: () => letraTema(contenido, porId, orientacion),
     estructura: () => `<div class="${dosColumnas ? 'columnas' : ''}">${bloques.map((bloque, i) => `<article class="bloque"><h3><span>${i + 1}. ${texto(nombreBloque(bloque))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${bloque.letra || bloque.anclas?.length ? letraAnclada(bloque.letra, bloque.anclas, porId, ancho - 3) : ''}${bloque.nota ? `<p class="dato pre indicacion">${texto(bloque.nota)}</p>` : ''}</article>`).join('')}</div>`,
-    escala: () => escalas.map(diagramaEscala).join(''),
+    escala: () => escalas.map(escala => diagramaEscala(escala)).join(''),
     percusion: () => `<p class="pre">${texto(tema.percusion)}</p>`,
     acordes: () => diagramasTema(contenido, orientacion),
   }

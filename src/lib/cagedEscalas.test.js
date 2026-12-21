@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { clavePosicion, FORMAS_CAGED, ubicarPatronesCaged, unionPatronesCaged } from './caged.js'
 import { patronesCagedEscala } from './cagedEscalas.js'
-import { NOTAS, TIPOS_ESCALA, obtenerMarcadoresEscala } from './escalas.js'
+import { NOTAS, TIPOS_ESCALA, TRASTES_DIAPASON_COMPLETO, obtenerMarcadoresEscala } from './escalas.js'
 
 // Afinación de referencia independiente, de la sexta a la primera.
 const MIDI = [40, 45, 50, 55, 59, 64]
@@ -48,11 +48,73 @@ test('Jónico de C, Eólico y Locrio de B y Mixolidio de A conservan el dibujo p
     [[0, 1, 3], [0, 2, 3], [0, 2, 3], [0, 2], [0, 1, 3], [0, 1, 3]])
   assert.deepEqual(dibujo('B', 'menor', 4, 6, 10),
     [[7, 9, 10], [7, 9, 10], [7, 9], [6, 7, 9], [7, 8, 10], [7, 9, 10]])
-  assert.deepEqual(dibujo('B', 'locrio', 4, 5, 10),
-    [[7, 8, 10], [7, 8, 10], [7, 9], [5, 7, 9], [6, 8, 10], [7, 8, 10]])
-  // Incluye el séptimo grado en ambas cuerdas E por debajo de la primera tónica.
-  assert.deepEqual(dibujo('A', 'mixolidio', 4, 3, 7),
-    [[3, 5, 7], [4, 5, 7], [4, 5, 7], [4, 6, 7], [5, 7], [3, 5, 7]])
+  assert.deepEqual(dibujo('B', 'locrio', 4, 7, 10),
+    [[7, 8, 10], [7, 8, 10], [7, 9, 10], [7, 9, 10], [8, 10], [7, 8, 10]])
+  assert.deepEqual(dibujo('A', 'mixolidio', 4, 4, 8),
+    [[5, 7], [4, 5, 7], [4, 5, 7], [4, 6, 7], [5, 7, 8], [5, 7]])
+})
+
+test('Do frigio redistribuye los Db y conserva sus alturas en las formas G y E', () => {
+  assert.equal(MIDI[1] + 4, MIDI[0] + 9)
+  assert.equal(MIDI[3] + 6, MIDI[2] + 11)
+  // La forma G completa añade también Db en la primera cuerda.
+  assert.deepEqual(dibujo('C', 'frigio', 3, 4, 9),
+    [[6, 8, 9], [6, 8], [5, 6, 8], [5, 6, 8], [6, 8, 9], [6, 8, 9]])
+  assert.deepEqual(dibujo('C', 'frigio', 4, 6, 11),
+    [[8, 9, 11], [8, 10, 11], [8, 10, 11], [8, 10], [8, 9, 11], [8, 9, 11]])
+})
+
+test('cada aparición modal conserva las tónicas CAGED, el recorrido y la extensión previstos por la auditoría', () => {
+  const extensiones = {
+    dorico: [[0, 4], [2, 6], [5, 8], [7, 11], [10, 13]],
+    frigio: [[0, 4], [3, 6], [5, 9], [8, 11], [10, 14]],
+    lidio: [[11, 15], [2, 5], [4, 8], [7, 10], [9, 13]],
+    mixolidio: [[0, 3], [2, 6], [5, 8], [7, 11], [9, 13]],
+    locrio: [[1, 4], [3, 7], [5, 9], [8, 11], [10, 14]],
+  }
+  const max = TRASTES_DIAPASON_COMPLETO
+  const esTonica = (cuerda, traste, clase) => (MIDI[5 - cuerda] + traste) % 12 === clase
+  for (const [tipo, rangos] of Object.entries(extensiones)) {
+    for (const [clase, tonica] of NOTAS.entries()) {
+      const patrones = patronesCagedEscala(tonica, tipo, max)
+      const jónico = patronesCagedEscala(tonica, 'mayor', max)
+      const notas = obtenerMarcadoresEscala(tonica, tipo)
+      const union = new Set()
+      for (const [numero, posiciones] of patrones) {
+        const [desde, hasta] = rangos[numero - 1]
+        const context = `${tonica} ${tipo} · ${numero}`
+        const anclajes = dibujo('C', tipo, numero, desde, hasta)
+        assert.deepEqual(
+          new Set([...posiciones].filter(pos => esTonica(...pos.split(':').map(Number), clase))),
+          new Set([...jónico.get(numero)].filter(pos => esTonica(...pos.split(':').map(Number), clase))), context,
+        )
+        const esperado = new Set()
+        let completas = 0
+        for (let salto = clase - 24; salto <= max - desde; salto += 12) {
+          const filas = anclajes.map(fila => fila.map(traste => traste + salto))
+          filas.forEach((fila, i) => fila.filter(traste => traste >= 0 && traste <= max)
+            .forEach(traste => esperado.add(clavePosicion(5 - i, traste))))
+          const inicio = desde + salto, fin = hasta + salto
+          if (inicio < 0 || fin > max) continue
+          completas++
+          const trastes = filas.flat()
+          assert.deepEqual([Math.min(...trastes), Math.max(...trastes)], [inicio, fin], context)
+          assert.ok(fin - inicio <= 4, context)
+          assert.ok(filas.every(fila => fila.length > 0 && fila.length <= 3 && fila.at(-1) - fila[0] <= 3), context)
+          const alturas = filas.flatMap((fila, i) => fila.map(traste => MIDI[i] + traste))
+          const recorrido = Array.from({ length: alturas.at(-1) - alturas[0] + 1 }, (_, i) => alturas[0] + i)
+            .filter(altura => notas.has(NOTAS[altura % 12]))
+          assert.deepEqual(alturas, recorrido, context)
+        }
+        assert.ok(completas > 0, context)
+        assert.deepEqual(posiciones, esperado, context)
+        for (const posicion of posiciones) union.add(posicion)
+      }
+      const mapa = MIDI.flatMap((nota, i) => Array.from({ length: max + 1 }, (_, traste) => traste)
+        .filter(traste => notas.has(NOTAS[(nota + traste) % 12])).map(traste => clavePosicion(5 - i, traste)))
+      assert.deepEqual(union, new Set(mapa), `${tonica} ${tipo}`)
+    }
+  }
 })
 
 test('cada forma conserva sus notas, cuerdas y número al transportarse por las doce tónicas', () => {

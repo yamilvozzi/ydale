@@ -3,9 +3,13 @@ import { pizarraVacia, ponerElemento, transponerPizarra, desplazamientoPizarra, 
 import { cambiosPizarra, guardarTrabajoPizarra, leerTrabajoPizarra, repositorioPizarras } from '../lib/proyectosPizarra'
 import { reordenarGrupo } from '../lib/ordenTarjetas'
 import { copiarMusicaAPizarra } from '../lib/musicaRepertorio'
+import { conservarGrafiasVigentes, revisarGrafiasTranspuestas } from '../lib/grafiasTransposicion'
 import { supabase } from '../lib/supabaseClient'
 
 export const pizarrasDB = repositorioPizarras(supabase)
+
+// Sigue al borrador abierto durante la sesión, incluso al cambiar de sección.
+let grafiasDeOrigen = new Map()
 
 export function usePizarra() {
   const vigente = useRef(true)
@@ -22,10 +26,11 @@ export function usePizarra() {
     return () => { vigente.current = false }
   }, [])
 
-  function persistir(datos, proyecto = estado.proyecto, cambioEnBiblioteca = false) {
+  function persistir(datos, proyecto = estado.proyecto, cambioEnBiblioteca = false, nuevasGrafias) {
     if (!vigente.current) return false
     try {
       guardarTrabajoPizarra(window.localStorage, datos, proyecto)
+      grafiasDeOrigen = nuevasGrafias ?? conservarGrafiasVigentes(datos, grafiasDeOrigen)
       setEstado({ datos, proyecto, error: '', lecturaFallida: false })
       return true
     } catch {
@@ -41,7 +46,8 @@ export function usePizarra() {
   function aplicarTransposicion(transformar) {
     if (estado.lecturaFallida) return false
     try {
-      return persistir(transformar(estado.datos))
+      const resultado = revisarGrafiasTranspuestas(estado.datos, transformar(estado.datos), grafiasDeOrigen)
+      return persistir(resultado.datos, estado.proyecto, false, resultado.grafias) ? resultado.datos : false
     } catch (error) {
       setEstado(actual => ({ ...actual, error: error.message }))
       return false
@@ -51,7 +57,7 @@ export function usePizarra() {
   function cargarTema(musica) {
     if (estado.lecturaFallida) return false
     try {
-      return persistir(copiarMusicaAPizarra(musica), null)
+      return persistir(copiarMusicaAPizarra(musica), null, false, new Map())
     } catch (error) {
       setEstado(actual => ({ ...actual, error: error.message }))
       return false
@@ -77,8 +83,8 @@ export function usePizarra() {
     },
     reordenar: (tipo, ordenados) => !estado.lecturaFallida && persistir({ ...estado.datos, elementos: reordenarGrupo(estado.datos.elementos, tipo, ordenados) }),
     eliminar: (id) => persistir({ ...estado.datos, elementos: estado.datos.elementos.filter((elemento) => elemento.datos.id !== id) }),
-    vaciar: () => persistir(pizarraVacia(), null),
-    abrirProyecto: ({ contenido, ...proyecto }) => persistir(contenido, { ...proyecto, base: contenido }),
+    vaciar: () => persistir(pizarraVacia(), null, false, new Map()),
+    abrirProyecto: ({ contenido, ...proyecto }) => persistir(contenido, { ...proyecto, base: contenido }, false, new Map()),
     confirmarGuardado: proyecto => persistir(estado.datos, { ...proyecto, base: estado.datos }, true),
     renombrarProyecto: (original, nuevo) => {
       if (original.id === estado.proyecto?.id && original.revision === estado.proyecto.revision) {

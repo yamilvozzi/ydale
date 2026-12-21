@@ -10,7 +10,7 @@ import { CANTIDAD_TRASTES, TRASTES_DIAPASON_COMPLETO } from '../lib/escalas'
 
 const resaltadoVacio = { acordes: [], seleccionado: null }
 
-export default function EscalaDiagrama({ escala, onResaltado, conPatrones = false }) {
+export default function EscalaDiagrama({ escala, onResaltado, conPatrones = false, tonicaVisible = escala.tonica }) {
   const { tonica, tipo } = escala
   const [resaltadoLocal, setResaltadoLocal] = useState(resaltadoVacio)
   const { acordes, seleccionado } = onResaltado ? escala.resaltado ?? resaltadoVacio : resaltadoLocal
@@ -24,8 +24,8 @@ export default function EscalaDiagrama({ escala, onResaltado, conPatrones = fals
   })
   const nombreSeleccionado = visibles.find(acorde => acorde.id === seleccionado)?.nombre
   const notas = useMemo(
-    () => obtenerMarcadoresEscalaConAcorde(tonica, tipo, nombreSeleccionado),
-    [tonica, tipo, nombreSeleccionado],
+    () => obtenerMarcadoresEscalaConAcorde(tonicaVisible, tipo, nombreSeleccionado),
+    [tonicaVisible, tipo, nombreSeleccionado],
   )
   const cantidadTrastes = conPatrones ? TRASTES_DIAPASON_COMPLETO : CANTIDAD_TRASTES
   const patrones = useMemo(() => conPatrones ? patronesCagedEscala(tonica, tipo, cantidadTrastes) : null,
@@ -37,7 +37,7 @@ export default function EscalaDiagrama({ escala, onResaltado, conPatrones = fals
   }
 
   return (
-    <GraficoDiapason claveVista={`${tonica}:${tipo}`} etiqueta={`Diapasón de la escala ${tonica} ${tipo}`}
+    <GraficoDiapason claveVista={`${tonica}:${tipo}`} etiqueta={`Diapasón de la escala ${tonicaVisible} ${tipo}`}
       etiquetaVisualizacion="Visualización de la escala" notas={notas} patrones={patrones} cantidadTrastes={cantidadTrastes}
       acordeActivo={nombreSeleccionado} onQuitarAcorde={() => setSeleccionado(null)}>
       {() => (

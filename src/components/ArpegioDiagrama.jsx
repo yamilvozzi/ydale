@@ -6,18 +6,19 @@ import { patronesCagedArpegio } from '../lib/cagedArpegios'
 import { crearCapaReferencia, nombreEscalaReferencia } from '../lib/referenciaArpegio'
 import { CANTIDAD_TRASTES, TRASTES_DIAPASON_COMPLETO } from '../lib/escalas'
 
-export default function ArpegioDiagrama({ arpegio, conPatrones = false, mostrarReferencia, onAlternarReferencia, patronesActivos, onPatrones }) {
-  const { tonica, calidad, escalaReferencia } = arpegio
+export default function ArpegioDiagrama({ arpegio, arpegioVisible = arpegio, conPatrones = false, mostrarReferencia, onAlternarReferencia, patronesActivos, onPatrones }) {
+  const { tonica, calidad } = arpegio
+  const { tonica: tonicaVisible, escalaReferencia } = arpegioVisible
   const mostrarSelector = escalaReferencia && onAlternarReferencia
   const cantidadTrastes = conPatrones ? TRASTES_DIAPASON_COMPLETO : CANTIDAD_TRASTES
-  const notas = useMemo(() => obtenerMarcadoresArpegio({ tonica, calidad }), [tonica, calidad])
+  const notas = useMemo(() => obtenerMarcadoresArpegio({ tonica: tonicaVisible, calidad }), [tonicaVisible, calidad])
   const patrones = useMemo(() => conPatrones ? patronesCagedArpegio({ tonica, calidad }, cantidadTrastes) : null,
     [conPatrones, tonica, calidad, cantidadTrastes])
   const capaReferencia = useMemo(() => mostrarReferencia
     ? crearCapaReferencia({ tonica, calidad, escalaReferencia }, notas, patronesActivos, cantidadTrastes)
     : undefined, [mostrarReferencia, tonica, calidad, escalaReferencia, notas, patronesActivos, cantidadTrastes])
   return (
-    <GraficoDiapason claveVista={`${tonica}:${calidad}`} etiqueta={`Diapasón del arpegio ${cifradoArpegio(arpegio)}`}
+    <GraficoDiapason claveVista={`${tonica}:${calidad}`} etiqueta={`Diapasón del arpegio ${cifradoArpegio(arpegioVisible)}`}
       etiquetaVisualizacion="Visualización del arpegio" notas={notas} patrones={patrones} cantidadTrastes={cantidadTrastes}
       patronesActivos={patronesActivos} onPatrones={onPatrones} capaReferencia={capaReferencia}>
       {enGrados => (

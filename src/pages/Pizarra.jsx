@@ -17,8 +17,9 @@ import ModalExportarPDF from '../components/ModalExportarPDF'
 import ModalBloqueMusical from '../components/ModalBloqueMusical'
 import { tituloEscala } from '../lib/escalas'
 import { tituloArpegio } from '../lib/arpegios'
+import { tonicaEnarmonica } from '../lib/enarmoniaDiapason'
 import { pizarrasDB, usePizarra } from '../hooks/usePizarra'
-import { ContextoVistasArpegios } from '../context/vistasArpegios'
+import { ContextoVistasDiapasones } from '../context/vistasDiapasones'
 
 const tituloEliminacion = { escala: '¿Eliminar escala?', arpegio: '¿Eliminar arpegio?', acorde: '¿Eliminar acorde?' }
 function nombreElemento({ tipo, datos }) {
@@ -45,14 +46,14 @@ export default function Pizarra() {
   const [bibliotecaAbierta, setBibliotecaAbierta] = useState(false)
   const [modalProyecto, setModalProyecto] = useState(null)
   const [exportar, setExportar] = useState(null)
-  const [vistasArpegios, setVistasArpegios] = useState(() => new Map())
+  const [vistasDiapasones, setVistasDiapasones] = useState(() => new Map())
 
   function actualizarVista(id, cambios) {
-    setVistasArpegios(actual => new Map(actual).set(id, { ...actual.get(id), ...cambios }))
+    setVistasDiapasones(actual => new Map(actual).set(id, { ...actual.get(id), ...cambios }))
   }
 
   function limpiarVista(id) {
-    setVistasArpegios(actual => {
+    setVistasDiapasones(actual => {
       if (!actual.has(id)) return actual
       const vistas = new Map(actual)
       vistas.delete(id)
@@ -60,16 +61,34 @@ export default function Pizarra() {
     })
   }
 
+  function transponerConVistas(accion) {
+    const resultado = accion()
+    if (!resultado) return
+    setVistasDiapasones(actual => {
+      const vistas = new Map(actual)
+      for (const { datos } of resultado.elementos) {
+        const vista = vistas.get(datos.id)
+        if (vista?.preferenciaEnarmonica && !tonicaEnarmonica(datos.tonica)) {
+          vistas.set(datos.id, { ...vista, preferenciaEnarmonica: null })
+        }
+      }
+      return vistas
+    })
+  }
+
   function alGuardar(tipo, datos) {
     if (guardar(tipo, datos)) {
-      if (tipo === 'arpegio' && datos.id) limpiarVista(datos.id)
+      if (datos.id && (tipo === 'arpegio' ||
+          (tipo === 'escala' && elementos.find(e => e.datos.id === datos.id)?.datos.tonica !== datos.tonica))) {
+        limpiarVista(datos.id)
+      }
       setEditor(null)
     }
   }
 
   function vaciarConVistas() {
     const resultado = vaciar()
-    if (resultado) setVistasArpegios(new Map())
+    if (resultado) setVistasDiapasones(new Map())
     return resultado
   }
 
@@ -87,7 +106,7 @@ export default function Pizarra() {
   async function pedirApertura(destino) {
     async function abrir() {
       comprobarCambioLocal(pizarra.abrirProyecto(await pizarrasDB.leer(destino.id)))
-      setVistasArpegios(new Map())
+      setVistasDiapasones(new Map())
       setBibliotecaAbierta(false)
     }
     if (pendiente) setModalProyecto({ modo: 'pendientes', onContinuar: abrir })
@@ -97,7 +116,7 @@ export default function Pizarra() {
   function cargarDesdeRepertorio(musica) {
     function cargar() {
       const resultado = cargarTema(musica)
-      if (resultado) setVistasArpegios(new Map())
+      if (resultado) setVistasDiapasones(new Map())
       return resultado
     }
     if (!pendiente) return cargar()
@@ -127,15 +146,15 @@ export default function Pizarra() {
         </div>
         <div className="pizarra-utilidades">
           <div role="group" aria-label="Transposición global" className="pizarra-transposicion">
-            <button type="button" disabled={lecturaFallida || !elementos.length} onClick={() => transponer(-1)}
+            <button type="button" disabled={lecturaFallida || !elementos.length} onClick={() => transponerConVistas(() => transponer(-1))}
               aria-label="Bajar toda la pizarra un semitono" title="Bajar todo un semitono"
               className="boton-funcion min-w-11 rounded-lg px-2.5 text-base"
             >-1</button>
-            <button type="button" disabled={lecturaFallida} onClick={reiniciarTransposicion}
+            <button type="button" disabled={lecturaFallida} onClick={() => transponerConVistas(reiniciarTransposicion)}
               aria-label={`Restablecer transposición a cero: desplazamiento actual ${desplazamiento > 0 ? '+' : ''}${desplazamiento} semitonos`}
               title="Restablecer transposición a 0" className="boton-funcion min-w-11 rounded-lg px-2.5 text-sm tabular-nums"
             ><span aria-live="polite" aria-atomic="true">{desplazamiento > 0 ? '+' : ''}{desplazamiento}</span></button>
-            <button type="button" disabled={lecturaFallida || !elementos.length} onClick={() => transponer(1)}
+            <button type="button" disabled={lecturaFallida || !elementos.length} onClick={() => transponerConVistas(() => transponer(1))}
               aria-label="Subir toda la pizarra un semitono" title="Subir todo un semitono"
               className="boton-funcion min-w-11 rounded-lg px-2.5 text-base"
             >+1</button>
@@ -151,16 +170,16 @@ export default function Pizarra() {
           {proyecto ? <>{proyecto.titulo}{pendiente ? ' · Cambios sin guardar' : ' · Guardada'}</> : 'Borrador local · Cambios sin guardar'}
         </p>
         {elementos.length > 0 && <div className="shrink-0 self-start">
-          <BotonExportarPDF onClick={() => setExportar({ pizarra: pizarra.datos, proyecto, vistasArpegios })} />
+          <BotonExportarPDF onClick={() => setExportar({ pizarra: pizarra.datos, proyecto, vistasDiapasones })} />
         </div>}
       </div>}
       {error && !editor && !repertorioAbierto && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
       {!elementos.length && !lecturaFallida && <p className="text-sm italic text-butter-muted">Pizarra vacía.</p>}
-      <ContextoVistasArpegios.Provider value={{ vistas: vistasArpegios, actualizarVista }}>
+      <ContextoVistasDiapasones.Provider value={{ vistas: vistasDiapasones, actualizarVista }}>
         <ContenidoPizarra pizarra={pizarra} bloques={bloques} acordes={acordes}
           onEditar={(tipo, datos) => setEditor({ tipo, datos })}
           onEliminar={(tipo, datos) => setConfirmacion({ elemento: { tipo, datos } })} />
-      </ContextoVistasArpegios.Provider>
+      </ContextoVistasDiapasones.Provider>
       {editor?.tipo === 'bloque' && <ModalBloqueMusical onGuardar={datos => guardar('bloque', datos)} onCerrar={() => setEditor(null)} error={error} />}
       {editor?.tipo === 'escala' && <EditorEscalaModal key={editor.datos?.id ?? 'nueva'} escala={editor.datos} onCerrar={() => setEditor(null)} onGuardar={(datos) => alGuardar('escala', datos)} errorGuardado={error} />}
       {editor?.tipo === 'arpegio' && <EditorArpegioModal arpegio={editor.datos} onCerrar={() => setEditor(null)} onGuardar={datos => alGuardar('arpegio', datos)} errorGuardado={error} />}
