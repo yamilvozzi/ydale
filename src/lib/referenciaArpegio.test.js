@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { normalizarArpegio, obtenerMarcadoresArpegio } from './arpegios.js'
 import { ventanasCagedArpegio } from './cagedArpegios.js'
+import { datosConGrafia } from './enarmoniaDiapason.js'
 import { AFINACION, NOTAS, notaEnTraste } from './escalas.js'
 import { imprimirPizarra } from './impresionPDF.js'
 import { guardarPizarra, leerPizarra, pizarraVacia, ponerElemento, reiniciarTransposicionPizarra, transponerPizarra } from './pizarra.js'
@@ -49,6 +50,32 @@ test('A7 delimita la referencia por sus propias ventanas, con uniones y octavas 
   assert.deepEqual(seleccion(0, 'D'), { nota: 'D', esReferencia: true })
   assert.deepEqual(seleccion(14, 'F#'), { nota: 'F#', esReferencia: true })
   assert.equal(seleccion(10, 'D'), undefined)
+})
+
+test('las formas A y G de maj7 unen sus nuevas ventanas y la enarmonía conserva sus posiciones', () => {
+  const arpegio = { tonica: 'G#', calidad: 'maj7', escalaReferencia: { tonica: 'G#', tipo: 'mayor' } }
+  const notas = obtenerMarcadoresArpegio(arpegio)
+  const formaA = crearCapaReferencia(arpegio, notas, [2], 22)
+  const formaG = crearCapaReferencia(arpegio, notas, [3], 22)
+  const juntas = crearCapaReferencia(arpegio, notas, [2, 3], 22)
+  const visible = datosConGrafia(arpegio, 'b')
+  const enarmonica = crearCapaReferencia(visible, obtenerMarcadoresArpegio(visible), [2, 3], 22)
+
+  const marca = { nota: 'A#', esReferencia: true }
+  assert.deepEqual(formaA(22, 'A#'), marca)
+  assert.equal(formaA(2, 'A#'), undefined)
+  assert.equal(formaA(14, 'A#'), undefined)
+  assert.deepEqual(formaG(17, 'A#'), marca)
+  assert.equal(formaG(12, 'A#'), undefined)
+  assert.equal(formaG(18, 'A#'), undefined)
+
+  for (let traste = 0; traste <= 22; traste++) for (const clase of NOTAS) {
+    const conjunta = juntas(traste, clase)
+    assert.deepEqual(conjunta, formaA(traste, clase) ?? formaG(traste, clase))
+    assert.equal(Boolean(enarmonica(traste, clase)), Boolean(conjunta))
+  }
+  assert.deepEqual(juntas(14, 'A#'), marca)
+  assert.deepEqual(enarmonica(14, 'A#'), { nota: 'Bb', esReferencia: true })
 })
 
 test('la referencia se recupera, cambia y elimina, y se transporta junto al arpegio', () => {

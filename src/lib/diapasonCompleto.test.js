@@ -57,7 +57,7 @@ test('los rangos de 15 y 22 conservan las mismas posiciones bajas y recortan las
   assert.ok(escala.get(4).has(clavePosicion(5, 20)))
   const c7 = patronesCagedArpegio({ tonica: 'C', calidad: '7' }, TRASTES_DIAPASON_COMPLETO)
   const fragmentoD = [...c7.get(5)].filter(posicion => Number(posicion.split(':')[1]) >= 21)
-  assert.deepEqual(new Set(fragmentoD), new Set(['4:22', '3:22', '2:21']))
+  assert.deepEqual(new Set(fragmentoD), new Set(['4:22', '3:22']))
 })
 
 test('la escala de referencia sigue las octavas completas y parciales del arpegio ampliado', () => {
@@ -65,7 +65,7 @@ test('la escala de referencia sigue las octavas completas y parciales del arpegi
     [{ desde: 4, hasta: 8 }, { desde: 16, hasta: 20 }])
   const c7 = { tonica: 'C', calidad: '7' }
   assert.deepEqual(ventanasCagedArpegio(c7, [5], TRASTES_DIAPASON_COMPLETO),
-    [{ desde: 0, hasta: 1 }, { desde: 9, hasta: 13 }, { desde: 21, hasta: 22 }])
+    [{ desde: 0, hasta: 2 }, { desde: 10, hasta: 14 }, { desde: 22, hasta: 22 }])
   const notas = obtenerMarcadoresArpegio(arpegio)
   const corto = crearCapaReferencia(arpegio, notas, [4], CANTIDAD_TRASTES)
   const completo = crearCapaReferencia(arpegio, notas, [4], TRASTES_DIAPASON_COMPLETO)

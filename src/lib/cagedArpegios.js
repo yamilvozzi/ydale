@@ -1,65 +1,80 @@
 import { ubicarPatronesCaged, ventanasPatronesCaged } from './caged.js'
-import { normalizarArpegio, SEPTIMAS_ARPEGIO, TRIADAS_ARPEGIO } from './arpegios.js'
-import { AFINACION, NOTAS, notaEnTraste } from './escalas.js'
-import { FORMULAS_ACORDES } from './formulasAcordes.js'
+import { normalizarArpegio } from './arpegios.js'
 
-// Dominante en Do, de 6ª a 1ª. Cada cuerda aporta voces concretas
-// alrededor de la forma, incluidas las que quedan antes de la tónica.
-const DOMINANTE = {
-  C: [[0, 3], [1, 3], [2], [0, 3], [1], [0, 3]],
-  A: [[3, 6], [3], [2, 5], [3, 5], [5], [3, 6]],
-  G: [[6, 8], [7], [5, 8], [5], [5, 8], [6, 8]],
-  E: [[8], [7, 10], [8, 10], [9], [8, 11], [8]],
-  D: [[12], [10, 13], [10], [9, 12], [11, 13], [12]],
-}
-
-// Cambios de cuerda a la misma altura, en Do. Cada par es [cuerda, traste],
-// con la numeración física de 6.ª a 1.ª. Se conserva el recorrido y las tónicas.
-const CAMBIOS_DE_CUERDA = {
-  m: { D: [[3, 8], [4, 13]] },
-  dim: { D: [[3, 8], [4, 13]] },
-  maj7: {
-    // La séptima grave queda junto a la tónica de la quinta cuerda.
-    A: [[6, 7], [5, 2]],
-    G: [[4, 9], [3, 4]],
-    E: [[2, 12], [1, 7]],
-    D: [[5, 14], [4, 9]],
+// Digitaciones auditadas en Do, de 6.ª a 1.ª cuerda. Cada forma describe
+// una sola aparición. Los trastes negativos se resuelven al repetir por octava.
+const PLANTILLAS = {
+  '': {
+    C: [[0, 3], [3], [2], [0], [1], [0, 3]],
+    A: [[3], [3], [2, 5], [5], [5], [3]],
+    G: [[8], [7], [5], [5], [5, 8], [8]],
+    E: [[8], [7, 10], [10], [9], [8], [8]],
+    D: [[12], [10], [10], [9, 12], [13], [12]],
   },
-  m7: { A: [[4, 1], [5, 6]], E: [[5, 6], [6, 11]], D: [[3, 8], [4, 13]] },
-  m7b5: { A: [[4, 1], [5, 6]], E: [[5, 6], [6, 11]], D: [[3, 8], [4, 13]] },
-  dim7: { D: [[3, 8], [4, 13]] },
+  m: {
+    C: [[-1, 3], [3], [1], [0], [1], [-1, 3]],
+    A: [[3], [3, 6], [5], [5], [4], [3]],
+    G: [[8], [6], [5], [5, 8], [8], [8]],
+    E: [[8, 11], [10], [10], [8], [8], [8]],
+    D: [[11], [10], [10, 13], [12], [13], [11]],
+  },
+  dim: {
+    C: [[-1, 2], [3], [1], [-1], [1], [-1, 2]],
+    A: [[2], [3], [1, 4], [5], [4], [2]],
+    G: [[8], [6], [4], [5, 8], [7], [8]],
+    E: [[8], [6, 9], [10], [8], [7], [8]],
+    D: [[11], [9], [10, 13], [11], [13], [11]],
+  },
+  aug: {
+    C: [[0, 4], [3], [2], [1], [1], [0, 4]],
+    A: [[4], [3], [2, 6], [5], [5], [4]],
+    G: [[8], [7], [6], [5], [5, 9], [8]],
+    E: [[8], [7, 11], [10], [9], [9], [8]],
+    D: [[12], [11], [10], [9, 13], [13], [12]],
+  },
+  '7': {
+    C: [[0, 3], [1, 3], [2], [0, 3], [1], [0, 3]],
+    A: [[3, 6], [3], [2, 5], [3, 5], [5], [3, 6]],
+    G: [[6, 8], [7], [5, 8], [5], [5, 8], [6, 8]],
+    E: [[8], [7, 10], [8, 10], [9], [8, 11], [8]],
+    D: [[12], [10, 13], [10, 14], [12], [11, 13], [12]],
+  },
+  maj7: {
+    C: [[0, 3], [2, 3], [2], [0], [0, 1], [0, 3]],
+    A: [[3], [2, 3], [2, 5], [4, 5], [5], [3]],
+    G: [[7, 8], [7], [5, 9], [5], [5, 8], [7, 8]],
+    E: [[8], [7, 10], [9, 10], [9], [8], [7, 8]],
+    D: [[12], [10], [9, 10], [9, 12], [12, 13], [12]],
+  },
+  m7: {
+    C: [[-1, 3], [1, 3], [1], [0, 3], [1], [-1, 3]],
+    A: [[3, 6], [3, 6], [5], [3, 5], [4], [3, 6]],
+    G: [[6, 8], [6], [5, 8], [5, 8], [8], [6, 8]],
+    E: [[8, 11], [10], [8, 10], [8], [8, 11], [8]],
+    D: [[11], [10, 13], [10, 13], [12], [11, 13], [11]],
+  },
+  m7b5: {
+    C: [[-1, 2], [1, 3], [1], [-1, 3], [1], [-1, 2]],
+    A: [[2, 6], [3, 6], [4], [3, 5], [4], [2, 6]],
+    G: [[6, 8], [6], [4, 8], [5, 8], [7], [6, 8]],
+    E: [[8, 11], [9], [8, 10], [8, 11], [11], [8]],
+    D: [[11], [9, 13], [10, 13], [11], [11, 13], [11]],
+  },
+  dim7: {
+    C: [[-1, 2], [0, 3], [1], [-1, 2], [1], [-1, 2]],
+    A: [[2, 5], [3], [1, 4], [2, 5], [4], [2, 5]],
+    G: [[5, 8], [6], [4, 7], [5, 8], [7], [5, 8]],
+    E: [[8, 11], [9, 12], [10], [8, 11], [10], [8]],
+    D: [[11], [9, 12], [10, 13], [11], [10, 13], [11]],
+  },
 }
-
-// Se parte de las voces de cada forma y se ajustan a la calidad elegida.
-function plantillaArpegio(calidad) {
-  const porGrado = new Map(FORMULAS_ACORDES[calidad].grados.map(([distancia, grado]) => [grado, distancia]))
-  const dominante = new Map(FORMULAS_ACORDES['7'].grados)
-  return Object.fromEntries(Object.entries(DOMINANTE).map(([forma, filas]) => {
-    const digitacion = filas.map((trastes, fila) => trastes.flatMap(traste => {
-      const nota = notaEnTraste(AFINACION.at(-1 - fila), traste)
-      const distancia = NOTAS.indexOf(nota)
-      const nuevaDistancia = porGrado.get(dominante.get(distancia))
-      return nuevaDistancia === undefined ? [] : [traste + nuevaDistancia - distancia]
-    }))
-    const cambio = CAMBIOS_DE_CUERDA[calidad]?.[forma]
-    if (cambio) {
-      const [[cuerdaOrigen, trasteOrigen], [cuerdaDestino, trasteDestino]] = cambio
-      digitacion[6 - cuerdaOrigen] = digitacion[6 - cuerdaOrigen].filter(traste => traste !== trasteOrigen)
-      digitacion[6 - cuerdaDestino].push(trasteDestino)
-      digitacion[6 - cuerdaDestino].sort((a, b) => a - b)
-    }
-    return [forma, digitacion]
-  }))
-}
-
-const plantillas = new Map([...TRIADAS_ARPEGIO, ...SEPTIMAS_ARPEGIO].map(({ calidad }) => [calidad, plantillaArpegio(calidad)]))
 
 export function patronesCagedArpegio(arpegio, maxTraste) {
   const { tonica, calidad } = normalizarArpegio(arpegio)
-  return ubicarPatronesCaged(tonica, plantillas.get(calidad), maxTraste)
+  return ubicarPatronesCaged(tonica, PLANTILLAS[calidad], maxTraste)
 }
 
 export function ventanasCagedArpegio(arpegio, numeros, maxTraste) {
   const { tonica, calidad } = normalizarArpegio(arpegio)
-  return ventanasPatronesCaged(tonica, plantillas.get(calidad), numeros, maxTraste)
+  return ventanasPatronesCaged(tonica, PLANTILLAS[calidad], numeros, maxTraste)
 }
