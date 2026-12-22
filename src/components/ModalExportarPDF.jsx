@@ -3,9 +3,11 @@ import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPi
 import { setlistsDB } from '../hooks/useSetlists'
 import { supabase } from '../lib/supabaseClient'
 import { prepararMusicaTema } from '../lib/musicaRepertorio'
+import { usePreferenciasDigitaciones } from '../context/preferenciasDigitaciones'
 import { abrirImpresionPDF, contenidoTemaPDF, imprimirPizarra, imprimirSetlist, imprimirTema, seccionesDisponiblesPDF, SECCIONES_PDF } from '../lib/impresionPDF'
 
 export default function ModalExportarPDF({ tipo, datos, onCerrar, vistasDiapasones }) {
+  const { preferencias } = usePreferenciasDigitaciones()
   const necesitaCarga = tipo === 'tema' || (tipo === 'setlist' && !datos.items)
   const [carga, setCarga] = useState({ cargando: necesitaCarga, escalas: [], setlist: null, error: '' })
   const [intento, setIntento] = useState(0)
@@ -49,8 +51,9 @@ export default function ModalExportarPDF({ tipo, datos, onCerrar, vistasDiapason
     e.preventDefault()
     setError('')
     try {
-      const html = tipo === 'tema' ? imprimirTema(contenido, marcadas, orientacion, vistasDiapasones)
-        : tipo === 'setlist' ? imprimirSetlist(setlist) : imprimirPizarra(datos.pizarra, datos.proyecto, orientacion, datos.vistasDiapasones)
+      const html = tipo === 'tema' ? imprimirTema(contenido, marcadas, orientacion, vistasDiapasones, preferencias)
+        : tipo === 'setlist' ? imprimirSetlist(setlist) :
+          imprimirPizarra(datos.pizarra, datos.proyecto, orientacion, datos.vistasDiapasones, preferencias)
       abrirImpresionPDF(html)
       onCerrar()
     } catch (error) {

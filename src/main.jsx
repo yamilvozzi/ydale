@@ -6,6 +6,7 @@ import './index.css'
 import App from './App.jsx'
 import { PinProvider } from './context/PinContext.jsx'
 import PinGate from './components/PinGate.jsx'
+import PreferenciasDigitacionesProvider from './context/PreferenciasDigitacionesProvider.jsx'
 
 registerSW({
   immediate: true,
@@ -27,7 +28,9 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <PinProvider>
         <PinGate>
-          <App />
+          <PreferenciasDigitacionesProvider>
+            <App />
+          </PreferenciasDigitacionesProvider>
         </PinGate>
       </PinProvider>
     </BrowserRouter>

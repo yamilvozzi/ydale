@@ -1,6 +1,8 @@
-import { useId, useState } from 'react'
+import { Pencil } from 'lucide-react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import ArpegioDiagrama from './ArpegioDiagrama'
 import DialogoPizarra from './DialogoPizarra'
+import EditorDigitacionesArpegio from './EditorDigitacionesArpegio'
 import { AccionesEditorDiapason, SelectorTipoEscala, SelectorTonica } from './ControlesEditorDiapason'
 import { cifradoArpegio, normalizarArpegio, SEPTIMAS_ARPEGIO, TRIADAS_ARPEGIO } from '../lib/arpegios'
 import { crearEscala } from '../lib/escalas'
@@ -14,11 +16,29 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
   const [borrador, setBorrador] = useState(() => normalizarArpegio(arpegio))
   const [referenciaActiva, setReferenciaActiva] = useState(() => Boolean(borrador.escalaReferencia))
   const [escala, setEscala] = useState(() => borrador.escalaReferencia ?? crearEscala())
+  const [personalizando, setPersonalizando] = useState(false)
+  const salida = useRef(null)
+  const acceso = useRef(null)
+  const visitado = useRef(false)
   const controlesReferencia = useId()
   const vistaPrevia = { ...borrador, escalaReferencia: referenciaActiva ? escala : null }
+  useLayoutEffect(() => {
+    if (personalizando) {
+      visitado.current = true
+      const dialogo = acceso.current.closest('dialog')
+      dialogo.scrollTop = 0
+      dialogo.querySelector('[aria-label="Patrón para editar"] button')?.focus({ preventScroll: true })
+    } else if (visitado.current) acceso.current.focus()
+  }, [personalizando])
+
   return (
-    <DialogoPizarra titulo="Arpegio" onCerrar={onCerrar} ocupado={guardando} ancho="max-w-6xl sm:w-[calc(100%-3rem)] sm:max-h-[calc(100dvh-3rem)]">
-      <form onSubmit={evento => { evento.preventDefault(); if (!guardando) onGuardar(vistaPrevia) }}>
+    <DialogoPizarra titulo={personalizando ? 'Personalizar digitaciones' : 'Arpegio'}
+      onCerrar={personalizando ? () => salida.current?.pedirSalida() : onCerrar}
+      ocupado={guardando} ancho="max-w-6xl sm:w-[calc(100%-3rem)] sm:max-h-[calc(100dvh-3rem)]">
+      {personalizando && <EditorDigitacionesArpegio arpegio={borrador}
+        tipo={[...TRIADAS_ARPEGIO, ...SEPTIMAS_ARPEGIO].find(opcion => opcion.calidad === borrador.calidad).etiqueta}
+        salida={salida} onSalir={() => setPersonalizando(false)} />}
+      <form hidden={personalizando} onSubmit={evento => { evento.preventDefault(); if (!guardando) onGuardar(vistaPrevia) }}>
         <fieldset disabled={guardando} className="min-w-0">
           <div className="mb-4 grid gap-3 sm:mb-5 sm:gap-5 lg:grid-cols-[1fr_2fr]">
             <SelectorTonica titulo="Fundamental" tonica={borrador.tonica}
@@ -71,6 +91,10 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
           <div className="arpegio-vista-previa rounded-lg border border-borde bg-fondo/40 p-3 sm:p-5">
             <ArpegioDiagrama arpegio={vistaPrevia} mostrarReferencia={referenciaActiva} />
           </div>
+          <button ref={acceso} type="button" onClick={() => setPersonalizando(true)}
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-butter-muted hover:text-butter focus-visible:outline-2 focus-visible:outline-butter">
+            <Pencil size={14} aria-hidden="true" /> Personalizar digitaciones
+          </button>
           {errorGuardado && <p role="alert" className="mt-4 text-sm text-butter-muted">{errorGuardado}</p>}
           <AccionesEditorDiapason onCerrar={onCerrar} guardando={guardando} />
         </fieldset>

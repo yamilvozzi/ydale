@@ -11,3 +11,10 @@ if (!url || !anonKey) {
 }
 
 export const supabase = createClient(url, anonKey)
+
+// La sesión personal no cambia el rol con el que el resto de YDALE accede a sus datos.
+export const espacioDigitaciones = `ydale-digitaciones:${url}`
+export const supabaseDigitaciones = createClient(url, anonKey, {
+  auth: { storageKey: `${espacioDigitaciones}:sesion`, detectSessionInUrl: false },
+  global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
+})

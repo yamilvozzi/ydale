@@ -9,7 +9,7 @@ import { obtenerMarcadoresEscalaConAcorde } from './resaltadoEscala.js'
 import { obtenerMarcadoresArpegio, tituloArpegio } from './arpegios.js'
 import { datosConGrafia } from './enarmoniaDiapason.js'
 import { clavePosicion, unionPatronesCaged } from './caged.js'
-import { patronesCagedArpegio } from './cagedArpegios.js'
+import { claveDigitacion, patronesCagedArpegio } from './cagedArpegios.js'
 import { crearCapaReferencia, nombreEscalaReferencia } from './referenciaArpegio.js'
 import { TIPOS_DIAPASON_PIZARRA } from './pizarra.js'
 import { transponerNombreAcorde } from './transposicion.js'
@@ -118,20 +118,21 @@ function diagramaEscala(escala, vista) {
   return diagramaDiapason(tituloEscala(visible), notas, acorde ? `Acorde destacado: ${acorde}` : '')
 }
 
-function diagramaArpegio(datos, vista) {
+function diagramaArpegio(datos, vista, preferencias) {
   const arpegio = datosConGrafia(datos, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresArpegio(arpegio)
   const composicion = [...notas.values()].map(marcador => marcador.nota).join(' · ')
   const grados = [...notas.values()].map(marcador => marcador.intervalo).join(' · ')
   const textoComposicion = `Composición: ${composicion} (${grados})`
-  if (!vista?.referenciaActiva || !arpegio.escalaReferencia) {
-    return diagramaDiapason(tituloArpegio(arpegio), notas, textoComposicion)
-  }
-  const patrones = vista.patrones ?? []
+  const referenciaActiva = vista?.referenciaActiva && arpegio.escalaReferencia
+  const grafico = vista?.grafico?.claveVista === `${datos.tonica}:${datos.calidad}` ? vista.grafico : undefined
+  const patrones = vista?.patrones ?? grafico?.patronesDestacados ?? []
+  const personalizado = patrones.some(patron => preferencias?.has(claveDigitacion(datos.calidad, patron)))
+  if (!referenciaActiva && !personalizado) return diagramaDiapason(tituloArpegio(arpegio), notas, textoComposicion)
   return diagramaDiapason(tituloArpegio(arpegio), notas, textoComposicion, {
-    capaReferencia: crearCapaReferencia(arpegio, notas, patrones, TRASTES_DIAPASON_COMPLETO),
-    posicionesDestacadas: unionPatronesCaged(patronesCagedArpegio(arpegio, TRASTES_DIAPASON_COMPLETO), patrones),
-    escalaReferencia: nombreEscalaReferencia(arpegio.escalaReferencia),
+    capaReferencia: referenciaActiva ? crearCapaReferencia(arpegio, notas, patrones, TRASTES_DIAPASON_COMPLETO, preferencias) : undefined,
+    posicionesDestacadas: unionPatronesCaged(patronesCagedArpegio(arpegio, TRASTES_DIAPASON_COMPLETO, preferencias), patrones),
+    escalaReferencia: referenciaActiva ? nombreEscalaReferencia(arpegio.escalaReferencia) : undefined,
   })
 }
 
@@ -196,7 +197,7 @@ function grupoAcordes(acordes, orientacion) {
   return `${referencias.length ? `<p class="dato" style="margin-bottom:2mm;break-after:avoid">${referencias.join(' · ')}</p>` : ''}${filas.join('')}`
 }
 
-export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vistasDiapasones) {
+export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vistasDiapasones, preferencias) {
   const diagramas = pizarra.elementos.filter(({ tipo }) => TIPOS_DIAPASON_PIZARRA.includes(tipo))
   const hayArpegios = diagramas.some(({ tipo }) => tipo === 'arpegio')
   const hayEscalas = diagramas.some(({ tipo }) => tipo === 'escala')
@@ -208,7 +209,7 @@ export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vis
     acordes.length ? `<section><h2>Acordes</h2>${grupoAcordes(acordes, orientacion)}</section>` : '',
     diagramas.length ? `<section><h2>${tituloDiagramas}</h2>${diagramas.map(({ tipo, datos }) => {
       const vista = vistasDiapasones?.get(datos.id)
-      return tipo === 'arpegio' ? diagramaArpegio(datos, vista) : diagramaEscala(datos, vista)
+      return tipo === 'arpegio' ? diagramaArpegio(datos, vista, preferencias) : diagramaEscala(datos, vista)
     }).join('')}</section>` : '',
   ]
   return documento(proyecto?.titulo ?? 'Pizarra musical', [proyecto?.fecha ? fechaEvento.format(new Date(`${proyecto.fecha}T12:00:00Z`)) : ''],
@@ -323,7 +324,7 @@ function letraTema({ tema, bloques }, porId, orientacion) {
   return `<div class="${dosColumnas ? 'columnas' : ''}">${partes.map(b => `<div class="estrofa">${letraAnclada(b.letra, b.anclas, porId, ancho)}</div>`).join('')}</div>`
 }
 
-export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vistasDiapasones) {
+export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vistasDiapasones, preferencias) {
   const { tema, bloques, escalas, acordes, arpegios = [] } = contenido
   const disponibles = seccionesDisponiblesPDF(contenido)
   const porId = new Map(acordes.map(acorde => [acorde.id, acorde]))
@@ -334,7 +335,7 @@ export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vis
     estructura: () => `<div class="${dosColumnas ? 'columnas' : ''}">${bloques.map((bloque, i) => `<article class="bloque"><h3><span>${i + 1}. ${texto(nombreBloque(bloque))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${bloque.letra || bloque.anclas?.length ? letraAnclada(bloque.letra, bloque.anclas, porId, ancho - 3) : ''}${bloque.nota ? `<p class="dato pre indicacion">${texto(bloque.nota)}</p>` : ''}</article>`).join('')}</div>`,
     escala: () => escalas.map(escala => diagramaEscala(escala, vistasDiapasones?.get(escala.id))).join(''),
     percusion: () => `<p class="pre">${texto(tema.percusion)}</p>`,
-    acordes: () => arpegios.map(arpegio => diagramaArpegio(arpegio, vistasDiapasones?.get(arpegio.id))).join('') +
+    acordes: () => arpegios.map(arpegio => diagramaArpegio(arpegio, vistasDiapasones?.get(arpegio.id), preferencias)).join('') +
       diagramasTema(contenido, orientacion),
   }
   const cuerpo = SECCIONES_PDF.filter(([clave]) => disponibles[clave] && seleccion.includes(clave))

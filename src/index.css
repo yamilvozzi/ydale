@@ -598,6 +598,37 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   --fondo-marcador-referencia: color-mix(in srgb, var(--color-fondo) 40%, var(--color-superficie));
 }
 
+.digitacion-diapason {
+  min-width: calc(var(--digitacion-columnas) * 2.75rem);
+  padding: 0.75rem 0 1.5rem;
+  --diametro-nota: 24px;
+}
+.digitacion-celdas {
+  display: grid;
+  grid-template-columns: repeat(var(--digitacion-columnas), minmax(2.75rem, 1fr));
+}
+.digitacion-nota-pulsable {
+  position: absolute;
+  z-index: 11;
+  top: 0;
+  left: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+  border-radius: .375rem;
+  cursor: pointer;
+}
+.digitacion-nota-pulsable:focus-visible { outline: 2px solid var(--color-butter); outline-offset: -2px; }
+.digitacion-nota-pulsable:is([data-estado="origen"], [data-estado="alternativa"])::after {
+  content: '';
+  position: absolute;
+  inset: .5rem;
+  border: 2px solid var(--color-butter);
+  border-radius: 50%;
+}
+.digitacion-nota-pulsable[data-estado="origen"]::after { border-color: var(--color-nota-tonica); }
+.digitacion-patron-personalizado { background: var(--color-nota-tonica); }
+
 .escala-diagrama .diagrama-nota[data-grado]:not(.diagrama-nota-tonica) {
   fill: var(--color-grado);
   color: var(--color-fondo);

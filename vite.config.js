@@ -60,7 +60,8 @@ export default defineConfig({
           {
             // Datos de los temas: red primero, y si no hay conexión
             // usa lo último que se guardó en caché (ensayo sin wifi).
-            urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co') && url.pathname.includes('/rest/'),
+            urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co') && url.pathname.includes('/rest/') &&
+              !url.pathname.endsWith('/digitaciones_arpegios'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'supabase-data',

@@ -1,0 +1,48 @@
+import { useLayoutEffect, useRef } from 'react'
+import LineasDiapason from './LineasDiapason'
+import MarcadorNota from './MarcadorNota'
+import { AFINACION, PUNTOS_DE_TRASTE, TRASTES_DE_REFERENCIA, notaEnTraste } from '../lib/escalas'
+import { longitudVentana } from '../lib/digitacionesArpegio'
+
+const clave = ({ fila, traste }) => `${fila}:${traste}`
+const textoEstado = { activa: 'Elegir', origen: 'Cancelar selección de', alternativa: 'Trasladar a' }
+
+export default function DiapasonEditableArpegio({ notas, inicio, activos, origen, alternativas, onSeleccionar }) {
+  const desplazable = useRef(null)
+  useLayoutEffect(() => {
+    const area = desplazable.current
+    area.scrollLeft = (area.scrollWidth - area.clientWidth) / 2
+  }, [inicio])
+  const trastes = Array.from({ length: longitudVentana }, (_, i) => inicio + i)
+  const activas = new Set(activos.map(clave))
+  const equivalentes = new Set(alternativas.map(clave))
+
+  return <div ref={desplazable} className="overflow-x-auto rounded-lg" role="region" tabIndex={0}
+    aria-label={`Diapasón editable, trastes ${inicio} a ${trastes.at(-1)}`}>
+    <div className="digitacion-diapason" style={{ '--digitacion-columnas': trastes.length }}>
+      <div className="digitacion-celdas mb-5">
+        {trastes.map(traste => <span key={traste} className="text-center text-sm font-bold text-butter">
+          {traste === 0 || traste === inicio || traste === trastes.at(-1) || TRASTES_DE_REFERENCIA.includes(traste) ? traste : ''}
+        </span>)}
+      </div>
+      <div className="digitacion-celdas">
+        {AFINACION.map((abierta, cuerda) => trastes.map(traste => {
+          const punto = { fila: AFINACION.length - 1 - cuerda, traste }
+          const k = clave(punto)
+          const nota = notas.get(notaEnTraste(abierta, traste))
+          const estado = origen && clave(origen) === k ? 'origen' :
+            equivalentes.has(k) ? 'alternativa' : activas.has(k) ? 'activa' : undefined
+          return <div key={`${cuerda}:${traste}`} className={`relative ${cuerda === 5 ? 'h-0' : 'h-11'}`}>
+            <LineasDiapason traste={traste > 0} cejuela={traste === 1} />
+            {PUNTOS_DE_TRASTE[traste]?.includes(cuerda) && <span aria-hidden="true" className="diagrama-punto-traste" />}
+            {nota && <MarcadorNota nota={nota.nota} esTonica={nota.esTonica} esAtenuada={!estado} />}
+            {estado && <button type="button" className="digitacion-nota-pulsable" data-estado={estado}
+              aria-label={`${textoEstado[estado]} ${nota.nota}, cuerda ${cuerda + 1}, traste ${traste}`}
+              aria-pressed={estado === 'alternativa' ? undefined : estado === 'origen'}
+              onClick={() => onSeleccionar(punto)} />}
+          </div>
+        }))}
+      </div>
+    </div>
+  </div>
+}

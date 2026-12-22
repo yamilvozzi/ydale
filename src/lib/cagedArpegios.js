@@ -1,4 +1,4 @@
-import { ubicarPatronesCaged, ventanasPatronesCaged } from './caged.js'
+import { FORMAS_CAGED, ubicarPatronesCaged, ventanasPatronesCaged } from './caged.js'
 import { normalizarArpegio } from './arpegios.js'
 
 // Digitaciones auditadas en Do, de 6.ª a 1.ª cuerda. Cada forma describe
@@ -69,12 +69,27 @@ const PLANTILLAS = {
   },
 }
 
-export function patronesCagedArpegio(arpegio, maxTraste) {
-  const { tonica, calidad } = normalizarArpegio(arpegio)
-  return ubicarPatronesCaged(tonica, PLANTILLAS[calidad], maxTraste)
+export const claveDigitacion = (calidad, patron) => `${calidad}:${patron}`
+
+export function digitacionOriginal(calidad, patron) {
+  const forma = FORMAS_CAGED.find(item => item.numero === patron)?.forma
+  return Object.hasOwn(PLANTILLAS, calidad) ? PLANTILLAS[calidad][forma]?.map(fila => [...fila]) : undefined
 }
 
-export function ventanasCagedArpegio(arpegio, numeros, maxTraste) {
+function plantillasActivas(calidad, preferencias) {
+  const originales = PLANTILLAS[calidad]
+  if (!preferencias?.size) return originales
+  return Object.fromEntries(FORMAS_CAGED.map(({ numero, forma }) => [
+    forma, preferencias.get(claveDigitacion(calidad, numero))?.digitacion ?? originales[forma],
+  ]))
+}
+
+export function patronesCagedArpegio(arpegio, maxTraste, preferencias) {
   const { tonica, calidad } = normalizarArpegio(arpegio)
-  return ventanasPatronesCaged(tonica, PLANTILLAS[calidad], numeros, maxTraste)
+  return ubicarPatronesCaged(tonica, plantillasActivas(calidad, preferencias), maxTraste)
+}
+
+export function ventanasCagedArpegio(arpegio, numeros, maxTraste, preferencias) {
+  const { tonica, calidad } = normalizarArpegio(arpegio)
+  return ventanasPatronesCaged(tonica, plantillasActivas(calidad, preferencias), numeros, maxTraste)
 }

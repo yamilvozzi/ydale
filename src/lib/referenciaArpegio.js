@@ -16,7 +16,7 @@ const nombresEscala = {
 
 export const nombreEscalaReferencia = ({ tonica, tipo }) => `${tonica} ${nombresEscala[tipo]}`
 
-export function crearCapaReferencia(arpegio, notasArpegio, patronesActivos = [], maxTraste = CANTIDAD_TRASTES) {
+export function crearCapaReferencia(arpegio, notasArpegio, patronesActivos = [], maxTraste = CANTIDAD_TRASTES, preferencias) {
   if (!arpegio.escalaReferencia) return undefined
   const { tonica, tipo } = arpegio.escalaReferencia
   const complementarias = new Map()
@@ -24,7 +24,7 @@ export function crearCapaReferencia(arpegio, notasArpegio, patronesActivos = [],
   for (const [altura, { nota }] of obtenerMarcadoresEscala(tonica, tipo)) {
     if (!notasArpegio.has(altura)) complementarias.set(altura, { nota, esReferencia: true })
   }
-  const ventanas = ventanasCagedArpegio(arpegio, patronesActivos, maxTraste)
+  const ventanas = ventanasCagedArpegio(arpegio, patronesActivos, maxTraste, preferencias)
   return (traste, altura) => {
     if (traste < 0 || traste > maxTraste) return undefined
     if (ventanas && !ventanas.some(({ desde, hasta }) => traste >= desde && traste <= hasta)) return undefined

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Circle } from 'lucide-react'
 import GraficoDiapason from './GraficoDiapason'
+import { usePreferenciasDigitaciones } from '../context/preferenciasDigitaciones'
 import { cifradoArpegio, obtenerMarcadoresArpegio } from '../lib/arpegios'
 import { patronesCagedArpegio } from '../lib/cagedArpegios'
 import { crearCapaReferencia, nombreEscalaReferencia } from '../lib/referenciaArpegio'
@@ -10,16 +11,17 @@ export default function ArpegioDiagrama({
   arpegio, arpegioVisible = arpegio, conPatrones = false, mostrarReferencia, onAlternarReferencia,
   patronesActivos, onPatrones, vistaGrafico, onVistaGrafico,
 }) {
+  const { preferencias } = usePreferenciasDigitaciones()
   const { tonica, calidad } = arpegio
   const { tonica: tonicaVisible, escalaReferencia } = arpegioVisible
   const mostrarSelector = escalaReferencia && onAlternarReferencia
   const cantidadTrastes = conPatrones ? TRASTES_DIAPASON_COMPLETO : CANTIDAD_TRASTES
   const notas = useMemo(() => obtenerMarcadoresArpegio({ tonica: tonicaVisible, calidad }), [tonicaVisible, calidad])
-  const patrones = useMemo(() => conPatrones ? patronesCagedArpegio({ tonica, calidad }, cantidadTrastes) : null,
-    [conPatrones, tonica, calidad, cantidadTrastes])
+  const patrones = useMemo(() => conPatrones ? patronesCagedArpegio({ tonica, calidad }, cantidadTrastes, preferencias) : null,
+    [conPatrones, tonica, calidad, cantidadTrastes, preferencias])
   const capaReferencia = useMemo(() => mostrarReferencia
-    ? crearCapaReferencia({ tonica, calidad, escalaReferencia }, notas, patronesActivos, cantidadTrastes)
-    : undefined, [mostrarReferencia, tonica, calidad, escalaReferencia, notas, patronesActivos, cantidadTrastes])
+    ? crearCapaReferencia({ tonica, calidad, escalaReferencia }, notas, patronesActivos, cantidadTrastes, preferencias)
+    : undefined, [mostrarReferencia, tonica, calidad, escalaReferencia, notas, patronesActivos, cantidadTrastes, preferencias])
   return (
     <GraficoDiapason claveVista={`${tonica}:${calidad}`} etiqueta={`Diapasón del arpegio ${cifradoArpegio(arpegioVisible)}`}
       etiquetaVisualizacion="Visualización del arpegio" notas={notas} patrones={patrones} cantidadTrastes={cantidadTrastes}
