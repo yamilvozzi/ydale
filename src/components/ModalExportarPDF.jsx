@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPizarra'
-import { setlistsDB } from '../hooks/useSetlists'
-import { supabase } from '../lib/supabaseClient'
+import { useCuenta } from '../context/cuenta'
 import { prepararMusicaTema } from '../lib/musicaRepertorio'
 import { usePreferenciasDigitaciones } from '../context/preferenciasDigitaciones'
 import { abrirImpresionPDF, contenidoTemaPDF, imprimirPizarra, imprimirSetlist, imprimirTema, seccionesDisponiblesPDF, SECCIONES_PDF } from '../lib/impresionPDF'
 
 export default function ModalExportarPDF({ tipo, datos, onCerrar, vistasDiapasones }) {
+  const { cliente: supabase, setlists: setlistsDB } = useCuenta()
   const { preferencias } = usePreferenciasDigitaciones()
   const necesitaCarga = tipo === 'tema' || (tipo === 'setlist' && !datos.items)
   const [carga, setCarga] = useState({ cargando: necesitaCarga, escalas: [], setlist: null, error: '' })
@@ -38,7 +38,7 @@ export default function ModalExportarPDF({ tipo, datos, onCerrar, vistasDiapason
     }
     cargar()
     return () => { vigente = false }
-  }, [datos, intento, necesitaCarga, tipo])
+  }, [datos, intento, necesitaCarga, tipo, setlistsDB, supabase])
 
   const contenido = tipo === 'tema' ? contenidoTemaPDF(datos, carga.escalas) : null
   const disponibles = contenido ? seccionesDisponiblesPDF(contenido) : null

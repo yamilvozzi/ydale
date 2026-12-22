@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { pizarraVacia, ponerElemento, transponerPizarra, desplazamientoPizarra, reiniciarTransposicionPizarra } from '../lib/pizarra'
-import { cambiosPizarra, guardarTrabajoPizarra, leerTrabajoPizarra, repositorioPizarras } from '../lib/proyectosPizarra'
+import { cambiosPizarra, guardarTrabajoPizarra, leerTrabajoPizarra } from '../lib/proyectosPizarra'
 import { reordenarGrupo } from '../lib/ordenTarjetas'
 import { copiarMusicaAPizarra } from '../lib/musicaRepertorio'
 import { conservarGrafiasVigentes, revisarGrafiasTranspuestas } from '../lib/grafiasTransposicion'
-import { supabase } from '../lib/supabaseClient'
-
-export const pizarrasDB = repositorioPizarras(supabase)
-
-// Sigue al borrador abierto durante la sesión, incluso al cambiar de sección.
-let grafiasDeOrigen = new Map()
+import { useCuenta } from '../context/cuenta'
 
 export function usePizarra() {
+  const { espacio, accederSesion, grafiasPizarra } = useCuenta()
+  const storage = {
+    getItem: clave => localStorage.getItem(`${espacio}:${clave}`),
+    setItem: (clave, valor) => localStorage.setItem(`${espacio}:${clave}`, valor),
+  }
   const vigente = useRef(true)
   const [estado, setEstado] = useState(() => {
     try {
-      return { ...leerTrabajoPizarra(window.localStorage), error: '', lecturaFallida: false }
+      return { ...leerTrabajoPizarra(storage), error: '', lecturaFallida: false }
     } catch {
       return { datos: pizarraVacia(), proyecto: null, error: 'No se pudo abrir el borrador guardado en este dispositivo.', lecturaFallida: true }
     }
@@ -28,9 +28,10 @@ export function usePizarra() {
 
   function persistir(datos, proyecto = estado.proyecto, cambioEnBiblioteca = false, nuevasGrafias) {
     if (!vigente.current) return false
+    try { accederSesion() } catch { return false }
     try {
-      guardarTrabajoPizarra(window.localStorage, datos, proyecto)
-      grafiasDeOrigen = nuevasGrafias ?? conservarGrafiasVigentes(datos, grafiasDeOrigen)
+      guardarTrabajoPizarra(storage, datos, proyecto)
+      grafiasPizarra.actuales = nuevasGrafias ?? conservarGrafiasVigentes(datos, grafiasPizarra.actuales)
       setEstado({ datos, proyecto, error: '', lecturaFallida: false })
       return true
     } catch {
@@ -46,7 +47,7 @@ export function usePizarra() {
   function aplicarTransposicion(transformar) {
     if (estado.lecturaFallida) return false
     try {
-      const resultado = revisarGrafiasTranspuestas(estado.datos, transformar(estado.datos), grafiasDeOrigen)
+      const resultado = revisarGrafiasTranspuestas(estado.datos, transformar(estado.datos), grafiasPizarra.actuales)
       return persistir(resultado.datos, estado.proyecto, false, resultado.grafias) ? resultado.datos : false
     } catch (error) {
       setEstado(actual => ({ ...actual, error: error.message }))

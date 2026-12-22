@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Check, ChevronLeft, Pencil, Plus } from 'lucide-react'
-import { setlistsDB, useSetlists } from '../hooks/useSetlists'
+import { useSetlists } from '../hooks/useSetlists'
+import { useCuenta } from '../context/cuenta'
 import { fechaSetlist, mensajeErrorSetlists } from '../lib/setlists'
 import CancionesSetlist from '../components/CancionesSetlist'
 import AgregarCancionesSetlist from '../components/AgregarCancionesSetlist'
@@ -9,6 +10,7 @@ import BotonAccionEncabezado, { BotonExportarPDF } from '../components/BotonAcci
 import ModalExportarPDF from '../components/ModalExportarPDF'
 
 export default function Setlist() {
+  const { setlists: setlistsDB } = useCuenta()
   const { id } = useParams()
   const location = useLocation()
   const navegar = useNavigate()

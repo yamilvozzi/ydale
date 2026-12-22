@@ -1,25 +1,8 @@
 # Setlists
 
-## Instalación en Supabase (paso manual necesario)
+## Instalación en Supabase
 
-La implementación no ejecuta migraciones automáticamente. En este entorno no
-hay una conexión administrativa a la base real. Antes de usar Setlists:
-
-1. Abrir el **SQL Editor** del proyecto Supabase que usa YDALE.
-2. Copiar y ejecutar **completo, una sola vez**, el SQL exacto de
-   [`supabase/migrations/202610270001_setlists.sql`](../supabase/migrations/202610270001_setlists.sql).
-3. Comprobar que finalice correctamente y recargar la aplicación.
-
-El archivo incluye `BEGIN` y `COMMIT`: si falla cualquier parte, no se instala
-parcialmente. Si la sesión queda en una transacción abortada, ejecutar
-`ROLLBACK;` antes de corregir el problema y volver a intentar. Ejecutarlo de
-nuevo después de una instalación exitosa falla por tablas ya existentes y no
-las reemplaza. No borrar tablas para repetirlo.
-
-No hay que cambiar `temas`, sus IDs, letras, estructuras, acordes, escalas,
-Storage ni la Pizarra. No hay variables de entorno nuevas. Siguen siendo
-necesarios los valores reales de `VITE_SUPABASE_URL`,
-`VITE_SUPABASE_ANON_KEY` y `VITE_APP_PIN` de la aplicación existente.
+La migración histórica [202610270001_setlists.sql](../supabase/migrations/202610270001_setlists.sql) crea las tablas y sus funciones originales. La migración multiusuario restringe el acceso a la cuenta autenticada y conserva IDs, revisiones y posiciones. Seguí la [guía multiusuario](multiusuario.md) para instalar o migrar una copia.
 
 ## Estructuras nuevas
 
@@ -54,9 +37,7 @@ Eliminar un setlist borra sólo ese evento y sus relaciones. La FK hacia cancion
 actúa en el sentido inverso: eliminar una canción desde Repertorio retira sus
 referencias; eliminar una relación **jamás** elimina una canción.
 
-Se crean dos índices (fecha/creación del evento y canción referenciada), RLS y
-políticas de lectura para `anon`/`authenticated`. Las escrituras en las tablas
-nuevas se restringen a estas funciones:
+RLS restringe las lecturas al propietario. Las escrituras de setlists se realizan con estas funciones:
 
 - `ydale_get_setlist(uuid)`: lectura coherente de metadatos y relaciones, con
   nombre/artista actuales de Repertorio; respeta sus permisos de lectura.
@@ -64,11 +45,7 @@ nuevas se restringen a estas funciones:
   atómica, validación de referencias y control de revisión.
 - `ydale_delete_setlist(uuid, integer)`: eliminación con control de revisión.
 
-Las funciones de escritura usan `SECURITY DEFINER`, `search_path` vacío y
-referencias de esquema explícitas. No contienen escrituras a tablas existentes.
-Se revoca la ejecución a `PUBLIC` y se concede a los dos roles de la app.
-El acceso sigue el modelo compartido actual: clave pública de Supabase y PIN
-local; no se agrega un sistema de usuarios ni propiedad individual de setlists.
+Las funciones de escritura usan SECURITY DEFINER, search_path vacío y verifican el usuario autenticado. Cada entrada exige que el setlist y el tema pertenezcan a esa cuenta.
 
 ## Funcionamiento
 

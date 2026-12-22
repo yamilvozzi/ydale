@@ -11,10 +11,11 @@ import TarjetasOrdenables from '../TarjetasOrdenables'
 import { ContextoVistasDiapasones } from '../../context/vistasDiapasones'
 import { cifradoArpegio, normalizarArpegio } from '../../lib/arpegios'
 import { guardarNotas, leerNotas } from '../../lib/notasConAcordes'
-import { supabase } from '../../lib/supabaseClient'
+import { useCuenta } from '../../context/cuenta'
 import { actualizarTema } from '../../lib/actualizarTema'
 
 export default function Notas() {
+  const { cliente: supabase } = useCuenta()
   const { tema, actualizarCampoLocal } = useOutletContext()
   const notas = leerNotas(tema.notas)
   const { limpiarVista } = useContext(ContextoVistasDiapasones)

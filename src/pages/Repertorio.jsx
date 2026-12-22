@@ -2,22 +2,22 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, Plus, Pencil, Trash2 } from 'lucide-react'
 import { useTemas } from '../hooks/useTemas'
-import { supabase } from '../lib/supabaseClient'
+import { useCuenta } from '../context/cuenta'
 import NuevoTemaModal from '../components/NuevoTemaModal'
 import EncabezadoSeccion from '../components/EncabezadoSeccion'
 import BotonAccionEncabezado from '../components/BotonAccionEncabezado'
 import ConfirmarEliminacionModal from '../components/ConfirmarEliminacionModal'
 
 export default function Repertorio() {
-  const { temas, cargando, recargar } = useTemas()
+  const { cliente: supabase } = useCuenta()
+  const { temas, cargando, error, recargar } = useTemas()
   const [busqueda, setBusqueda] = useState('')
   const [modalAbierto, setModalAbierto] = useState(false)
   const [temaEditando, setTemaEditando] = useState(null)
   const [temaAEliminar, setTemaAEliminar] = useState(null)
   const navegar = useNavigate()
 
-  // Ocho temas: filtrar en el cliente es más simple que una consulta
-  // a Supabase por cada letra tipeada, y no hay ninguna ganancia real.
+  // Se filtra la lista de la cuenta que ya está cargada.
   const temasFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase()
     if (!q) return temas
@@ -68,6 +68,11 @@ export default function Repertorio() {
 
         {cargando ? (
           <p className="text-butter-muted text-center mt-8">Cargando…</p>
+        ) : error && temas.length === 0 ? (
+          <div role="alert" className="mt-8 text-center text-sm text-butter-muted">
+            <p>No se pudo cargar el repertorio.</p>
+            <button type="button" onClick={recargar} className="boton-funcion mt-2 min-h-11 rounded-lg px-3">Reintentar</button>
+          </div>
         ) : temasFiltrados.length === 0 ? (
           <p className="text-butter-muted text-center mt-8">
             {temas.length === 0 ? 'Sumá el primer tema.' : 'No hay resultados.'}

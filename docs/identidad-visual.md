@@ -50,10 +50,10 @@ Una máscara horizontal desvanece los laterales. Los pseudo-elementos no captura
 eventos ni cubren el texto. `.accion-icono` mantiene un área mínima de 44 × 44 px
 con dibujos de 14 × 14 px en repertorio, texto editable, escalas y acordes.
 
-Publicar el directorio dist completo sobre HTTPS, con las variables de Supabase
-y PIN habituales configuradas para el build. No requiere migraciones de datos.
+El build requiere las variables públicas de Supabase. Para probarlo en un origen
+HTTPS autorizado y revisar el acceso con Google, consultá la [guía multiusuario](multiusuario.md).
 El service worker actualiza su caché, incluido el logo original (su tamaño exige
-un límite de precaché de 3 MiB por archivo). Si un acceso ya instalado conserva
-el icono anterior, quitarlo y volver a agregarlo desde el navegador; algunos
-sistemas conservan el icono del lanzador independientemente de la caché web.
+un límite de precaché de 3 MiB por archivo). Si una instalación conserva el icono
+anterior, respaldá los datos locales antes de volver a instalarla. Algunos sistemas
+conservan el icono del lanzador independientemente de la caché web.
 Comprobar la instalación final en un Android y un iPhone físicos.

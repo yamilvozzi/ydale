@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { normalizarEscala } from '../lib/escalas'
-import { supabase } from '../lib/supabaseClient'
+import { useCuenta } from '../context/cuenta'
 import { guardarOrdenEscalas } from '../lib/ordenTarjetas'
 
 export function useEscalas(temaId) {
+  const { cliente: supabase } = useCuenta()
   const [escalas, setEscalas] = useState([])
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
@@ -25,7 +26,7 @@ export function useEscalas(temaId) {
       setEscalas((data ?? []).map(normalizarEscala))
     }
     setCargando(false)
-  }, [temaId])
+  }, [supabase, temaId])
 
   useEffect(() => {
     recargar()

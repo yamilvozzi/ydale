@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabaseClient'
+import { useCuenta } from '../context/cuenta'
 import { actualizarTema } from '../lib/actualizarTema'
 
 /**
@@ -7,6 +7,7 @@ import { actualizarTema } from '../lib/actualizarTema'
  * lectura -> modo edición -> guardar.
  */
 export function useCampoEditable({ temaId, campo, valor, onGuardado, serializarAlGuardar, bloqueado = false, onGuardandoChange }) {
+  const { cliente: supabase } = useCuenta()
   const [editando, setEditando] = useState(false)
   const [borrador, setBorrador] = useState('')
   const [guardando, setGuardando] = useState(false)

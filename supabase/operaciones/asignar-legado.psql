@@ -1,0 +1,11 @@
+-- Ensayar sobre una copia respaldada antes de usar en la ventana de publicación.
+-- Requiere psql y la identidad previamente vinculada.
+\set ON_ERROR_STOP on
+select set_config('ydale.propietario_uuid', :'ydale_uuid', false) is not null as argumentos_ok,
+       set_config('ydale.google_sub', :'ydale_sub', false) is not null as sub_ok,
+       set_config('ydale.google_correo', :'ydale_correo', false) is not null as correo_ok
+\gset
+\ir ../migrations/202612220002_multiusuario.sql
+reset ydale.propietario_uuid;
+reset ydale.google_sub;
+reset ydale.google_correo;

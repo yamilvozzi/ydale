@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../lib/supabaseClient'
+import { useCuenta } from '../context/cuenta'
 
 export function useTema(id) {
+  const { cliente: supabase } = useCuenta()
   const [tema, setTema] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
@@ -17,7 +18,7 @@ export function useTema(id) {
     if (error) setError(error)
     else setTema(data)
     setCargando(false)
-  }, [id])
+  }, [supabase, id])
 
   useEffect(() => {
     recargar()

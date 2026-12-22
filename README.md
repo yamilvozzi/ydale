@@ -1,16 +1,12 @@
-# React + Vite
+# YDALE
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Cuaderno musical con repertorio, pizarras, setlists y digitaciones personales.
 
-Currently, two official plugins are available:
+Para configurar Google y Supabase en un entorno local, verificar el aislamiento entre cuentas y ensayar la migración de los datos existentes, seguí la [guía multiusuario](docs/multiusuario.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+La [guía de publicación y recuperación](docs/publicacion.md) contiene los pasos para Google OAuth, el respaldo y el corte con PowerShell.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- npm run dev abre la aplicación de desarrollo.
+- npm test ejecuta las pruebas del frontend y de las migraciones en PostgreSQL en memoria.
+- npm run lint revisa el código.
+- npm run build y npm run preview preparan una prueba local de la PWA.

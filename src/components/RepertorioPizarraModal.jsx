@@ -1,12 +1,13 @@
 import { Search, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTemas } from '../hooks/useTemas'
-import { supabase } from '../lib/supabaseClient'
+import { useCuenta } from '../context/cuenta'
 import { leerMusicaTema } from '../lib/musicaRepertorio'
 import { etiquetaTipo } from '../lib/escalas'
 import { cifradoArpegio } from '../lib/arpegios'
 
 export default function RepertorioPizarraModal({ onCerrar, onCargar, contieneElementos, errorGuardado = '' }) {
+  const { cliente: supabase } = useCuenta()
   const { temas, cargando, error, recargar } = useTemas()
   const [consulta, setConsulta] = useState('')
   const [seleccionado, setSeleccionado] = useState(null)
@@ -45,7 +46,7 @@ export default function RepertorioPizarraModal({ onCerrar, onCargar, contieneEle
       error => { if (vigente) setVista({ musica: null, cargando: false, error: error.message }) },
     )
     return () => { vigente = false }
-  }, [seleccionado, intento])
+  }, [supabase, seleccionado, intento])
 
   useEffect(() => {
     if (confirmar) cancelar.current?.focus()

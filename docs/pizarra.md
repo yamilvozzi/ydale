@@ -16,7 +16,7 @@
 
 Arrastrá un acorde suelto a un compás o a una secuencia libre para copiar su digitación. Arrastrá un cifrado que ya esté en un bloque para moverlo, incluso a otro bloque. En pantallas táctiles, mantené presionado el cifrado para arrastrarlo. Con el botón + de cada compás podés escribir el cifrado o seleccionar un acorde de la Pizarra. Un toque o clic en el cifrado abre su ficha, donde podés consultar o asociar una digitación disponible.
 
-El espacio de trabajo se recupera desde `localStorage` bajo `ydaaaale_pizarra_v1`. Permanece al recargar o volver a abrir el mismo navegador. La carpeta abre la biblioteca compartida y el disquete guarda el contenido actual en Supabase. En una pizarra vinculada, el disquete permite guardar cambios o crear una variante independiente. El borrador local guarda también el vínculo y la referencia al último guardado para detectar cambios pendientes.
+El espacio de trabajo usa una clave de almacenamiento local por proyecto y usuario. Permanece al recargar o volver a abrir el mismo navegador con esa cuenta. La carpeta abre la biblioteca personal y el disquete guarda el contenido actual en Supabase. El borrador local conserva el vínculo y la referencia al último guardado para detectar cambios pendientes. La cuenta titular puede recuperar el borrador anterior siguiendo la [guía multiusuario](multiusuario.md).
 
 Al abrir otra pizarra, cargar un tema o vaciar el espacio de trabajo, los cambios pendientes se pueden guardar, descartar o conservar cancelando la acción. Vaciar desvincula el borrador y conserva la entrada de la biblioteca. La biblioteca permite buscar por título, renombrar, duplicar y eliminar con confirmación. Si se elimina el proyecto activo, su contenido sigue abierto como borrador.
 
@@ -155,14 +155,7 @@ exclusión de datos ajenos, reemplazo, persistencia, referencias y errores.
 
 ## Supabase
 
-1. Abrí el proyecto de Supabase que ya usa YDALE.
-2. Entrá en **SQL Editor** y elegí **New query**.
-3. Copiá el [SQL completo de Pizarras](../supabase/migrations/202611110001_pizarras.sql), desde `begin;` hasta `commit;`. Pegalo y pulsá **Run** una vez.
-4. Con la versión actual de YDALE abierta, creá un borrador, guardalo y buscá su título con el ícono de carpeta.
-
-La migración agrega `public.pizarras`, su índice de última modificación y tres funciones para crear, actualizar y eliminar. Usa la conexión y la clave pública de la app. No hace falta agregar variables, usuarios, buckets ni credenciales. Cada proyecto guarda título, fecha editable, fechas internas de creación y modificación, revisión y un documento JSONB de hasta 1 MiB con los datos musicales, su orden y el desplazamiento. Los diagramas se recuperan desde las posiciones almacenadas.
-
-La biblioteca es compartida. Los roles `anon` y `authenticated` pueden leer las pizarras y ejecutar sus tres funciones de escritura. Una persona con acceso a la API y la clave pública puede consultar y administrar esta biblioteca. El PIN de la app no restringe esas llamadas. Las escrituras directas sobre la tabla están revocadas y las funciones comprueban la revisión antes de actualizar o eliminar. Las tablas y políticas de Repertorio y Setlists se conservan.
+La migración histórica de Pizarras crea la tabla y sus funciones originales. La migración multiusuario aplica RLS a la biblioteca y limita las escrituras por dueño y revisión. Cada proyecto conserva fechas, título, revisión y un documento JSONB de hasta 1 MiB con los datos musicales, su orden y el desplazamiento. Seguí la [guía multiusuario](multiusuario.md) para instalar o migrar una copia.
 
 ## Archivos de esta integración
 
@@ -183,8 +176,8 @@ La biblioteca es compartida. Los roles `anon` y `authenticated` pueden leer las 
 ## Prueba local antes del push
 
 1. Si faltan dependencias, ejecutar `npm ci`.
-2. Configurar `.env` a partir de `.env.example` con las variables existentes: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_APP_PIN`. No se requieren variables nuevas.
-3. Ejecutar `npm run dev` y abrir el URL indicado por Vite, normalmente `http://localhost:5173`. Ingresar el PIN configurado.
+2. Configurar el entorno aislado con la [guía multiusuario](multiusuario.md).
+3. Ejecutar `npm run dev` y abrir el URL indicado por Vite, normalmente `http://localhost:5173`. Iniciar sesión con Google.
 4. Abrir REPERTORIO, buscar y abrir un tema existente, comprobar sus pestañas y volver al listado y luego a Inicio. No hace falta modificar ni eliminar temas para comprobar la navegación.
 5. Abrir PIZARRA y agregar un acorde desde Generador, dos escalas diferentes y otro acorde con + Acorde. Comprobar su edición, que las escalas estén arriba y los acordes se distribuyan en filas debajo.
 6. Recargar la página; cerrar y volver a abrir el mismo URL. Confirmar que el contenido se conserva.

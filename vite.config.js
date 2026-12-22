@@ -56,20 +56,9 @@ export default defineConfig({
         // Precachea todo el bundle de la app (JS, CSS, HTML) para que
         // abra sin conexión una vez visitada al menos una vez.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
-        runtimeCaching: [
-          {
-            // Datos de los temas: red primero, y si no hay conexión
-            // usa lo último que se guardó en caché (ensayo sin wifi).
-            urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co') && url.pathname.includes('/rest/') &&
-              !url.pathname.endsWith('/digitaciones_arpegios'),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'supabase-data',
-              networkTimeoutSeconds: 3,
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 },
-            },
-          },
-        ],
+        // El service worker sólo guarda recursos estáticos. Los datos se leen por cuenta.
+        importScripts: ['sw-cuentas.js'],
+        navigateFallbackDenylist: [/^\/(?:auth|rest|storage)\/v1\//],
       },
     }),
   ],

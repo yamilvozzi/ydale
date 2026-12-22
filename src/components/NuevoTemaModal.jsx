@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabaseClient'
+import { useCuenta } from '../context/cuenta'
 
 // Se usa tanto para crear un tema nuevo como para editar uno existente:
 // si viene `temaEditando`, precarga los campos y hace UPDATE en vez de INSERT.
 export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = null }) {
+  const { cliente: supabase } = useCuenta()
   const esEdicion = Boolean(temaEditando)
   const [nombre, setNombre] = useState(temaEditando?.nombre ?? '')
   const [artista, setArtista] = useState(temaEditando?.artista ?? '')

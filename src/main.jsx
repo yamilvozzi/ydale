@@ -4,8 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.jsx'
-import { PinProvider } from './context/PinContext.jsx'
-import PinGate from './components/PinGate.jsx'
+import Acceso from './components/Acceso.jsx'
 import PreferenciasDigitacionesProvider from './context/PreferenciasDigitacionesProvider.jsx'
 
 registerSW({
@@ -26,13 +25,11 @@ registerSW({
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <PinProvider>
-        <PinGate>
-          <PreferenciasDigitacionesProvider>
-            <App />
-          </PreferenciasDigitacionesProvider>
-        </PinGate>
-      </PinProvider>
+      <Acceso>
+        <PreferenciasDigitacionesProvider>
+          <App />
+        </PreferenciasDigitacionesProvider>
+      </Acceso>
     </BrowserRouter>
   </StrictMode>,
 )

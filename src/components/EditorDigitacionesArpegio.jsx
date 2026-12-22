@@ -1,6 +1,5 @@
 import { useImperativeHandle, useState } from 'react'
 import { ChevronLeft, ChevronRight, RotateCcw, Undo2 } from 'lucide-react'
-import CuentaDigitaciones from './CuentaDigitaciones'
 import DiapasonEditableArpegio from './DiapasonEditableArpegio'
 import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPizarra'
 import { usePreferenciasDigitaciones } from '../context/preferenciasDigitaciones'
@@ -15,7 +14,7 @@ import {
 
 export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSalir }) {
   const { calidad, tonica } = arpegio
-  const { preferencias, usuario, estado, ocupado, escribir } = usePreferenciasDigitaciones()
+  const { preferencias, estado, ocupado, actualizar, escribir } = usePreferenciasDigitaciones()
   const [patron, setPatron] = useState(1)
   const [edicion, setEdicion] = useState(null)
   const [seleccion, setSeleccion] = useState(null)
@@ -37,8 +36,7 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
   const alternativas = origen ? alternativasDigitacion(digitacion, traslado, origen) : []
   const fuera = alternativas.find(punto => punto.traste < inicio || punto.traste >= inicio + longitudVentana)
   const revision = guardada?.revision ?? null
-  const desactualizada = hayCambios && (edicion.revision !== revision ||
-    (edicion.usuario && edicion.usuario !== usuario?.id))
+  const desactualizada = hayCambios && edicion.revision !== revision
   const puedeGuardar = estado === 'listo' && !ocupado && !desactualizada
   const alcance = `El cambio se aplicará al patrón ${patron} de todos los arpegios de tipo ${tipo.toLowerCase()}, en cualquier tonalidad, tanto en Pizarra como en Repertorio.`
 
@@ -71,7 +69,7 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
     if (origen) {
       const nueva = sustituirPosicion(digitacion, traslado, origen, punto)
       if (nueva !== digitacion) {
-        setEdicion({ traslado, revision: edicion ? edicion.revision : revision, usuario: edicion ? edicion.usuario : usuario?.id,
+        setEdicion({ traslado, revision: edicion ? edicion.revision : revision,
           historial: [...historial, nueva] })
         setVentana(inicio)
         setSeleccion(null)
@@ -154,7 +152,15 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
       {mensaje && <p role="status">{mensaje}</p>}
       {error && <p role="alert" className="text-butter">{error}</p>}
     </div>
-    <CuentaDigitaciones conCambios={hayCambios} />
+    {(estado === 'cargando' || estado === 'offline') && <p role="status" className="text-sm text-butter-muted">
+      {estado === 'cargando' ? 'Actualizando tus digitaciones…' : 'Sin conexión. Reconectate para guardar o restablecer.'}
+    </p>}
+    {estado === 'error' && <div className="flex flex-wrap items-center gap-2">
+      <p role="alert" className="text-sm text-butter-muted">No se pudieron actualizar las digitaciones.</p>
+      <button type="button" className={botonPizarra} onClick={actualizar}>Reintentar</button>
+    </div>}
+    {estado === 'listo' && <button type="button" className={`${botonPizarra} justify-self-start`}
+      disabled={ocupado} onClick={actualizar}>Actualizar digitaciones</button>}
     <div className="flex flex-wrap justify-between gap-2">
       <div className="flex flex-wrap gap-2">
         <button type="button" className={`${botonPizarra} inline-flex items-center gap-2`} disabled={historial.length < 2 || ocupado}

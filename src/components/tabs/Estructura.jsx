@@ -7,9 +7,10 @@ import LetraConAcordes from '../LetraConAcordes'
 import { leerNotas } from '../../lib/notasConAcordes'
 import { useEscalas } from '../../hooks/useEscalas'
 import { estructuraVacia, guardarEstructuraTema, leerEstructura, nombreBloque, referenciaEstructura } from '../../lib/estructura'
-import { supabase } from '../../lib/supabaseClient'
+import { useCuenta } from '../../context/cuenta'
 
 export default function Estructura() {
+  const { cliente: supabase } = useCuenta()
   const { tema, actualizarCampoLocal } = useOutletContext()
   const { escalas } = useEscalas(tema.id)
   const [editorAbierto, setEditorAbierto] = useState(false)

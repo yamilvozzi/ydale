@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase } from '../lib/supabaseClient'
-import { mensajeErrorSetlists, repositorioSetlists } from '../lib/setlists'
-
-export const setlistsDB = repositorioSetlists(supabase)
+import { useCuenta } from '../context/cuenta'
+import { mensajeErrorSetlists } from '../lib/setlists'
 
 export function useSetlists(id) {
+  const { setlists: setlistsDB } = useCuenta()
   const [datos, setDatos] = useState(id ? null : [])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -21,7 +20,7 @@ export function useSetlists(id) {
     } finally {
       if (numero === solicitud.current) setCargando(false)
     }
-  }, [id])
+  }, [id, setlistsDB])
   useEffect(() => {
     recargar()
     // Contador de solicitudes, no referencia a un nodo del DOM.

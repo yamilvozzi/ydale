@@ -4,7 +4,7 @@ import ConfirmarEliminacionModal from './ConfirmarEliminacionModal'
 import DialogoPizarra, { botonPizarra } from './DialogoPizarra'
 import MenuSetlist from './MenuSetlist'
 import ModalProyectoPizarra from './ModalProyectoPizarra'
-import { pizarrasDB } from '../hooks/usePizarra'
+import { useCuenta } from '../context/cuenta'
 import { mensajeProyectoPizarra } from '../lib/proyectosPizarra'
 import { fechaSetlist } from '../lib/setlists'
 
@@ -12,6 +12,7 @@ const fechaModificacion = new Intl.DateTimeFormat('es-AR', { dateStyle: 'short',
 const paraBuscar = texto => texto.trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 export default function BibliotecaPizarrasModal({ onCerrar, onAbrir, onRenombrar, onEliminar, onExportar }) {
+  const { pizarras: pizarrasDB } = useCuenta()
   const [pizarras, setPizarras] = useState([])
   const [consulta, setConsulta] = useState('')
   const [cargando, setCargando] = useState(true)
@@ -33,7 +34,7 @@ export default function BibliotecaPizarrasModal({ onCerrar, onAbrir, onRenombrar
     } finally {
       if (numero === solicitud.current) setCargando(false)
     }
-  }, [])
+  }, [pizarrasDB])
 
   useEffect(() => {
     recargar()

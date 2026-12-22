@@ -1,0 +1,42 @@
+\set ON_ERROR_STOP on
+begin read only;
+select set_config('ydale.verificar_uuid', :'ydale_uuid', true) is not null as uuid_indicado
+\gset
+
+do $$
+declare titular uuid := current_setting('ydale.verificar_uuid')::uuid;
+begin
+  if not exists (select from ydale_privado.propietario_legado where usuario_id = titular) then
+    raise exception 'El dueño del legado no coincide con el UUID indicado.';
+  end if;
+  -- Ejecutar antes de habilitar las escrituras de usuarios nuevos.
+  if exists (
+    select from public.temas where usuario_id is distinct from titular
+    union all select from public.escalas where usuario_id is distinct from titular
+    union all select from public.imagenes_escala where usuario_id is distinct from titular
+    union all select from public.pizarras where usuario_id is distinct from titular
+    union all select from public.setlists where usuario_id is distinct from titular
+    union all select from public.setlist_songs where usuario_id is distinct from titular
+    union all select from public.digitaciones_arpegios where usuario_id is distinct from titular
+  ) then
+    raise exception 'Hay filas que no pertenecen al dueño indicado.';
+  end if;
+  if exists (select from storage.buckets where id = 'escalas' and public is distinct from false) then
+    raise exception 'El bucket escalas continúa público.';
+  end if;
+  if exists (
+    select from pg_class t where t.relnamespace = 'public'::regnamespace
+      and t.relname in ('temas','escalas','imagenes_escala','pizarras','setlists','setlist_songs',
+        'digitaciones_arpegios','pizarras_recuperadas')
+      and (not t.relrowsecurity or has_table_privilege('anon', t.oid, 'select,insert,update,delete'))
+  ) or exists (
+    select from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and starts_with(p.proname, 'ydale_') and has_function_privilege('anon', p.oid, 'execute')
+  ) then
+    raise exception 'Encontré una tabla sin RLS o un permiso anónimo en YDALE.';
+  end if;
+end;
+$$;
+
+select 'Titular, filas y privacidad del bucket verificados' as resultado;
+commit;

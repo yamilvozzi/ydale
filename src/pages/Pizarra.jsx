@@ -18,7 +18,9 @@ import ModalBloqueMusical from '../components/ModalBloqueMusical'
 import { tituloEscala } from '../lib/escalas'
 import { tituloArpegio } from '../lib/arpegios'
 import { tonicaEnarmonica } from '../lib/enarmoniaDiapason'
-import { pizarrasDB, usePizarra } from '../hooks/usePizarra'
+import { usePizarra } from '../hooks/usePizarra'
+import { useCuenta } from '../context/cuenta'
+import RecuperarPizarra from '../components/RecuperarPizarra'
 import { useVistasDiapasones } from '../hooks/useVistasDiapasones'
 import { ContextoVistasDiapasones } from '../context/vistasDiapasones'
 
@@ -35,6 +37,7 @@ function comprobarCambioLocal(resultado) {
 }
 
 export default function Pizarra() {
+  const { pizarras: pizarrasDB } = useCuenta()
   const pizarra = usePizarra()
   const { elementos, proyecto, pendiente, error, lecturaFallida, guardar, eliminar, vaciar, transponer, cargarTema, desplazamiento, reiniciarTransposicion } = pizarra
   const acordes = elementos.filter(({ tipo }) => tipo === 'acorde').map(({ datos }) => datos)
@@ -156,6 +159,7 @@ export default function Pizarra() {
         </div>
       </div>
       <div className="mt-3 flex min-w-0 flex-col gap-5">
+      <RecuperarPizarra />
       {(proyecto || pendiente) && <div className="flex min-w-0 items-center justify-between gap-2">
         <p role="status" className="min-w-0 break-words text-sm text-butter-muted">
           {proyecto ? <>{proyecto.titulo}{pendiente ? ' · Cambios sin guardar' : ' · Guardada'}</> : 'Borrador local · Cambios sin guardar'}

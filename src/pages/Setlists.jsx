@@ -7,10 +7,12 @@ import ModalSetlist from '../components/ModalSetlist'
 import MenuSetlist from '../components/MenuSetlist'
 import ConfirmarEliminacionModal from '../components/ConfirmarEliminacionModal'
 import ModalExportarPDF from '../components/ModalExportarPDF'
-import { setlistsDB, useSetlists } from '../hooks/useSetlists'
+import { useSetlists } from '../hooks/useSetlists'
+import { useCuenta } from '../context/cuenta'
 import { fechaSetlist, mensajeErrorSetlists } from '../lib/setlists'
 
 export default function Setlists() {
+  const { setlists: setlistsDB } = useCuenta()
   const { datos: setlists, cargando, error, recargar } = useSetlists()
   const [modal, setModal] = useState(null)
   const [eliminar, setEliminar] = useState(null)
