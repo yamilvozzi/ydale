@@ -3,6 +3,12 @@ import { mismaDigitacion, validarDigitacion } from './digitacionesArpegio.js'
 
 const campos = 'usuario_id,calidad,patron,digitacion,revision'
 const TABLA = 'digitaciones_arpegios'
+export class ConflictoDigitacion extends Error {
+  constructor() {
+    super('Este patrón cambió en otro dispositivo.')
+  }
+}
+
 const revisionValida = valor => typeof valor === 'string' &&
   /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(valor)
 
@@ -27,7 +33,7 @@ export function repositorioDigitaciones(cliente) {
   async function confirmar(consulta, usuario) {
     const { data, error } = await consulta.select(campos).maybeSingle()
     if (error?.code === '23505' || (!error && !data)) {
-      throw new Error('Este patrón cambió en otro dispositivo. Actualizá las digitaciones y volvé a intentarlo.')
+      throw new ConflictoDigitacion()
     }
     if (error || !filaValida(data, usuario)) throw new Error('No se pudo confirmar el cambio en Supabase.')
     return data

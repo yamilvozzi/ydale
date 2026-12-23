@@ -10,6 +10,8 @@ Ejecutá estos pasos únicamente en la ventana de publicación autorizada. Prime
 
 ## 1. Google Cloud, Supabase y Vercel
 
+Para habilitar registro y recuperación por correo, seguí también la [configuración de acceso por correo](acceso-por-correo.md).
+
 El proyecto Supabase es `utpxfeaxdjshjfefemix`. Tomá el origen canónico de producción de **Vercel → Settings → Domains**. Usá HTTPS y el origen sin barra final. El repo sirve la SPA en `/auth/callback`, pero no fija el dominio. Durante el corte, mantené en pausa la publicación automática a producción desde GitHub.
 
 1. En **Google Cloud → Google Auth Platform → Branding**, configurá YDALE, el correo de soporte y el dominio. En **Audience**, elegí **External** para cuentas personales de Google. Empezá en **Testing** con tu correo y una segunda cuenta autorizada para el ensayo aislado. En **Data Access**, usá `openid`, `email` y `profile`.

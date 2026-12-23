@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { claveDigitacion } from '../lib/cagedArpegios'
-import { preferenciasValidas, repositorioDigitaciones } from '../lib/preferenciasDigitacion'
+import { ConflictoDigitacion, preferenciasValidas, repositorioDigitaciones } from '../lib/preferenciasDigitacion'
 import { useCuenta } from './cuenta'
 import { PreferenciasDigitacionesContext } from './preferenciasDigitaciones'
 
@@ -37,8 +37,7 @@ export default function PreferenciasDigitacionesProvider({ children }) {
   }, [])
 
   const actualizar = useCallback(async () => {
-    if (!navigator.onLine || escritura.current) return
-    lectura.current?.abort()
+    if (!navigator.onLine || escritura.current || (lectura.current && !lectura.current.signal.aborted)) return
     const solicitud = new AbortController()
     lectura.current = solicitud
     setDatos(actual => ({ ...actual, estado: 'cargando' }))
@@ -50,6 +49,8 @@ export default function PreferenciasDigitacionesProvider({ children }) {
     } catch {
       if (solicitud.signal.aborted) return
       setDatos(actual => ({ ...actual, estado: 'error' }))
+    } finally {
+      if (lectura.current === solicitud) lectura.current = null
     }
   }, [cliente, guardarCache, id])
 
@@ -75,12 +76,13 @@ export default function PreferenciasDigitacionesProvider({ children }) {
 
   async function escribir(calidad, patron, revision, digitacion) {
     if (estado !== 'listo' || escritura.current || !navigator.onLine) {
-      throw new Error('Conectate y actualizá tus digitaciones para guardar cambios.')
+      throw new Error('Necesitás conexión y una copia sincronizada para guardar cambios.')
     }
     accederSesion()
     escritura.current = true
     setOcupado(true)
     lectura.current?.abort()
+    let conflicto = false
     try {
       const repositorio = repositorioDigitaciones(cliente)
       const fila = digitacion
@@ -92,9 +94,16 @@ export default function PreferenciasDigitacionesProvider({ children }) {
       else copia.delete(clave)
       guardarCache(copia)
       setDatos({ filas: copia, estado: 'listo' })
+    } catch (error) {
+      conflicto = error instanceof ConflictoDigitacion
+      throw error
     } finally {
       escritura.current = false
       setOcupado(false)
+      if (conflicto) {
+        setDatos(actual => ({ ...actual, estado: 'error' }))
+        actualizar()
+      }
     }
   }
 
