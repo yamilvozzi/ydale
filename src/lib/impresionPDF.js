@@ -8,11 +8,14 @@ import { leerNotas } from './notasConAcordes.js'
 import { obtenerMarcadoresEscalaConAcorde } from './resaltadoEscala.js'
 import { obtenerMarcadoresArpegio, tituloArpegio } from './arpegios.js'
 import { datosConGrafia } from './enarmoniaDiapason.js'
-import { clavePosicion, unionPatronesCaged } from './caged.js'
-import { claveDigitacion, patronesCagedArpegio } from './cagedArpegios.js'
+import { unionPatronesCaged } from './caged.js'
+import { patronesCagedArpegio } from './cagedArpegios.js'
+import { patronesCagedEscala } from './cagedEscalas.js'
 import { crearCapaReferencia, nombreEscalaReferencia } from './referenciaArpegio.js'
 import { TIPOS_DIAPASON_PIZARRA } from './pizarra.js'
 import { transponerNombreAcorde } from './transposicion.js'
+import { crearMarcadorDiapason, vistaGraficoActual } from './vistaGraficoDiapason.js'
+import { ventanaAcorde } from './ventanaAcorde.js'
 
 const entidades = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const texto = valor => String(valor ?? '').replace(/[&<>"']/g, caracter => entidades[caracter])
@@ -51,13 +54,31 @@ const estilos = `
   .fila-acordes > .diagrama { min-width: 0; flex: 0 0 calc((100% - 3mm) / 2) }
   .apaisado .fila-acordes > .diagrama { flex-basis: calc((100% - 6mm) / 3) }
   .diagrama svg { display: block; width: 100%; height: auto; overflow: visible }
+  .diagrama-escala { margin-inline: auto }
   .apaisado .diagrama-escala { max-width: 230mm }
   .fila-acordes .diagrama svg { max-height: 44mm }
   .diagrama svg text { fill: #171717; font: 10px Arial, sans-serif }
   .diagrama svg .traste { fill: #444; font-size: 11px }
   .diagrama svg .bajo { font-size: 9px; font-weight: bold }
   .diagrama svg .muteada { font-size: 16px; font-weight: bold }
-  .diagrama svg .tenue { opacity: .35 }
+  .diagrama svg .nota {
+    --tono: #225951;
+    --relleno: var(--tono);
+    --borde: var(--tono);
+    --rotulo: #fff;
+  }
+  .diagrama svg .nota-tonica { --tono: #27384a }
+  .diagrama svg .nota-blues { --tono: #28516a }
+  .diagrama svg .nota[data-grado="3"] { --tono: #704585 }
+  .diagrama svg .nota[data-grado="5"] { --tono: #3e622c }
+  .diagrama svg .nota[data-grado="7"] { --tono: #795616 }
+  .diagrama svg .tenue { --relleno: #e9e9e9; --borde: #868686; --rotulo: #414141 }
+  .diagrama svg .tenue[data-grado] { --borde: var(--tono) }
+  .diagrama svg .nota-opcional { --relleno: #fff; --rotulo: #171717 }
+  .diagrama svg .nota-centro { fill: var(--relleno); stroke: var(--borde) }
+  .diagrama svg .nota-anillo { fill: #fff; stroke: var(--borde) }
+  .diagrama svg .nota text { fill: var(--rotulo); font-size: 10.5px; font-weight: bold }
+  .diagrama svg .nota .bajo { fill: #171717; font-size: 9px; paint-order: stroke; stroke: #fff; stroke-width: 2px }
   .diagrama .referencia { margin-top: 1mm; font-size: 9pt; color: #444 }
   @media screen {
     body { background: #ececec }
@@ -69,12 +90,14 @@ const estilos = `
   @media print { .barra { display: none !important } }
 `
 
-function documento(titulo, subtitulos, cuerpo, orientacion) {
+function documento(titulo, subtitulos, cuerpo, orientacion, { conMarca = true, conEncabezadoNavegador = false } = {}) {
   const apaisado = orientacion === 'apaisado'
+  // Ocupar sólo el margen superior conserva la numeración nativa en el pie.
+  const margenSuperior = conEncabezadoNavegador ? '' : '@top-left { content: " " } @top-center { content: " " } @top-right { content: " " }'
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${texto(titulo)}</title>
-    <style>@page { size: A4 ${apaisado ? 'landscape' : 'portrait'}; margin: 12mm }${estilos}</style></head>
+    <style>@page { size: A4 ${apaisado ? 'landscape' : 'portrait'}; margin: 12mm; ${margenSuperior} }${estilos}</style></head>
     <body class="${apaisado ? 'apaisado' : 'vertical'}"><div class="barra"><button type="button" onclick="window.print()">Imprimir / Guardar como PDF</button></div>
-    <main class="hoja"><header class="cabecera"><p class="marca">YDALE</p><h1>${texto(titulo)}</h1>${subtitulos.filter(Boolean).map(dato => `<p class="dato">${texto(dato)}</p>`).join('')}</header>${cuerpo}</main></body></html>`
+    <main class="hoja"><header class="cabecera">${conMarca ? '<p class="marca">YDALE</p>' : ''}<h1>${texto(titulo)}</h1>${subtitulos.filter(Boolean).map(dato => `<p class="dato">${texto(dato)}</p>`).join('')}</header>${cuerpo}</main></body></html>`
 }
 
 export function abrirImpresionPDF(html) {
@@ -91,21 +114,24 @@ export function imprimirSetlist(setlist) {
   const items = setlist.items ?? []
   const fichas = items.map((tema, i) => `<li class="ficha"><span class="numero">${i + 1}.</span><div><p><strong>${texto(tema.nombre)}</strong></p>${tema.artista ? `<p class="dato">${texto(tema.artista)}</p>` : ''}</div></li>`).join('')
   return documento(setlist.title, [fecha && Number.isFinite(+fecha) ? fechaEvento.format(fecha) : '', setlist.place, `${items.length} ${items.length === 1 ? 'tema' : 'temas'}`],
-    items.length ? `<ol class="${items.length > 12 ? 'columnas' : ''}">${fichas}</ol>` : '<p>Sin temas.</p>', 'vertical')
+    items.length ? `<ol class="${items.length > 12 ? 'columnas' : ''}">${fichas}</ol>` : '<p>Sin temas.</p>', 'vertical', { conEncabezadoNavegador: true })
 }
 
-const linea = (x1, y1, x2, y2, grosor = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#555" stroke-width="${grosor}"/>`
+const linea = (x1, y1, x2, y2, grosor = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#808080" stroke-width="${grosor}"/>`
 const rotulo = (x, y, valor, clase = '') => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="${clase}">${texto(valor)}</text>`
 
-function marcador(x, y, { nota, esTonica, esOpcional, esNotaBlues, esAtenuada, esBajo, esReferencia }) {
+function marcador(x, y, { nota, etiquetaIntervalo, gradoDestacado, esTonica, esOpcional, esNotaBlues, esAtenuada, esBajo, esReferencia }) {
   if (esReferencia) {
     return `<circle class="nota-referencia" cx="${x}" cy="${y}" r="6.7" fill="#fff" stroke="#666" stroke-width="1.1"/>`
   }
-  const radio = nota ? 9 : 4
-  const exterior = esTonica ? `<circle cx="${x}" cy="${y}" r="${radio + 2.5}" fill="#fff" stroke="#222"/>` : ''
-  const borde = esOpcional ? 'stroke-dasharray="4 2"' : esNotaBlues ? 'stroke-dasharray="2 1"' : ''
-  const punto = `<circle cx="${x}" cy="${y}" r="${radio}" fill="${nota || esOpcional ? '#fff' : '#222'}" stroke="#222" stroke-width="${esNotaBlues ? 1.7 : 1}" ${borde}/>`
-  return `<g${esAtenuada ? ' class="tenue"' : ''}>${exterior}${punto}${nota ? rotulo(x, y, nota) : ''}${esBajo ? rotulo(x + 13, y - 7, 'B', 'bajo') : ''}</g>`
+  const etiqueta = etiquetaIntervalo ?? nota
+  const radio = etiqueta ? 9 : 4
+  const clase = ['nota', esTonica && 'nota-tonica', esNotaBlues && 'nota-blues', esOpcional && 'nota-opcional', esAtenuada && 'tenue'].filter(Boolean).join(' ')
+  const exterior = esTonica ? `<circle class="nota-anillo" cx="${x}" cy="${y}" r="${radio + 2.5}"/>` : ''
+  const borde = esOpcional ? ' stroke-dasharray="4 2"' : esNotaBlues ? ' stroke-dasharray="2 1"' : ''
+  const grado = gradoDestacado ? ` data-grado="${gradoDestacado}"` : ''
+  const punto = `<circle class="nota-centro" cx="${x}" cy="${y}" r="${radio}"${borde}/>`
+  return `<g class="${clase}"${grado}>${exterior}${punto}${etiqueta ? rotulo(x, y, etiqueta) : ''}${esBajo ? rotulo(x + 13, y - 7, 'B', 'bajo') : ''}</g>`
 }
 
 function diagramaEscala(escala, vista) {
@@ -115,42 +141,37 @@ function diagramaEscala(escala, vista) {
   const acorde = chip && (distancia ? transponerNombreAcorde(chip.nombre, distancia) : chip.nombre)
   const visible = datosConGrafia(escala, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresEscalaConAcorde(visible.tonica, visible.tipo, acorde)
-  return diagramaDiapason(tituloEscala(visible), notas, acorde ? `Acorde destacado: ${acorde}` : '')
+  const grafico = vistaGraficoActual(`${escala.tonica}:${escala.tipo}`, vista?.grafico)
+  const patrones = patronesCagedEscala(escala.tonica, escala.tipo, TRASTES_DIAPASON_COMPLETO)
+  const posiciones = unionPatronesCaged(patrones, grafico.patronesDestacados)
+  return diagramaDiapason(tituloEscala(visible), crearMarcadorDiapason(notas, grafico, posiciones), acorde ? `Acorde destacado: ${acorde}` : '')
 }
 
 function diagramaArpegio(datos, vista, preferencias) {
   const arpegio = datosConGrafia(datos, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresArpegio(arpegio)
-  const composicion = [...notas.values()].map(marcador => marcador.nota).join(' · ')
-  const grados = [...notas.values()].map(marcador => marcador.intervalo).join(' · ')
-  const textoComposicion = `Composición: ${composicion} (${grados})`
+  const grafico = vistaGraficoActual(`${datos.tonica}:${datos.calidad}`, vista?.grafico)
+  const composicion = [...notas.values()].map(marca => grafico.modo === 'Grados' ? marca.intervalo : marca.nota).join(' · ')
   const referenciaActiva = vista?.referenciaActiva && arpegio.escalaReferencia
-  const grafico = vista?.grafico?.claveVista === `${datos.tonica}:${datos.calidad}` ? vista.grafico : undefined
-  const patrones = vista?.patrones ?? grafico?.patronesDestacados ?? []
-  const personalizado = patrones.some(patron => preferencias?.has(claveDigitacion(datos.calidad, patron)))
-  if (!referenciaActiva && !personalizado) return diagramaDiapason(tituloArpegio(arpegio), notas, textoComposicion)
-  return diagramaDiapason(tituloArpegio(arpegio), notas, textoComposicion, {
-    capaReferencia: referenciaActiva ? crearCapaReferencia(arpegio, notas, patrones, TRASTES_DIAPASON_COMPLETO, preferencias) : undefined,
-    posicionesDestacadas: unionPatronesCaged(patronesCagedArpegio(arpegio, TRASTES_DIAPASON_COMPLETO, preferencias), patrones),
-    escalaReferencia: referenciaActiva ? nombreEscalaReferencia(arpegio.escalaReferencia) : undefined,
-  })
+  const seleccion = arpegio.escalaReferencia ? vista?.patrones ?? [] : grafico.patronesDestacados
+  const patrones = patronesCagedArpegio(datos, TRASTES_DIAPASON_COMPLETO, preferencias)
+  const posiciones = unionPatronesCaged(patrones, seleccion)
+  const capaReferencia = referenciaActiva ? crearCapaReferencia(arpegio, notas, seleccion, TRASTES_DIAPASON_COMPLETO, preferencias) : undefined
+  const referencia = referenciaActiva ? nombreEscalaReferencia(arpegio.escalaReferencia) : ''
+  return diagramaDiapason(tituloArpegio(arpegio), crearMarcadorDiapason(notas, grafico, posiciones, capaReferencia), `Composición: ${composicion}`, referencia)
 }
 
-function diagramaDiapason(titulo, notas, referencia, { capaReferencia, posicionesDestacadas, escalaReferencia } = {}) {
+function diagramaDiapason(titulo, obtenerMarcador, referencia, escalaReferencia) {
   const paso = 29
   const x = traste => 27 + traste * paso
   const y = cuerda => 29 + cuerda * 20
   const fin = x(TRASTES_DIAPASON_COMPLETO) + paso / 2
+  const inicio = x(0) - paso / 2
+  const margen = 8
   const cuerdas = AFINACION.map((nota, cuerda) => linea(x(0), y(cuerda), fin, y(cuerda)) +
     Array.from({ length: TRASTES_DIAPASON_COMPLETO + 1 }, (_, traste) => {
-      const altura = notaEnTraste(nota, traste)
-      const punto = notas.get(altura)
-      if (!punto) {
-        const complemento = capaReferencia?.(traste, altura)
-        return complemento ? marcador(x(traste), y(cuerda), complemento) : ''
-      }
-      const atenuar = posicionesDestacadas && !posicionesDestacadas.has(clavePosicion(cuerda, traste))
-      return marcador(x(traste), y(cuerda), atenuar ? { ...punto, esAtenuada: true } : punto)
+      const punto = obtenerMarcador(cuerda, traste, notaEnTraste(nota, traste))
+      return punto ? marcador(x(traste), y(cuerda), punto) : ''
     }).join(''))
   const trastes = Array.from({ length: TRASTES_DIAPASON_COMPLETO + 1 }, (_, i) => {
     const borde = x(i) + paso / 2
@@ -160,24 +181,32 @@ function diagramaDiapason(titulo, notas, referencia, { capaReferencia, posicione
   const puntos = TRASTES_DE_REFERENCIA.flatMap(traste => PUNTOS_DE_TRASTE[traste].map(cuerda =>
     `<circle class="punto-traste" cx="${x(traste)}" cy="${(y(cuerda) + y(cuerda + 1)) / 2}" r="2.5" fill="#aaa"/>`,
   ))
-  return `<figure class="diagrama diagrama-escala"><h3>${texto(titulo)}</h3><svg viewBox="0 0 ${fin + 8} 143" role="img" aria-label="${texto(titulo)}">${trastes.join('')}${numeros.join('')}${puntos.join('')}${cuerdas.join('')}</svg>${referencia ? `<p class="referencia">${texto(referencia)}</p>` : ''}${escalaReferencia ? `<p class="referencia">Escala de referencia: ${texto(escalaReferencia)}</p>` : ''}</figure>`
+  return `<figure class="diagrama diagrama-escala"><h3>${texto(titulo)}</h3><svg viewBox="${inicio - margen} 0 ${fin - inicio + 2 * margen} 143" role="img" aria-label="${texto(titulo)}">${trastes.join('')}${numeros.join('')}${puntos.join('')}${cuerdas.join('')}</svg>${referencia ? `<p class="referencia">${texto(referencia)}</p>` : ''}${escalaReferencia ? `<p class="referencia">Escala de referencia: ${texto(escalaReferencia)}</p>` : ''}</figure>`
 }
 
 function diagramaAcorde(acorde) {
   const titulo = acorde.nombre || 'Acorde sin nombre'
+  const vista = ventanaAcorde(acorde)
   const x = indice => 49 + indice * 43
   const y = cuerda => 29 + cuerda * 21
-  const fin = x(acorde.trastes.length - 1) + 21.5
-  const cuerdas = acorde.posiciones.map((fila, cuerda) => linea(27.5, y(cuerda), fin, y(cuerda)) +
-    fila.map((estado, i) => {
-      if (estado === 'muteada') return rotulo(14, y(cuerda), '×', 'muteada')
-      if (estado !== 'aire' && estado !== 'presionada') return ''
-      const referencia = dato => dato?.cuerda === cuerda && dato.traste === i
-      const numero = acorde.trastes[i].trim()
-      const nota = estado === 'aire' ? AFINACION[cuerda] : /^\d+$/.test(numero) ? notaEnTraste(AFINACION[cuerda], Number(numero)) : ''
-      return marcador(estado === 'aire' ? 14 : x(i), y(cuerda), { nota, esTonica: referencia(acorde.tonica), esOpcional: referencia(acorde.opcional), esBajo: referencia(acorde.bajo) })
-    }).join(''))
-  const trastes = linea(27.5, y(0), 27.5, y(5), 2) + acorde.trastes.map((n, i) =>
+  const fin = x(vista.trastes.length - 1) + 21.5
+  const cuerdas = acorde.posiciones.map((fila, cuerda) => {
+    const dibujar = (traste, centro, nota) => {
+      const enCelda = dato => dato?.cuerda === cuerda && dato.traste === traste
+      return marcador(centro, y(cuerda), { nota, esTonica: enCelda(acorde.tonica), esOpcional: enCelda(acorde.opcional), esBajo: enCelda(acorde.bajo) })
+    }
+    const abierto = fila.findIndex(estado => estado === 'aire' || estado === 'muteada')
+    const marcaAbierta = fila[abierto] === 'aire' ? dibujar(abierto, 14, AFINACION[cuerda])
+      : fila[abierto] === 'muteada' ? rotulo(14, y(cuerda), '×', 'muteada') : ''
+    const pisadas = vista.indicesPorCuerda[cuerda].map((traste, columna) => {
+      if (fila[traste] !== 'presionada') return ''
+      const numero = vista.trastes[columna].trim()
+      const nota = /^\d+$/.test(numero) ? notaEnTraste(AFINACION[cuerda], Number(numero)) : ''
+      return dibujar(traste, x(columna), nota)
+    }).join('')
+    return linea(27.5, y(cuerda), fin, y(cuerda)) + marcaAbierta + pisadas
+  })
+  const trastes = linea(27.5, y(0), 27.5, y(5), 2) + vista.trastes.map((n, i) =>
     linea(x(i) + 21.5, y(0), x(i) + 21.5, y(5)) + rotulo(x(i), 9, n, 'traste')).join('')
   return `<figure class="diagrama"><h3>${texto(titulo)}</h3><svg viewBox="0 0 ${fin + 8} 148" role="img" aria-label="${texto(titulo)}">${trastes}${cuerdas.join('')}</svg></figure>`
 }
@@ -212,8 +241,10 @@ export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vis
       return tipo === 'arpegio' ? diagramaArpegio(datos, vista, preferencias) : diagramaEscala(datos, vista)
     }).join('')}</section>` : '',
   ]
-  return documento(proyecto?.titulo ?? 'Pizarra musical', [proyecto?.fecha ? fechaEvento.format(new Date(`${proyecto.fecha}T12:00:00Z`)) : ''],
-    secciones.join(''), orientacion)
+  const titulo = 'Pizarra musical'
+  const nombreProyecto = proyecto?.titulo?.trim()
+  const subtitulo = ['pizarra musical', 'ydale'].includes(nombreProyecto?.toLowerCase()) ? '' : nombreProyecto
+  return documento(titulo, [subtitulo], secciones.join(''), orientacion)
 }
 
 function imprimirBloquePizarra(bloque) {
@@ -341,5 +372,5 @@ export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vis
   const cuerpo = SECCIONES_PDF.filter(([clave]) => disponibles[clave] && seleccion.includes(clave))
     .map(([clave, nombre]) => `<section><h2>${nombre}</h2>${secciones[clave]()}</section>`).join('')
   if (!cuerpo) throw new Error('Seleccioná al menos una sección con contenido.')
-  return documento(tema.nombre, [tema.artista], cuerpo, orientacion)
+  return documento(tema.nombre, [tema.artista], cuerpo, orientacion, { conMarca: false })
 }

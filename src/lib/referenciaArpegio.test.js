@@ -100,20 +100,23 @@ test('la referencia se recupera, cambia y elimina, y se transporta junto al arpe
   assert.deepEqual(quitada.elementos[0].datos, { id: a7.id, tonica: 'A', calidad: '7' })
 })
 
-test('el PDF restaura la vista predeterminada salvo que reciba una superposición activa de la pizarra abierta', () => {
+test('el PDF conserva el filtro CAGED aunque la escala de referencia esté apagada', () => {
   const pizarra = ponerElemento(pizarraVacia(), 'arpegio', a7)
   const contar = html => [...html.matchAll(/class="nota-referencia"/g)].length
   const desdeBiblioteca = imprimirPizarra(pizarra)
   assert.equal(contar(desdeBiblioteca), 0)
   assert.doesNotMatch(desdeBiblioteca, /Escala de referencia:/)
   const vista = new Map([[a7.id, { referenciaActiva: false, patrones: [2] }]])
-  assert.equal(imprimirPizarra(pizarra, null, 'apaisado', vista), desdeBiblioteca)
+  const sinReferencia = imprimirPizarra(pizarra, null, 'apaisado', vista)
+  assert.equal(contar(sinReferencia), 0)
+  assert.match(sinReferencia, /class="nota[^"]* tenue"/)
   const completa = imprimirPizarra(pizarra, null, 'apaisado', new Map([[a7.id, { referenciaActiva: true }]]))
   const parcial = imprimirPizarra(pizarra, null, 'apaisado', new Map([[a7.id, { referenciaActiva: true, patrones: [2] }]]))
   assert.match(parcial, /Escala de referencia: D mayor/)
   assert.match(parcial, /class="nota-referencia" cx="27" cy="89"/) // D al aire en la 4ª
   assert.match(parcial, /class="nota-referencia" cx="433" cy="29"/) // F# en traste 14
-  assert.match(parcial, /class="tenue"/)
+  assert.equal([...sinReferencia.matchAll(/class="nota[^"]* tenue"/g)].length,
+    [...parcial.matchAll(/class="nota[^"]* tenue"/g)].length)
   assert.ok(contar(parcial) > 0 && contar(parcial) < contar(completa))
   assert.doesNotMatch(parcial.slice(parcial.indexOf('<main')), /<button/)
 })

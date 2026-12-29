@@ -40,8 +40,12 @@ test('la pizarra sin guardar imprime la digitación manual y las marcas almacena
   acorde.opcional = { cuerda: 1, traste: 0 }
   acorde.bajo = { cuerda: 5, traste: 3 }
   const escala = { tonica: 'Eb', tipo: 'dorico', resaltado: { acordes: [{ id: 'b', nombre: 'Bb7', tonica: 'Eb' }], seleccionado: 'b' } }
-  const html = imprimirPizarra({ elementos: [{ tipo: 'escala', datos: escala }, { tipo: 'acorde', datos: acorde }] })
+  const pizarra = { elementos: [{ tipo: 'escala', datos: escala }, { tipo: 'acorde', datos: acorde }] }
+  const html = imprimirPizarra(pizarra, { titulo: 'Ensayo <acústico>', fecha: '2026-11-11' })
   assert.match(html, /size: A4 landscape/)
+  assert.match(html, /<header class="cabecera"><p class="marca">YDALE<\/p><h1>Pizarra musical<\/h1><p class="dato">Ensayo &lt;acústico&gt;<\/p><\/header>/)
+  assert.doesNotMatch(html, /2026|noviembre/)
+  assert.doesNotMatch(imprimirPizarra(pizarra, { titulo: 'Pizarra musical' }), /class="dato">Pizarra musical<\/p>/)
   assert.match(html, /Eb · Dórico/)
   assert.match(html, /Acorde destacado: Bb7/)
   assert.match(html, /class="traste">12</)
@@ -51,24 +55,46 @@ test('la pizarra sin guardar imprime la digitación manual y las marcas almacena
   assert.match(html, /aria-label="Posición propia"/)
 })
 
-test('la exportación de una canción comparte las vistas de escala y arpegios y conserva el orden guardado', () => {
+test('cada diapasón conserva su vista en las dos exportaciones, incluso al combinar filtros', () => {
+  const escala = { id: 'e', tonica: 'G#', tipo: 'mayor' }
   const arpegios = [
     { id: 'a', tonica: 'G#', calidad: 'maj7', escalaReferencia: { tonica: 'G#', tipo: 'mayor' } },
     { id: 'b', tonica: 'D', calidad: 'm' },
   ]
-  const tema = { nombre: 'Canción', notas: guardarNotas({ arpegios }) }
-  const contenido = contenidoTemaPDF(tema, [{ id: 'e', tonica: 'G#', tipo: 'mayor' }])
+  const tema = { nombre: 'Canción', artista: 'Banda', notas: guardarNotas({ arpegios }) }
+  const contenido = contenidoTemaPDF(tema, [escala])
+  const resaltado = { acordes: [{ id: 'chip', nombre: 'C#', tonica: 'G#' }], seleccionado: 'chip' }
   const vistas = new Map([
-    ['e', { preferenciaEnarmonica: 'b', resaltado: { acordes: [{ id: 'chip', nombre: 'C#', tonica: 'G#' }], seleccionado: 'chip' } }],
-    ['a', { preferenciaEnarmonica: 'b', referenciaActiva: true, patrones: [2] }],
+    ['e', { preferenciaEnarmonica: 'b', resaltado,
+      grafico: { claveVista: 'G#:mayor', modo: 'Grados', gradosDestacados: [3, 7], patronesDestacados: [2, 4] } }],
+    ['a', { preferenciaEnarmonica: 'b', referenciaActiva: true, patrones: [2],
+      grafico: { claveVista: 'G#:maj7', modo: 'Notas', gradosDestacados: [5], patronesDestacados: [] } }],
+    ['b', { grafico: { claveVista: 'D:m', modo: 'Grados', gradosDestacados: [3], patronesDestacados: [3] } }],
   ])
   assert.equal(seccionesDisponiblesPDF(contenido).acordes, true)
   const html = imprimirTema(contenido, ['escala', 'acordes'], 'vertical', vistas)
-  assert.match(html, /Ab · Jónico/)
-  assert.match(html, /Acorde destacado: C#/)
-  assert.match(html, /Composición: Ab · C · Eb · G/)
-  assert.match(html, /Escala de referencia: Ab mayor/)
-  assert.match(html, /class="nota-referencia"/)
-  assert.ok(html.indexOf('Arpegio · Abmaj7') < html.indexOf('Arpegio · Dm'))
+  assert.match(html, /<header class="cabecera"><h1>Canción<\/h1><p class="dato">Banda<\/p><\/header>/)
+  const extraerDiagramas = documento => [...documento.matchAll(/<figure class="diagrama diagrama-escala">([\s\S]*?)<\/figure>/g)].map(m => m[1])
+  const [esc, conReferencia, sinReferencia] = extraerDiagramas(html)
+  assert.match(esc, /Ab · Jónico/)
+  assert.match(esc, /Acorde destacado: C#/)
+  assert.match(esc, /class="nota"><circle[^>]*cx="56" cy="29"[^>]*\/><text[^>]*>6<\/text>/)
+  assert.match(esc, /class="nota tenue" data-grado="7"><circle[^>]*cx="114" cy="29"[^>]*\/><text[^>]*>7<\/text>/)
+  assert.match(esc, /data-grado="3"/)
+  assert.match(conReferencia, /Arpegio · Abmaj7/)
+  assert.match(conReferencia, /Composición: Ab · C · Eb · G<\/p>/)
+  assert.match(conReferencia, /Escala de referencia: Ab mayor/)
+  assert.match(conReferencia, /class="nota-referencia"/)
+  assert.match(conReferencia, /class="nota" data-grado="5"><circle[^>]*cx="346" cy="29"[^>]*\/><text[^>]*>Eb<\/text>/)
+  assert.match(sinReferencia, /Arpegio · Dm/)
+  assert.match(sinReferencia, /Composición: 1 · ♭3 · 5<\/p>/)
+  assert.doesNotMatch(sinReferencia, /class="nota-referencia"/)
+  assert.match(sinReferencia, /class="nota tenue" data-grado="3"><circle[^>]*cx="56" cy="29"[^>]*\/><text[^>]*>♭3<\/text>/)
+  assert.match(sinReferencia, /class="nota" data-grado="3"><circle[^>]*cx="317" cy="69"[^>]*\/><text[^>]*>♭3<\/text>/)
+
+  const pizarra = { elementos: [{ tipo: 'escala', datos: { ...escala, resaltado } },
+    ...arpegios.map(datos => ({ tipo: 'arpegio', datos }))] }
+  assert.deepEqual(extraerDiagramas(imprimirPizarra(pizarra, null, 'apaisado', vistas)), [esc, conReferencia, sinReferencia])
+  assert.deepEqual(extraerDiagramas(imprimirTema(contenido, ['acordes'], 'apaisado', vistas)), [conReferencia, sinReferencia])
   assert.match(imprimirTema(contenido, ['acordes']), /Arpegio · G#maj7/)
 })
