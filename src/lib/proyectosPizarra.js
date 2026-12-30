@@ -1,5 +1,5 @@
 import { tr } from '../i18n/index.js'
-import { CLAVE_PIZARRA, guardarPizarra, normalizarPizarra, pizarraVacia } from './pizarra.js'
+import { documentoPizarra, CLAVE_PIZARRA, guardarPizarra, normalizarPizarra, pizarraVacia } from './pizarra.js'
 
 const CAMPOS = 'id,titulo,fecha,created_at,updated_at,revision'
 
@@ -21,12 +21,12 @@ export function leerTrabajoPizarra(storage) {
 }
 
 export function guardarTrabajoPizarra(storage, datos, proyecto) {
-  guardarPizarra(storage, proyecto ? { ...datos, proyecto } : datos)
+  guardarPizarra(storage, proyecto ? { ...datos, proyecto: { ...proyecto, base: documentoPizarra(proyecto.base) } } : datos)
 }
 
 export function cambiosPizarra(datos, proyecto) {
   if (!proyecto) return datos.elementos.length > 0 || Boolean(datos.desplazamiento)
-  return JSON.stringify(normalizarPizarra(datos)) !== JSON.stringify(normalizarPizarra(proyecto.base))
+  return JSON.stringify(documentoPizarra(normalizarPizarra(datos))) !== JSON.stringify(documentoPizarra(normalizarPizarra(proyecto.base)))
 }
 
 export function fechaLocal(hoy = new Date()) {
@@ -64,7 +64,7 @@ export function repositorioPizarras(cliente) {
 
   async function crear({ id, titulo, fecha }, contenido) {
     return confirmarFila(await cliente.rpc('ydale_crear_pizarra', {
-      p_id: id, p_titulo: titulo.trim(), p_fecha: fecha || null, p_contenido: normalizarPizarra(contenido),
+      p_id: id, p_titulo: titulo.trim(), p_fecha: fecha || null, p_contenido: documentoPizarra(normalizarPizarra(contenido)),
     }), id)
   }
 
@@ -88,7 +88,7 @@ export function repositorioPizarras(cliente) {
     },
     leer,
     crear,
-    guardar: (proyecto, contenido) => actualizar(proyecto, { p_contenido: normalizarPizarra(contenido) }),
+    guardar: (proyecto, contenido) => actualizar(proyecto, { p_contenido: documentoPizarra(normalizarPizarra(contenido)) }),
     renombrar: (proyecto, { titulo, fecha }) => actualizar(proyecto, { p_titulo: titulo.trim(), p_fecha: fecha || null }),
     async duplicar(proyecto, ficha) {
       const origen = await leer(proyecto.id)

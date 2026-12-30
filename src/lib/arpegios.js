@@ -1,3 +1,4 @@
+import { contextoGuardado } from './instrumentos/registro.js'
 import { cifrado } from './notacion.js'
 import { tr } from '../i18n/index.js'
 import { etiquetaIntervalo, INTERVALOS_ESCALA, normalizarTonica, NOTAS } from './escalas.js'
@@ -18,10 +19,11 @@ export const SEPTIMAS_ARPEGIO = [
 ]
 const calidadesArpegio = new Set([...TRIADAS_ARPEGIO, ...SEPTIMAS_ARPEGIO].map(({ calidad }) => calidad))
 
-export function normalizarArpegio({ id, tonica, calidad, escalaReferencia } = {}) {
+export function normalizarArpegio({ id, tonica, calidad, escalaReferencia, contexto } = {}) {
   const referenciaValida = escalaReferencia && normalizarTonica(escalaReferencia.tonica) === escalaReferencia.tonica &&
     Object.hasOwn(INTERVALOS_ESCALA, escalaReferencia.tipo)
   return {
+    ...contextoGuardado({ contexto }),
     ...(id ? { id } : {}),
     tonica: normalizarTonica(tonica),
     calidad: calidadesArpegio.has(calidad) ? calidad : '',

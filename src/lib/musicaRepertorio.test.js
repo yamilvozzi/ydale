@@ -35,7 +35,7 @@ test('lee únicamente campos musicales con GET y conserva las escalas y acordes 
   assert.ok(peticiones.every(peticion => peticion.opciones.method === 'GET' && !peticion.opciones.body))
   const consultaTema = peticiones.find(p => p.direccion.pathname.endsWith('/temas')).direccion
   assert.equal(consultaTema.searchParams.get('id'), 'eq.tema-1')
-  assert.equal(consultaTema.searchParams.get('select'), 'id,nombre,tonalidad,escala_nombre,notas')
+  assert.equal(consultaTema.searchParams.get('select'), 'id,nombre,tonalidad,escala_nombre,notas,arreglo_v2')
   const consultaEscalas = peticiones.find(p => p.direccion.pathname.endsWith('/escalas')).direccion
   assert.equal(consultaEscalas.searchParams.get('tema_id'), 'eq.tema-1')
   assert.equal(consultaEscalas.searchParams.get('order'), 'orden.asc,created_at.asc')

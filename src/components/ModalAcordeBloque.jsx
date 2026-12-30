@@ -1,3 +1,5 @@
+import { esBajo } from '../lib/instrumentos/registro'
+import { tituloInstrumental } from '../lib/vistaGraficoDiapason'
 import { cifrado, entradaMusical } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import { useState } from 'react'
@@ -34,7 +36,7 @@ export function SelectorAcordeBloque({ acordes, onElegir, onCerrar, error }) {
         {acordes.map(acorde => <li key={acorde.id}>
           <button type="button" onClick={() => { if (onElegir(acorde)) onCerrar() }}
             className={`${botonPizarra} grid w-full gap-0.5 text-left [overflow-wrap:anywhere]`}>
-            <strong>{cifrado(nombreAcordeBloque(acorde))}</strong>
+            <strong>{tituloInstrumental(acorde, cifrado(nombreAcordeBloque(acorde)))}</strong>
             <span className="text-xs tabular-nums text-butter-muted">{describirDigitacion(acorde)}</span>
           </button>
         </li>)}
@@ -59,12 +61,12 @@ export default function ModalAcordeBloque({
 
   return <DialogoPizarra titulo={cifrado(nombreAcordeBloque(entrada))} tituloMusical onCerrar={onCerrar}>
     {variantes.length > 1 && <fieldset className="mb-3 grid gap-1.5">
-      <legend className="mb-1 text-xs text-butter-muted">{tr('Digitaciones · trastes de 1.ª a 6.ª cuerda')}</legend>
+      <legend className="mb-1 text-xs text-butter-muted">{tr(variantes.some(esBajo) ? 'Digitaciones' : 'Digitaciones · trastes de 1.ª a 6.ª cuerda')}</legend>
       {variantes.map((acorde, indice) => <button key={indice} type="button" aria-pressed={variante === indice}
         onClick={() => setVariante(indice)}
         className={`${botonPizarra} flex flex-wrap items-center justify-between gap-x-2 text-left aria-pressed:border-butter-muted aria-pressed:bg-teal`}>
         <span>{acorde === digitacion ? tr('Guardada') : tr('Variante {{v0}}', { v0: digitacion ? indice : indice + 1 })}</span>
-        <span className="text-xs tabular-nums">{describirDigitacion(acorde)}</span>
+        <span className="text-xs tabular-nums">{tituloInstrumental(acorde, describirDigitacion(acorde))}</span>
       </button>)}
     </fieldset>}
     {vista === digitacion && fuenteEliminada && <p className="text-xs text-butter-muted">{tr('La digitación está guardada en el bloque. Su acorde original ya no está en la Pizarra.')}</p>}

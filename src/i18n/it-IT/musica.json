@@ -158,5 +158,15 @@
   "dórica": "dorica",
   "pentatónica mayor": "pentatonica maggiore",
   "pentatónica menor": "pentatonica minore",
-  "blues menor": "blues minore"
+  "blues menor": "blues minore",
+  "Bajo de 4 cuerdas": "Basso a 4 corde",
+  "Bajo de 5 cuerdas": "Basso a 5 corde",
+  "Instrumento activo": "Strumento attivo",
+  "Instrumento": "Strumento",
+  "Tríadas compactas en las tres cuerdas agudas": "Triadi compatte sulle tre corde più acute",
+  "Posiciones de bajo": "Posizioni del basso",
+  "Posición {{v0}}": "Posizione {{v0}}",
+  "Digitaciones": "Diteggiature",
+  "El bajo admite trastes del 1 al 20.": "I tasti del basso vanno da 1 a 20.",
+  "Bajo eléctrico": "Basso"
 }

@@ -1,3 +1,4 @@
+import { conContexto } from './instrumentos/registro.js'
 import { tr } from '../i18n/index.js'
 import { normalizarEscala } from './escalas.js'
 import { normalizarAcorde } from './notasConAcordes.js'
@@ -70,11 +71,11 @@ function normalizarElemento(tipo, datos) {
 }
 
 export function normalizarPizarra(datos) {
-  if (datos?.version !== 1 || !Array.isArray(datos.elementos)) throw new Error(tr('Formato de pizarra inválido'))
+  if (![1, 2].includes(datos?.version) || !Array.isArray(datos.elementos)) throw new Error(tr('Formato de pizarra inválido'))
   if (datos.desplazamiento !== undefined && !Number.isSafeInteger(datos.desplazamiento)) throw new Error(tr('Desplazamiento de pizarra inválido'))
   const ids = new Set()
   return {
-    version: 1,
+    version: datos.version,
     ...(datos.desplazamiento ? { desplazamiento: datos.desplazamiento } : {}),
     elementos: datos.elementos.map((elemento) => {
       if (!elemento || !tiposPizarra.has(elemento.tipo) || !elemento.datos ||
@@ -88,14 +89,27 @@ export function normalizarPizarra(datos) {
 }
 
 export function guardarPizarra(storage, pizarra) {
-  storage.setItem(CLAVE_PIZARRA, JSON.stringify(pizarra))
+  storage.setItem(CLAVE_PIZARRA, JSON.stringify(documentoPizarra(pizarra)))
 }
 
 export function ponerElemento(pizarra, tipo, datos) {
   const original = pizarra.elementos.find(actual => actual.tipo === tipo && actual.datos.id === datos.id)
   const elemento = { tipo, datos: normalizarElemento(tipo, { ...original?.datos, ...datos, id: datos.id ?? globalThis.crypto.randomUUID() }) }
   const existe = pizarra.elementos.some(actual => actual.datos.id === elemento.datos.id)
-  return { ...pizarra, version: 1, elementos: existe
+  return { ...pizarra, version: elemento.datos.contexto ? 2 : pizarra.version, elementos: existe
     ? pizarra.elementos.map((actual) => actual.datos.id === elemento.datos.id ? elemento : actual)
     : [...pizarra.elementos, elemento] }
+}
+
+// El formato histórico permanece intacto hasta que se guarda una representación nueva.
+export function documentoPizarra(datos) {
+  if (![1, 2].includes(datos.version)) throw new Error(tr('Formato de pizarra inválido'))
+  const tieneContexto = ({ tipo, datos }) => tipo === 'bloque'
+    ? seccionesBloque(datos).flat().some(a => a.digitacion?.contexto)
+    : datos.contexto
+  if (datos.version === 1 && !datos.elementos.some(tieneContexto)) return datos
+  return { ...datos, version: 2, elementos: datos.elementos.map(({ tipo, datos }) => ({
+    tipo, datos: tipo !== 'bloque' ? conContexto(datos) : conSeccionesBloque(datos,
+      seccionesBloque(datos).map(lista => lista.map(a => a.digitacion ? { ...a, digitacion: conContexto(a.digitacion) } : a))),
+  })) }
 }

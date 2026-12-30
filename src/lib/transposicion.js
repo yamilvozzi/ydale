@@ -1,3 +1,4 @@
+import { esBajo } from './instrumentos/registro.js'
 import { cifrado, entradaMusical } from './notacion.js'
 import { tr } from '../i18n/index.js'
 import { transponerNota as transportar } from './teoria/notas.js'
@@ -21,6 +22,7 @@ export function transponerNombreAcorde(nombre, semitonos) {
 
 export function transponerDiagrama(acorde, semitonos) {
   const trasladado = representacionDe(acorde).trasladarVoces(acorde, semitonos)
+  if (!trasladado && esBajo(acorde)) throw new Error(tr('El bajo admite trastes del 1 al 20.'))
   if (!trasladado) throw new Error(tr('Definí los números de los trastes de {{v0}} antes de transponer.', { v0: cifrado(acorde.nombre) || tr('el acorde sin nombre') }))
   return { ...trasladado, nombre: transponerNombreAcorde(acorde.nombre, semitonos) }
 }

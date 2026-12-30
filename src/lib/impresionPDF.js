@@ -6,13 +6,13 @@ import { acordesSueltos } from './bloquesRepertorio.js'
 import { tituloEscala } from './escalas.js'
 import { representacionDe, vistaAcorde } from './instrumentos/representacion.js'
 import { leerEstructura, nombreBloque, separarParrafos } from './estructura.js'
-import { leerNotas } from './notasConAcordes.js'
+import { notasActivas, leerNotas } from './notasConAcordes.js'
 import { obtenerMarcadoresEscalaConAcorde } from './resaltadoEscala.js'
 import { obtenerMarcadoresArpegio, tituloArpegio } from './arpegios.js'
 import { datosConGrafia } from './enarmoniaDiapason.js'
 import { crearCapaReferencia, nombreEscalaReferencia } from './referenciaArpegio.js'
 import { TIPOS_DIAPASON_PIZARRA } from './pizarra.js'
-import { vistaDiapason, nombreAcordeResaltado, vistaGraficoActual } from './vistaGraficoDiapason.js'
+import { tituloInstrumental, vistaDiapason, nombreAcordeResaltado, vistaGraficoActual } from './vistaGraficoDiapason.js'
 
 const entidades = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const texto = valor => String(valor ?? '').replace(/[&<>"']/g, caracter => entidades[caracter])
@@ -153,7 +153,7 @@ function diagramaEscala(escala, vista) {
   const adaptador = representacionDe(escala)
   const patrones = adaptador.patronesEscala(escala.tonica, escala.tipo, adaptador.diapason.completos)
   const vistaActual = vistaDiapason(adaptador, notas, grafico, patrones, grafico.patronesDestacados)
-  return diagramaDiapason(tituloEscala(visible), vistaActual, acorde ? tr('Acorde destacado: {{v0}}', { v0: cifrado(acorde) }) : '')
+  return diagramaDiapason(tituloInstrumental(escala, tituloEscala(visible)), vistaActual, acorde ? tr('Acorde destacado: {{v0}}', { v0: cifrado(acorde) }) : '')
 }
 
 function diagramaArpegio(datos, vista, preferencias) {
@@ -168,7 +168,7 @@ function diagramaArpegio(datos, vista, preferencias) {
   const patrones = adaptador.patronesArpegio(datos, maximo, preferencias)
   const capaReferencia = referenciaActiva ? crearCapaReferencia(arpegio, notas, seleccion, maximo, preferencias) : undefined
   const referencia = referenciaActiva ? nombreEscalaReferencia(arpegio.escalaReferencia) : ''
-  return diagramaDiapason(tituloArpegio(arpegio), vistaDiapason(adaptador, notas, grafico, patrones, seleccion, capaReferencia), tr('Composición: {{v0}}', { v0: composicion }), referencia)
+  return diagramaDiapason(tituloInstrumental(datos, tituloArpegio(arpegio)), vistaDiapason(adaptador, notas, grafico, patrones, seleccion, capaReferencia), tr('Composición: {{v0}}', { v0: composicion }), referencia)
 }
 
 function diagramaDiapason(titulo, { diapason, obtenerMarcador }, referencia, escalaReferencia) {
@@ -196,7 +196,7 @@ function diagramaDiapason(titulo, { diapason, obtenerMarcador }, referencia, esc
 }
 
 function diagramaAcorde(acorde) {
-  const titulo = cifrado(acorde.nombre) || tr('Acorde sin nombre')
+  const titulo = tituloInstrumental(acorde, cifrado(acorde.nombre) || tr('Acorde sin nombre'))
   const vista = vistaAcorde(acorde)
   const ultima = vista.filas.length - 1
   const x = indice => 49 + indice * 43
@@ -259,7 +259,7 @@ function imprimirBloquePizarra(bloque) {
 }
 
 export function contenidoTemaPDF(tema, escalas = []) {
-  const { acordes, arpegios = [], bloquesAcordes = [] } = leerNotas(tema.notas)
+  const { acordes, arpegios = [], bloquesAcordes = [] } = leerNotas(notasActivas(tema))
   let bloques = [], estructuraIncompatible = false
   try { bloques = leerEstructura(tema.estructura, acordes).bloques }
   catch { estructuraIncompatible = true }

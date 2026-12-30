@@ -27,7 +27,7 @@ export default function ModalExportarPDF({ tipo, datos, onCerrar, vistasDiapason
           if (vigente) setCarga({ cargando: false, escalas: [], setlist, error: '' })
           return
         }
-        const { data, error } = await supabase.from('escalas').select('id,tonica,tipo,orden').eq('tema_id', datos.id)
+        const { data, error } = await supabase.from('escalas').select('id,tonica,tipo,orden,contexto').eq('tema_id', datos.id)
           .order('orden', { ascending: true }).order('created_at', { ascending: true })
         if (error || !Array.isArray(data)) throw new Error(tr('Escalas no disponibles'))
         const escalas = prepararMusicaTema(datos, data).escalas

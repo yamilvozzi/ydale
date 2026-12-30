@@ -1,7 +1,8 @@
 import { normalizarArpegio } from './arpegios.js'
 
-import { normalizarAcorde } from './instrumentos/guitarra/acorde.js'
-export * from './instrumentos/guitarra/acorde.js'
+import { conContexto } from './instrumentos/registro.js'
+import { normalizarAcorde } from './instrumentos/acorde.js'
+export * from './instrumentos/acorde.js'
 
 const VERSION = 1
 
@@ -48,36 +49,42 @@ function arpegiosDeNotas(datos) {
 export function leerNotas(valor) {
   if (!valor) return { version: VERSION, texto: '', acordes: [] }
 
-  try {
-    const datos = JSON.parse(valor)
-    if (
-      datos &&
-      typeof datos === 'object' &&
-      Array.isArray(datos.acordes) &&
-      typeof datos.texto === 'string'
-    ) {
-      const acordes = datos.acordes.filter((acorde) => acorde && typeof acorde === 'object' && !Array.isArray(acorde)).map(normalizarAcorde)
-      return {
-        version: VERSION,
-        texto: datos.texto,
-        acordes,
-        ...(datos.bloquesAcordes ? { bloquesAcordes: normalizarBloquesRepertorio(datos.bloquesAcordes, acordes) } : {}),
-        ...arpegiosDeNotas(datos),
-      }
+  let datos
+  try { datos = JSON.parse(valor) } catch { /* Texto libre histórico. */ }
+
+  if (
+    datos &&
+    typeof datos === 'object' &&
+    Array.isArray(datos.acordes) &&
+    typeof datos.texto === 'string'
+  ) {
+    if (datos.version != null && ![1, 2].includes(datos.version)) throw new RangeError('Versión de arreglo no compatible')
+    const acordes = datos.acordes.filter((acorde) => acorde && typeof acorde === 'object' && !Array.isArray(acorde)).map(normalizarAcorde)
+    return {
+      version: datos.version ?? VERSION,
+      texto: datos.texto,
+      acordes,
+      ...(datos.bloquesAcordes ? { bloquesAcordes: normalizarBloquesRepertorio(datos.bloquesAcordes, acordes) } : {}),
+      ...arpegiosDeNotas(datos),
     }
-  } catch {
-    // Las notas creadas antes de esta mejora son texto plano.
   }
 
   return { version: VERSION, texto: valor, acordes: [] }
 }
 
+export function notasActivas(tema) {
+  return tema.arreglo_v2 ?? tema.notas
+}
+
 export function guardarNotas(datos) {
+  if (datos.version != null && ![1, 2].includes(datos.version)) throw new RangeError('Versión de arreglo no compatible')
+  const v2 = datos.version === 2 || [...(datos.acordes ?? []), ...(datos.arpegios ?? [])].some(d => d.contexto)
+  const preparar = d => v2 ? conContexto(d) : d
   return JSON.stringify({
-    version: VERSION,
+    version: v2 ? 2 : VERSION,
     texto: datos.texto ?? '',
-    acordes: (datos.acordes ?? []).map(normalizarAcorde),
+    acordes: (datos.acordes ?? []).map(a => normalizarAcorde(preparar(a))),
     ...(datos.bloquesAcordes ? { bloquesAcordes: normalizarBloquesRepertorio(datos.bloquesAcordes, datos.acordes ?? []) } : {}),
-    ...arpegiosDeNotas(datos),
+    ...arpegiosDeNotas({ arpegios: datos.arpegios?.map(preparar) }),
   })
 }

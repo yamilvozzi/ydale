@@ -1,3 +1,4 @@
+import { contextoGuardado } from './instrumentos/registro.js'
 import { cifrado } from './notacion.js'
 import { tr } from '../i18n/index.js'
 import { NOTAS, alteracionIntervalo } from './teoria/notas.js'
@@ -31,6 +32,7 @@ export const normalizarTonica = tonica => typeof tonica === 'string' && /^[A-G][
 
 export function normalizarEscala(escala = {}) {
   return {
+    ...contextoGuardado(escala),
     ...(escala.id ? { id: escala.id } : {}),
     tonica: normalizarTonica(escala.tonica),
     tipo: Object.hasOwn(INTERVALOS_ESCALA, escala.tipo) ? escala.tipo : 'mayor',

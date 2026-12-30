@@ -158,5 +158,15 @@
   "dórica": "dórica",
   "pentatónica mayor": "pentatónica mayor",
   "pentatónica menor": "pentatónica menor",
-  "blues menor": "blues menor"
+  "blues menor": "blues menor",
+  "Bajo de 4 cuerdas": "Bajo de 4 cuerdas",
+  "Bajo de 5 cuerdas": "Bajo de 5 cuerdas",
+  "Instrumento activo": "Instrumento activo",
+  "Instrumento": "Instrumento",
+  "Tríadas compactas en las tres cuerdas agudas": "Tríadas compactas en las tres cuerdas agudas",
+  "Posiciones de bajo": "Posiciones de bajo",
+  "Posición {{v0}}": "Posición {{v0}}",
+  "Digitaciones": "Digitaciones",
+  "El bajo admite trastes del 1 al 20.": "El bajo admite trastes del 1 al 20.",
+  "Bajo eléctrico": "Bajo"
 }

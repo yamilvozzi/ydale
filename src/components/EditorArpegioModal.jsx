@@ -1,3 +1,5 @@
+import Instrumento from './Instrumento'
+import { useInstrumentoNuevo } from '../hooks/useInstrumentoNuevo'
 import { tr } from '../i18n/index.js'
 import { Pencil } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
@@ -14,7 +16,8 @@ const grupos = [
 ]
 
 export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, errorGuardado, guardando = false }) {
-  const [borrador, setBorrador] = useState(() => normalizarArpegio(arpegio))
+  const contexto = useInstrumentoNuevo()
+  const [borrador, setBorrador] = useState(() => normalizarArpegio(arpegio?.id ? arpegio : { ...arpegio, contexto: contexto() }))
   const [referenciaActiva, setReferenciaActiva] = useState(() => Boolean(borrador.escalaReferencia))
   const [escala, setEscala] = useState(() => borrador.escalaReferencia ?? crearEscala())
   const [personalizando, setPersonalizando] = useState(false)
@@ -41,6 +44,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
         salida={salida} onSalir={() => setPersonalizando(false)} />}
       <form hidden={personalizando} onSubmit={evento => { evento.preventDefault(); if (!guardando) onGuardar(vistaPrevia) }}>
         <fieldset disabled={guardando} className="min-w-0">
+          <Instrumento datos={borrador} onChange={arpegio?.id ? null : contexto => setBorrador({ ...borrador, contexto })} />
           <div className="mb-4 grid gap-3 sm:mb-5 sm:gap-5 lg:grid-cols-[1fr_2fr]">
             <SelectorTonica titulo={tr('Fundamental')} tonica={borrador.tonica}
               onChange={tonica => setBorrador(actual => ({ ...actual, tonica }))} />

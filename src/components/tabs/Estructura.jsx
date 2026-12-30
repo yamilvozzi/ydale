@@ -5,7 +5,7 @@ import { useOutletContext } from 'react-router-dom'
 import BotonAccionEncabezado from '../BotonAccionEncabezado'
 import EditorEstructuraModal from '../EditorEstructuraModal'
 import LetraConAcordes from '../LetraConAcordes'
-import { leerNotas } from '../../lib/notasConAcordes'
+import { notasActivas, leerNotas } from '../../lib/notasConAcordes'
 import { useEscalas } from '../../hooks/useEscalas'
 import { estructuraVacia, guardarEstructuraTema, leerEstructura, nombreBloque, referenciaEstructura } from '../../lib/estructura'
 import { useCuenta } from '../../context/cuenta'
@@ -17,7 +17,8 @@ export default function Estructura() {
   const [editorAbierto, setEditorAbierto] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [errorGuardado, setErrorGuardado] = useState('')
-  const acordes = useMemo(() => leerNotas(tema.notas).acordes, [tema.notas])
+  const notas = notasActivas(tema)
+  const acordes = useMemo(() => leerNotas(notas).acordes, [notas])
   const lectura = useMemo(() => {
     try { return { datos: leerEstructura(tema.estructura, acordes), error: '' } }
     catch { return { datos: estructuraVacia(), error: tr('No se puede abrir esta estructura. Si guardás otra desde el editor, reemplazás la anterior.') } }

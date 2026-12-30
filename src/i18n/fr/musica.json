@@ -158,5 +158,15 @@
   "dórica": "dorienne",
   "pentatónica mayor": "pentatonique majeure",
   "pentatónica menor": "pentatonique mineure",
-  "blues menor": "blues mineure"
+  "blues menor": "blues mineure",
+  "Bajo de 4 cuerdas": "Basse à 4 cordes",
+  "Bajo de 5 cuerdas": "Basse à 5 cordes",
+  "Instrumento activo": "Instrument actif",
+  "Instrumento": "Instrument",
+  "Tríadas compactas en las tres cuerdas agudas": "Triades compactes sur les trois cordes aiguës",
+  "Posiciones de bajo": "Positions de basse",
+  "Posición {{v0}}": "Position {{v0}}",
+  "Digitaciones": "Doigtés",
+  "El bajo admite trastes del 1 al 20.": "Les cases de basse vont de 1 à 20.",
+  "Bajo eléctrico": "Basse"
 }

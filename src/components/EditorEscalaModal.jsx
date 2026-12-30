@@ -1,3 +1,5 @@
+import Instrumento from './Instrumento'
+import { useInstrumentoNuevo } from '../hooks/useInstrumentoNuevo'
 import { tr } from '../i18n/index.js'
 import { X } from 'lucide-react'
 import { useState } from 'react'
@@ -6,8 +8,9 @@ import { crearEscala, normalizarEscala, tituloEscala } from '../lib/escalas'
 import { AccionesEditorDiapason, SelectorTipoEscala, SelectorTonica } from './ControlesEditorDiapason'
 
 export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardando = false, errorGuardado = '' }) {
+  const contexto = useInstrumentoNuevo()
   const [borrador, setBorrador] = useState(() =>
-    normalizarEscala(escala ?? crearEscala())
+    normalizarEscala(escala ?? { ...crearEscala(), contexto: contexto() })
   )
 
   function enviar(e) {
@@ -33,6 +36,7 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
           </button>
         </div>
 
+        <Instrumento datos={borrador} disabled={guardando} onChange={escala ? null : contexto => setBorrador({ ...borrador, contexto })} />
         <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_2fr]">
           <SelectorTonica titulo={tr('Tónica')} tonica={borrador.tonica}
             onChange={tonica => setBorrador({ ...borrador, tonica })} />

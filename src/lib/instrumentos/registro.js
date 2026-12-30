@@ -1,6 +1,7 @@
+import { bajo4, bajo5 } from './bajo/modelo.js'
 import { guitarra } from './guitarra/modelo.js'
 
-export const instrumentos = { [guitarra.id]: guitarra }
+export const instrumentos = { guitarra, bajo4, bajo5 }
 const legado = Object.freeze({ instrumento: 'guitarra', afinacion: 'estandar' })
 
 // Sólo al crear. Se copian identificadores, nunca una referencia al perfil mutable.
@@ -24,4 +25,17 @@ export function instrumentoDe(elemento) {
   const ficha = instrumentos[instrumento]
   if (!Object.hasOwn(ficha.afinaciones, afinacion)) return null
   return { ficha, afinacion }
+}
+
+export function contextoGuardado(elemento) {
+  if (elemento?.contexto == null) return {}
+  const instrumento = instrumentoDe(elemento)
+  if (!instrumento) throw new RangeError('Contexto instrumental no compatible')
+  return { contexto: { instrumento: instrumento.ficha.id, afinacion: instrumento.afinacion } }
+}
+
+export const esBajo = elemento => [bajo4.id, bajo5.id].includes(elemento?.contexto?.instrumento)
+
+export function conContexto(datos) {
+  return { ...datos, contexto: datos.contexto ?? { ...legado } }
 }

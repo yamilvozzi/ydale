@@ -14,6 +14,7 @@ export const diapason = crearDiapason({
 
 export const guitarra = {
   id: 'guitarra', nombre: 'Guitarra',
+  diapason,
   capacidades: { representacion: 'diapason', polifonia: abiertas.length, patrones: 'CAGED', digitaciones: true },
   afinacionInicial: 'estandar',
   afinaciones: { estandar: [...diapason.afinacion].reverse() },

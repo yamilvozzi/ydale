@@ -201,3 +201,55 @@ test('la asignación conserva el inventario, falla sin identidad válida y aísl
     await db.close()
   }
 })
+
+test('4A y 4B preservan v1, bloquean escrituras incompatibles y aíslan los bajos por cuenta', async () => {
+  const db = new PGlite()
+  try {
+    await preparar(db)
+    await db.exec(migracion)
+    const sesion = id => db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${id}', false)`)
+    await sesion(propietario)
+    await db.exec(`insert into public.temas (id,nombre,notas) values ('${cancion}','Ensayo','texto original');
+      insert into public.escalas (tema_id,tonica,tipo) values ('${cancion}','C','mayor');
+      select public.ydale_crear_pizarra('${pizarra}','Original',null,'${contenido}');
+      reset role;`)
+    await db.exec(await leer('migrations/202612300001_bajo4.sql'))
+    await sesion(propietario)
+    const consulta = async sql => (await db.query(sql)).rows
+    assert.deepEqual(await consulta('select notas,arreglo_v2 from public.temas'), [{ notas: 'texto original', arreglo_v2: null }])
+    await db.exec(`select set_config('request.headers','{"x-client-info":"ydale-v2"}',false);
+      update public.temas set arreglo_v2='{"version":2,"texto":"texto original","acordes":[]}';
+      insert into public.escalas (tema_id,tonica,tipo,contexto) values ('${cancion}','D','menor','{"instrumento":"bajo4","afinacion":"estandar"}');
+      select public.ydale_actualizar_pizarra('${pizarra}',1,'{"version":2,"elementos":[]}');
+      insert into public.digitaciones_bajo4(usuario_id,calidad,patron,digitacion) values ('${propietario}','',1,'[[0,3],[3],[2],[0]]');`)
+    assert.equal((await consulta('select * from public.escalas')).length, 2)
+    assert.equal((await consulta('select contenido from public.pizarras'))[0].contenido.version, 2)
+    await assert.rejects(db.exec("update public.digitaciones_bajo4 set digitacion='[[],[],[]]'"), { code: '23514' })
+    const cuatro = await consulta('select * from public.digitaciones_bajo4')
+    await db.exec('reset role')
+    await db.exec(await leer('migrations/202612300002_bajo5.sql'))
+    await sesion(propietario)
+    assert.deepEqual(await consulta('select * from public.digitaciones_bajo4'), cuatro)
+    await db.exec(`insert into public.escalas (tema_id,tonica,tipo,contexto) values ('${cancion}','B','mayor','{"instrumento":"bajo5","afinacion":"estandar"}');
+      insert into public.digitaciones_bajo4(usuario_id,instrumento,calidad,patron,digitacion)
+      values ('${propietario}','bajo5','',1,'[[1],[0,3],[3],[2],[0]]')`)
+    const cinco = "public.digitaciones_bajo4 where instrumento='bajo5'"
+    assert.equal((await consulta('select digitacion from ' + cinco))[0].digitacion.length, 5)
+    await assert.rejects(db.exec("update public.digitaciones_bajo4 set digitacion='[[1],[],[],[]]' where instrumento='bajo5'"), { code: '23514' })
+    await assert.rejects(db.exec("update public.digitaciones_bajo4 set digitacion='[[1],[],[],[],[]]' where instrumento='bajo4'"), { code: '23514' })
+    await db.exec("update public.digitaciones_bajo4 set digitacion='[[1,5],[3],[3],[2],[0]]' where instrumento='bajo5'")
+    assert.deepEqual(await consulta("select * from public.digitaciones_bajo4 where instrumento='bajo4'"), cuatro)
+    assert.equal((await consulta("select contexto from public.escalas where contexto->>'instrumento'='bajo5'")).length, 1)
+    await assert.rejects(db.exec("update public.escalas set contexto=null where contexto is not null"), { code: '23514' })
+    await sesion(invitado)
+    assert.deepEqual(await consulta('select * from public.digitaciones_bajo4'), [])
+    assert.deepEqual(await consulta('select * from public.temas'), [])
+    await sesion(propietario)
+    await db.exec("select set_config('request.headers','{}',false)")
+    await assert.rejects(db.exec("update public.temas set notas='v1'"), { code: '40001' })
+    await assert.rejects(db.exec(`select public.ydale_actualizar_pizarra('${pizarra}',2,'${contenido}')`), { code: '40001' })
+    assert.deepEqual(await consulta('select contexto from public.escalas'), [{ contexto: null }])
+    assert.deepEqual(await consulta('select * from public.pizarras'), [])
+    assert.equal((await consulta('select notas from public.temas'))[0].notas, 'texto original')
+  } finally { await db.close() }
+})

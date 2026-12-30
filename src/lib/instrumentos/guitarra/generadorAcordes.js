@@ -1,7 +1,7 @@
 import { interpretarAcorde } from '../../analisisAcordes.js'
 import { NOTAS } from '../../teoria/notas.js'
 import { diapason, invertirFila } from './modelo.js'
-import { crearAcorde, TRASTES_PREDETERMINADOS } from './acorde.js'
+export { propuestaAEditable } from '../propuesta.js'
 export { interpretarAcorde }
 
 const { alturas: MIDI_AL_AIRE, afinacion: AFINACION, trastes: CANTIDAD_TRASTES } = diapason
@@ -311,30 +311,4 @@ export function generarPosiciones(acorde, { cuerdas = 'AUTO', cantidadCuerdas = 
     ...forma,
     opcional: sugerirTonica(interpretado, forma.principal, forma.bajo, Math.max(0, desde - 2), Math.min(CANTIDAD_TRASTES, hasta + 2)),
   }))
-}
-
-/** Usa el mismo formato para guardar directamente o abrir el editor. */
-export function propuestaAEditable(acorde, propuesta) {
-  const editable = crearAcorde()
-  const notas = [...propuesta.principal, ...(propuesta.bajo ? [propuesta.bajo] : []), ...(propuesta.opcional ? [propuesta.opcional] : [])]
-  const pisadas = notas.filter(({ traste }) => traste > 0).map(({ traste }) => traste)
-  const inicio = pisadas.length ? Math.min(...pisadas) : 1
-  const columnas = Math.max(TRASTES_PREDETERMINADOS, (pisadas.length ? Math.max(...pisadas) : inicio) - inicio + 1)
-  const trastes = Array.from({ length: columnas }, (_, i) => inicio + i)
-  editable.nombre = acorde.nombre
-  editable.trastes = trastes.map(String)
-  editable.posiciones = diapason.posicionesVacias(columnas)
-  if (propuesta.completo) {
-    for (let cuerda = 0; cuerda < AFINACION.length; cuerda++) {
-      if (!notas.some(nota => nota.cuerda === cuerda)) editable.posiciones[cuerda][0] = 'muteada'
-    }
-  }
-  for (const nota of notas) {
-    const columna = nota.traste === 0 ? 0 : trastes.indexOf(nota.traste)
-    editable.posiciones[nota.cuerda][columna] = nota.traste === 0 ? 'aire' : 'presionada'
-    if (nota.esTonica && !nota.esBajo) editable.tonica = { cuerda: nota.cuerda, traste: columna }
-    if (nota.esBajo) editable.bajo = { cuerda: nota.cuerda, traste: columna }
-    if (nota.esOpcional) editable.opcional = { cuerda: nota.cuerda, traste: columna }
-  }
-  return editable
 }

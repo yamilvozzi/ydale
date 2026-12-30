@@ -158,5 +158,15 @@
   "dórica": "Dorian",
   "pentatónica mayor": "major pentatonic",
   "pentatónica menor": "minor pentatonic",
-  "blues menor": "minor blues"
+  "blues menor": "minor blues",
+  "Bajo de 4 cuerdas": "4-string bass",
+  "Bajo de 5 cuerdas": "5-string bass",
+  "Instrumento activo": "Active instrument",
+  "Instrumento": "Instrument",
+  "Tríadas compactas en las tres cuerdas agudas": "Compact triads on the three highest strings",
+  "Posiciones de bajo": "Bass positions",
+  "Posición {{v0}}": "Position {{v0}}",
+  "Digitaciones": "Fingerings",
+  "El bajo admite trastes del 1 al 20.": "Bass frets must be between 1 and 20.",
+  "Bajo eléctrico": "Bass"
 }

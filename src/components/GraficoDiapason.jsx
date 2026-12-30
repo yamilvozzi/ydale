@@ -45,9 +45,9 @@ export default function GraficoDiapason({ adaptador, claveVista, etiqueta, etiqu
       </div>
       <div className={`mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-borde pt-3${patrones ? ' escala-controles-caged' : ''}`}>
         {children(enGrados)}
-        {patrones && <div role="group" aria-label={tr('Patrones CAGED')} className="escala-patrones flex items-center gap-1">
+        {patrones && <div role="group" aria-label={tr(adaptador.grupos ? 'Patrones CAGED' : 'Posiciones de bajo')} className="escala-patrones flex items-center gap-1">
           {adaptador.formas.map(({ numero, forma }) => {
-            const nombre = tr('Patrón {{v0}} · Forma {{v1}}', { v0: numero, v1: forma })
+            const nombre = !forma ? tr('Posición {{v0}}', { v0: numero }) : tr('Patrón {{v0}} · Forma {{v1}}', { v0: numero, v1: forma })
             return (
               <button key={numero} type="button" aria-pressed={seleccion.includes(numero)}
                 aria-label={nombre} title={nombre}

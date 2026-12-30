@@ -103,7 +103,7 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
     setError('')
     const restaurar = confirmacion.tipo === 'restablecer'
     try {
-      await escribir(calidad, patron, confirmacion.revision, restaurar ? undefined : digitacion)
+      await escribir(calidad, patron, confirmacion.revision, restaurar ? undefined : digitacion, arpegio.contexto)
       limpiarEdicion()
       setConfirmacion(null)
       setMensaje(restaurar ? tr('Se recuperó la digitación original.') : tr('Digitación guardada y sincronizada.'))
@@ -127,7 +127,9 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
       {formas.map(({ numero, forma }) => {
         const personalizada = preferencias.has(claveDigitacion(calidad, numero))
         return <button key={numero} type="button" aria-pressed={patron === numero} disabled={ocupado}
-          aria-label={tr('Patrón {{v0}} · Forma {{v1}}{{v2}}', { v0: numero, v1: forma, v2: personalizada ? tr(' · Personalizado') : '' })}
+          aria-label={forma
+            ? tr('Patrón {{v0}} · Forma {{v1}}{{v2}}', { v0: numero, v1: forma, v2: personalizada ? tr(' · Personalizado') : '' })
+            : tr('Posición {{v0}}', { v0: numero }) + (personalizada ? tr(' · Personalizado') : '')}
           className="boton-funcion boton-funcion-compacto escala-control relative min-h-11 w-11 rounded-lg text-xs"
           onClick={() => cambiarPatron(numero)}>
           {numero}

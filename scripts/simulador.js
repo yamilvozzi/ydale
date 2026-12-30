@@ -9,7 +9,7 @@ const claveDemo = 'ydale:auth:v1:https://demo.invalid'
 const usuarioDemo = { id: '00000000-0000-4000-8000-000000000001', email: 'demo@example.invalid' }
 const datosDemo = JSON.parse(localStorage.getItem('demo:datos') || 'null') || {
   temas: [{
-    id: 'demo', nombre: 'Ensayo', artista: 'Demo', letra: 'La prueba', percusion: '',
+    id: 'demo', updated_at: '2026-01-01T00:00:00Z', nombre: 'Ensayo', artista: 'Demo', letra: 'La prueba', percusion: '',
     estructura: JSON.stringify({ version: 1, bloques: [{
       id: 'verso', tipo: 'verso', letra: 'La prueba', repeticiones: 1,
       anclas: [{ id: 'ancla', posicion: 0, nombre: 'D/F#' }],
@@ -23,6 +23,12 @@ const datosDemo = JSON.parse(localStorage.getItem('demo:datos') || 'null') || {
   }],
   pizarras: [], digitaciones_arpegios: [],
 }
+datosDemo.digitaciones_bajo4 ??= []
+for (const fila of datosDemo.digitaciones_bajo4) {
+  fila.instrumento ??= 'bajo4'
+  fila.afinacion ??= 'estandar'
+}
+for (const tema of datosDemo.temas) tema.updated_at ??= '2026-01-01T00:00:00Z'
 function guardarDemo(resultado) {
   localStorage.setItem('demo:datos', JSON.stringify(datosDemo))
   return Response.json(resultado)
@@ -108,7 +114,7 @@ window.fetch = async (input, opciones = {}) => {
       return Object.assign(fila, item)
     })
   }
-  if (metodo === 'PATCH') resultado.forEach(fila => Object.assign(fila, datos))
+  if (metodo === 'PATCH') resultado.forEach(fila => Object.assign(fila, datos, recurso === 'temas' ? { updated_at: new Date().toISOString() } : {}))
   if (metodo === 'DELETE') datosDemo[recurso] = filas.filter(fila => !coincide(fila))
   if (metodo !== 'GET') localStorage.setItem('demo:datos', JSON.stringify(datosDemo))
   const unico = new Headers(opciones.headers).get('accept')?.includes('object')

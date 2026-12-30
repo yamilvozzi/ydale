@@ -12,14 +12,14 @@ import SeccionTextoEditable from '../SeccionTextoEditable'
 import TarjetasOrdenables from '../TarjetasOrdenables'
 import { ContextoVistasDiapasones } from '../../context/vistasDiapasones'
 import { cifradoArpegio, normalizarArpegio } from '../../lib/arpegios'
-import { guardarNotas, leerNotas } from '../../lib/notasConAcordes'
+import { notasActivas, guardarNotas, leerNotas } from '../../lib/notasConAcordes'
 import { useCuenta } from '../../context/cuenta'
 import { guardarNotasTema } from '../../lib/estructura'
 
 export default function Notas() {
   const { cliente: supabase } = useCuenta()
   const { tema, actualizarCampoLocal } = useOutletContext()
-  const notas = leerNotas(tema.notas)
+  const notas = leerNotas(notasActivas(tema))
   const { limpiarVista } = useContext(ContextoVistasDiapasones)
   const arpegios = notas.arpegios ?? []
   const [editorArpegio, setEditorArpegio] = useState(null)
@@ -41,7 +41,7 @@ export default function Notas() {
     setError('')
     try {
       const campos = await guardarNotasTema(supabase, tema, datos)
-      actualizarCampoLocal('notas', campos.notas)
+      actualizarCampoLocal(campos.arreglo_v2 ? 'arreglo_v2' : 'notas', notasActivas(campos))
       if (campos.estructura) actualizarCampoLocal('estructura', campos.estructura)
       return true
     } catch {
@@ -131,9 +131,9 @@ export default function Notas() {
       <div className="border-t border-borde pt-5">
         <SeccionTextoEditable
           temaId={tema.id}
-          campo="notas"
+          campo={tema.arreglo_v2 ? 'arreglo_v2' : 'notas'}
           valor={notas.texto}
-          onGuardado={(valor) => actualizarCampoLocal('notas', valor)}
+          onGuardado={(valor) => actualizarCampoLocal(tema.arreglo_v2 ? 'arreglo_v2' : 'notas', valor)}
           serializarAlGuardar={(texto) => guardarNotas({ ...notas, texto })}
           bloqueado={guardandoAcorde}
           onGuardandoChange={setGuardandoTexto}

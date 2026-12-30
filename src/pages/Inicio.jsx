@@ -1,3 +1,4 @@
+import { InstrumentoActivo } from '../components/Instrumento'
 import { tr } from '../i18n/index.js'
 import Configuracion from '../components/Configuracion'
 import { Settings, Guitar, NotebookPen, ListMusic, ChevronRight } from 'lucide-react'
@@ -22,7 +23,8 @@ export default function Inicio() {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-10 sm:px-6">
       <div className="absolute right-4 top-3 flex flex-col items-end sm:right-6">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <InstrumentoActivo />
           <button type="button" aria-label={tr('Configuración')} title={tr('Configuración')} onClick={() => configurar(true)} className="accion-icono grid size-11 place-items-center rounded-lg hover:bg-superficie"><Settings size={21} /></button>
           <button type="button" className="min-h-11 rounded-lg px-2 text-sm text-butter-muted hover:text-butter focus-visible:outline-2 focus-visible:outline-butter"
             onClick={salir} disabled={saliendo}>{saliendo ? tr('Cerrando sesión…') : tr('Cerrar sesión')}</button>

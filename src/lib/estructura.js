@@ -2,7 +2,7 @@ import { tr } from '../i18n/index.js'
 import { actualizarTema } from './actualizarTema.js'
 import { tituloEscala } from './escalas.js'
 import { normalizarLetraConAnclas } from './anclasEstructura.js'
-import { guardarNotas, leerNotas } from './notasConAcordes.js'
+import { notasActivas, guardarNotas, leerNotas } from './notasConAcordes.js'
 
 export const TIPOS_BLOQUE = [
   { valor: 'intro', etiqueta: 'INTRO' },
@@ -99,9 +99,11 @@ export async function guardarEstructuraTema(cliente, temaId, estructura) {
 }
 
 export async function guardarNotasTema(cliente, tema, notas) {
-  const campos = { notas: guardarNotas(notas) }
+  const valor = guardarNotas(notas)
+  const v2 = JSON.parse(valor).version === 2
+  const campos = v2 ? { arreglo_v2: valor } : { notas: valor }
   const nombres = new Map(notas.acordes.map(acorde => [acorde.id, acorde.nombre.trim()]))
-  const anteriores = leerNotas(tema.notas).acordes.filter(acorde => nombres.get(acorde.id) !== acorde.nombre.trim())
+  const anteriores = leerNotas(notasActivas(tema)).acordes.filter(acorde => nombres.get(acorde.id) !== acorde.nombre.trim())
   function recuperarCifrados(valor) {
     try {
       const estructura = JSON.parse(valor)
@@ -114,12 +116,11 @@ export async function guardarNotasTema(cliente, tema, notas) {
   }
 
   let actualizadoEn
-  if (anteriores.length && recuperarCifrados(tema.estructura)) {
-    // Volver a leer sólo cuando quedan referencias históricas. La misma
-    // escritura guarda el cifrado anterior y el cambio del diagrama.
-    const { data, error } = await cliente.from('temas').select('notas,estructura,updated_at').eq('id', tema.id).single()
+  if (v2 || (anteriores.length && recuperarCifrados(tema.estructura))) {
+    // Evitar que un borrador obsoleto sobrescriba una promoción o un arreglo posterior.
+    const { data, error } = await cliente.from('temas').select(v2 ? 'notas,arreglo_v2,estructura,updated_at' : 'notas,estructura,updated_at').eq('id', tema.id).single()
     if (error) throw error
-    if (!data?.updated_at || data.notas !== tema.notas) {
+    if (!data?.updated_at || notasActivas(data) !== notasActivas(tema)) {
       throw new Error(tr('Los acordes cambiaron en otra sesión. Volvé a abrir la canción.'))
     }
     actualizadoEn = data.updated_at

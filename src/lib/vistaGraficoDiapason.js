@@ -1,3 +1,5 @@
+import { tr } from '../i18n/index.js'
+import { esBajo, instrumentos } from './instrumentos/registro.js'
 import { claseDeNota } from './teoria/notas.js'
 import { transponerNombreAcorde } from './transposicion.js'
 import { clavePosicion } from './instrumentos/diapason.js'
@@ -30,4 +32,8 @@ export function vistaDiapason(adaptador, notas, vista, patrones, seleccion, capa
   const posicionesDestacadas = patrones && adaptador.unirPatrones(patrones, seleccion)
   const obtenerMarcador = crearMarcadorDiapason(notas, vista, posicionesDestacadas, capaReferencia)
   return { diapason: adaptador.diapason, posicionesDestacadas, obtenerMarcador }
+}
+
+export function tituloInstrumental(datos, titulo) {
+  return esBajo(datos) ? titulo + ' · ' + tr(instrumentos[datos.contexto.instrumento].nombre) : titulo
 }

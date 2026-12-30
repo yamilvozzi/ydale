@@ -16,7 +16,7 @@ export function useEscalas(temaId) {
     setError(null)
     const { data, error: errorCarga } = await supabase
       .from('escalas')
-      .select('id, tonica, tipo, orden')
+      .select('id, tonica, tipo, orden, contexto')
       .eq('tema_id', temaId)
       .order('orden', { ascending: true })
       .order('created_at', { ascending: true })
@@ -41,8 +41,8 @@ export function useEscalas(temaId) {
     const siguienteOrden = escalas.reduce((mayor, actual) => Math.max(mayor, actual.orden), -1) + 1
     try {
       const consulta = datos.id ? tabla.update(campos).eq('id', datos.id).eq('tema_id', temaId) :
-        tabla.insert({ ...campos, tema_id: temaId, orden: siguienteOrden })
-      const { data, error: errorGuardado } = await consulta.select('id, tonica, tipo, orden').single()
+        tabla.insert({ ...campos, contexto: datos.contexto, tema_id: temaId, orden: siguienteOrden })
+      const { data, error: errorGuardado } = await consulta.select('id, tonica, tipo, orden, contexto').single()
       if (errorGuardado || !data?.id || (datos.id && data.id !== datos.id)) throw new Error(tr('Guardado sin confirmar'))
       const guardada = normalizarEscala(data)
       setEscalas(actual => datos.id ? actual.map(escala => escala.id === datos.id ? guardada : escala) : [...actual, guardada])

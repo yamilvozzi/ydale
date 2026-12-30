@@ -1,6 +1,6 @@
 import { tr } from '../i18n/index.js'
 import { normalizarEscala, TIPOS_ESCALA } from './escalas.js'
-import { leerNotas, normalizarAcorde } from './notasConAcordes.js'
+import { notasActivas, leerNotas, normalizarAcorde } from './notasConAcordes.js'
 import { interpretarAcorde } from './analisisAcordes.js'
 import { normalizarArpegio } from './arpegios.js'
 
@@ -23,7 +23,7 @@ function escalaDeReferencia(tema, opcional) {
 /** Sólo datos musicales; la referencia escrita se usa si no hay diagramas. */
 export function prepararMusicaTema(tema, escalas) {
   const diagramas = escalas.map(normalizarEscala)
-  const { acordes, arpegios = [] } = leerNotas(tema.notas)
+  const { acordes, arpegios = [] } = leerNotas(notasActivas(tema))
   const referencia = diagramas.length ? null : escalaDeReferencia(tema, arpegios.length > 0)
   return {
     nombre: tema.nombre,
@@ -36,8 +36,8 @@ export function prepararMusicaTema(tema, escalas) {
 /** Esta ruta de lectura nunca recibe ni ejecuta funciones de escritura. */
 export async function leerMusicaTema(cliente, temaId) {
   const [tema, escalas] = await Promise.all([
-    cliente.from('temas').select('id,nombre,tonalidad,escala_nombre,notas').eq('id', temaId).single(),
-    cliente.from('escalas').select('id,tonica,tipo,orden').eq('tema_id', temaId)
+    cliente.from('temas').select('id,nombre,tonalidad,escala_nombre,notas,arreglo_v2').eq('id', temaId).single(),
+    cliente.from('escalas').select('id,tonica,tipo,orden,contexto').eq('tema_id', temaId)
       .order('orden', { ascending: true }).order('created_at', { ascending: true }),
   ])
   if (tema.error || escalas.error || !tema.data || tema.data.id !== temaId || !Array.isArray(escalas.data)) {
@@ -54,5 +54,5 @@ export function copiarMusicaAPizarra(musica) {
     ...musica.acordes.map(acorde => ({ tipo: 'acorde', datos: normalizarAcorde({ ...acorde, id: globalThis.crypto.randomUUID() }) })),
   ]
   if (!elementos.length) throw new Error(tr('Este tema no tiene diagramas para cargar.'))
-  return { version: 1, elementos }
+  return { version: elementos.some(e => e.datos.contexto) ? 2 : 1, elementos }
 }

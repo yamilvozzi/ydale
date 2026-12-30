@@ -13,7 +13,8 @@ export function reordenarGrupo(elementos, tipo, ordenados) {
 
 /** Un único upsert guarda todas las posiciones en una transacción de Postgres. */
 export async function guardarOrdenEscalas(cliente, temaId, escalas) {
-  const filas = escalas.map(({ id, tonica, tipo }, orden) => ({ id, tema_id: temaId, tonica, tipo, orden }))
+  const incluirContexto = escalas.some(e => e.contexto)
+  const filas = escalas.map(({ id, tonica, tipo, contexto }, orden) => ({ id, tema_id: temaId, tonica, tipo, orden, ...(incluirContexto ? { contexto: contexto ?? null } : {}) }))
   const { data, error } = await cliente.from('escalas').upsert(filas, { onConflict: 'id' }).select('id')
   if (error) throw error
   if (data?.length !== filas.length || filas.some(({ id }) => !data.some((fila) => fila.id === id))) {

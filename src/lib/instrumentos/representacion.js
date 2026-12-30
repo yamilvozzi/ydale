@@ -1,7 +1,13 @@
+import { crearAdaptadorBajo } from './bajo/adaptador.js'
+import { bajo4, bajo5 } from './bajo/modelo.js'
 import { instrumentoDe, contextoInicial } from './registro.js'
 import { estandar } from './guitarra/adaptador.js'
 
-const adaptadores = { guitarra: { estandar } }
+const adaptadores = {
+  guitarra: { estandar },
+  bajo4: { estandar: crearAdaptadorBajo(bajo4) },
+  bajo5: { estandar: crearAdaptadorBajo(bajo5) },
+}
 
 export function representacionDe(elemento) {
   const contexto = instrumentoDe(elemento)

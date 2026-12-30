@@ -10,8 +10,8 @@ import { useCuenta } from '../context/cuenta'
 export function usePizarra() {
   const { espacio, accederSesion, grafiasPizarra } = useCuenta()
   const storage = {
-    getItem: clave => localStorage.getItem(`${espacio}:${clave}`),
-    setItem: (clave, valor) => localStorage.setItem(`${espacio}:${clave}`, valor),
+    getItem: clave => localStorage.getItem(espacio + ':pizarra:v2') ?? localStorage.getItem(`${espacio}:${clave}`),
+    setItem: (_clave, valor) => localStorage.setItem(espacio + ':pizarra:v2', valor),
   }
   const vigente = useRef(true)
   const [estado, setEstado] = useState(() => {

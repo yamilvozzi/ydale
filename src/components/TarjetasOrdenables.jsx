@@ -1,3 +1,4 @@
+import { tituloInstrumental } from '../lib/vistaGraficoDiapason'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import { useContext, useRef, useState } from 'react'
@@ -34,7 +35,7 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
   const contexto = useContext(ContextoVistasDiapasones)
   const vista = esDiapason ? contexto?.vistas.get(datos.id) : undefined
   const visibles = datosConGrafia(datos, vista?.preferenciaEnarmonica)
-  const nombre = nombreTarjeta(tipo, visibles)
+  const nombre = tituloInstrumental(datos, nombreTarjeta(tipo, visibles))
   const referencia = tipo === 'arpegio' && datos.escalaReferencia
   const referenciaActiva = Boolean(vista?.referenciaActiva)
   const tonicaAlternativa = contexto && esDiapason ? tonicaEnarmonica(visibles.tonica) : undefined

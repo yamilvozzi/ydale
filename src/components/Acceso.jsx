@@ -47,6 +47,10 @@ function estadoDeSesion(sesion, anterior) {
 
 function ComprobarCuenta({ cuenta, usuario, children }) {
   const perfil = leerPerfil(usuario)
+  const [seleccion, seleccionar] = useState(null)
+  const activo = seleccion?.principal === perfil.principal && perfil.secundarios.includes(seleccion.id)
+    ? seleccion.id : perfil.principal
+  const cambiarInstrumento = id => seleccionar({ id, principal: perfil.principal })
   const [preferencias, aplicar] = useState(null)
   useLayoutEffect(() => {
     elegirNotacion(perfil.notacion)
@@ -82,7 +86,7 @@ function ComprobarCuenta({ cuenta, usuario, children }) {
 
   if (!preferencias) return null
   if (typeof resultado === 'boolean') {
-    return <CuentaContext.Provider value={{ ...cuenta, perfil, guardarPerfil, propietarioLegado: resultado }}>{children}</CuentaContext.Provider>
+    return <CuentaContext.Provider value={{ ...cuenta, perfil, guardarPerfil, activo, cambiarInstrumento, propietarioLegado: resultado }}>{children}</CuentaContext.Provider>
   }
   if (resultado === null) return <CargaAcceso mensaje={tr('Abriendo YDALE…')} />
   return <PantallaAcceso><div className="grid gap-3">
