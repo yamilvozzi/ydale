@@ -16,8 +16,12 @@ import interfazFr from './fr/interfaz.json' with { type: 'json' }
 import musicaFr from './fr/musica.json' with { type: 'json' }
 import accesoFr from './fr/acceso.json' with { type: 'json' }
 import mensajesFr from './fr/mensajes.json' with { type: 'json' }
+import interfazIt from './it-IT/interfaz.json' with { type: 'json' }
+import musicaIt from './it-IT/musica.json' with { type: 'json' }
+import accesoIt from './it-IT/acceso.json' with { type: 'json' }
+import mensajesIt from './it-IT/mensajes.json' with { type: 'json' }
 
-export const idiomas = { es: 'Español', en: 'English', 'pt-BR': 'Português (Brasil)', fr: 'Français' }
+export const idiomas = { es: 'Español', en: 'English', 'pt-BR': 'Português (Brasil)', fr: 'Français', 'it-IT': 'Italiano' }
 export const idiomaValido = valor => Object.hasOwn(idiomas, valor) ? valor : 'es'
 let inicial = 'es'
 try { inicial = idiomaValido(localStorage.getItem('ydale:idioma-acceso')) } catch { /* Sin almacenamiento */ }
@@ -28,6 +32,7 @@ i18n.use(initReactI18next).init({
     en: { translation: { ...interfazEn, ...musicaEn, ...accesoEn, ...mensajesEn } },
     'pt-BR': { translation: { ...interfazPtBR, ...musicaPtBR, ...accesoPtBR, ...mensajesPtBR } },
     fr: { translation: { ...interfazFr, ...musicaFr, ...accesoFr, ...mensajesFr } },
+    'it-IT': { translation: { ...interfazIt, ...musicaIt, ...accesoIt, ...mensajesIt } },
   },
   lng: inicial, fallbackLng: 'es', initAsync: false,
   keySeparator: false, nsSeparator: false,

@@ -1,6 +1,6 @@
 # Evolución de YDALE hacia una aplicación multiinstrumento
 
-**Estado al 30 de diciembre de 2026.** Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. La etapa 2B suma portugués de Brasil y francés. Quedan pendientes italiano y las etapas 4A y 4B.
+**Estado al 30 de diciembre de 2026.** Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Etapa 2B completada con cinco idiomas disponibles. Las etapas 4A y 4B siguen pendientes.
 
 ## Cómo usar este plan
 
@@ -22,7 +22,7 @@ Complejidad relativa según cantidad de capas afectadas, riesgo para los datos y
 | 1A · Implementada | 0 | Media | Perfil opcional por cuenta, registro de instrumentos, catálogos y demo con datos ficticios. Pendiente comprobar la sincronización entre dispositivos con Supabase de pruebas. |
 | 1B · Implementada | 1A | Media | Inicio con proyecto, nombre, engranaje, tres accesos y cierre de sesión. Solo guitarra y afinación estándar disponibles. |
 | 2A · Implementada | 1A, 1B | Alta | Español e inglés con i18next y react-i18next. Se probaron ambos idiomas y ambos sistemas de notación, incluidos los tres formatos de impresión. Pendiente revisión lingüística con músicos. |
-| 2B · Parcial | 2A | Media | Disponibles español, inglés, portugués de Brasil y francés. Italiano pendiente. |
+| 2B · Implementada | 2A | Media | Disponibles español, inglés, portugués de Brasil, francés e italiano. |
 | 3A · Implementada | 1A | Alta | Núcleo musical independiente, contratos públicos conservados y 4.659 casos de paridad con la revisión anterior. |
 | 3B · Implementada | 3A | Alta | Adaptador de guitarra, contexto inicial e histórico, representación compartida y compatibilidad v1 comprobada. Aprobar el almacenamiento de contextos explícitos antes de habilitar variantes. |
 | 4A · Pendiente | 3B, terminología inicial de 2A | Alta | Bajo de cuatro cuerdas. Validar registro, posiciones, patrones, selector y PDF con bajistas. |
@@ -189,7 +189,7 @@ Contemplar una bienvenida con la futura identidad de la aplicación y accesos di
 
 ### Internacionalización
 
-Configuración ofrece español (`es`, inicial y de respaldo), inglés (`en`), portugués de Brasil (`pt-BR`) y francés (`fr`). La preferencia se guarda por cuenta en `user_metadata.perfilMusical.idioma`, independientemente de la notación. Las fechas de las pizarras, los setlists y sus exportaciones usan Intl con la región del idioma. Los ordinales de intervalos se resuelven con i18next. El último idioma de acceso se recuerda en el dispositivo para mostrar la autenticación antes de conocer la cuenta. Tras iniciar sesión prevalece el idioma del perfil, con español para cuentas sin preferencias. Los catálogos JSON se agrupan por idioma y módulo en [src/i18n](../src/i18n). Para incorporar otro idioma, agregar sus catálogos y registrarlo en [la configuración central](../src/i18n/index.js). Queda pendiente incorporar italiano y revisar la terminología con músicos de cada idioma.
+Configuración ofrece español (`es`, inicial y de respaldo), inglés (`en`), portugués de Brasil (`pt-BR`), francés (`fr`) e italiano (`it-IT`). La preferencia se guarda por cuenta en `user_metadata.perfilMusical.idioma`, independientemente de la notación. Las fechas de las pizarras, los setlists y sus exportaciones usan Intl con la región del idioma. Los ordinales de intervalos se resuelven con i18next. El último idioma de acceso se recuerda en el dispositivo para mostrar la autenticación antes de conocer la cuenta. Tras iniciar sesión prevalece el idioma del perfil, con español para cuentas sin preferencias. Los catálogos JSON se agrupan por idioma y módulo en [src/i18n](../src/i18n). Para incorporar otro idioma, agregar sus catálogos y registrarlo en [la configuración central](../src/i18n/index.js). Queda pendiente revisar la terminología con músicos de cada idioma.
 
 - Inventariar navegación, botones, modales, ayudas, nombres accesibles, validaciones, mensajes de red, autenticación y errores de RPC. Traducir códigos conocidos en los límites de la aplicación. Revisar aparte los correos de Supabase.
 - Extraer etiquetas de escalas, bloques y arpegios. [musicaRepertorio.js](../src/lib/musicaRepertorio.js) también compara etiquetas españolas para interpretar referencias históricas. Mantener esos alias al traducir. Sustituir comparaciones internas como `modo === 'Grados'` por valores estables mediante una capa compatible.
@@ -275,7 +275,7 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | Alta · pérdida de trabajo local o de acceso | Ensayar actualización y reversión de PWA en escritorio, Android e iOS. Simular falta de conexión, sesión vencida, retorno desde Google, reenvío, recuperación y cambio de dominio con borrador sin sincronizar. No retirar el origen anterior si queda trabajo inaccesible. |
 | Alta · edición simultánea | Dos sesiones editan estructura, escalas, arreglos y orden de setlist desde la misma revisión. La segunda debe conservar su borrador y conocer el conflicto. Comprobar también borrado de un tema incluido en varias listas. |
 | Alta · instrumento inadecuado | Probar bajo de cuatro y cinco con muestras revisadas por bajistas. Para trompeta, validar transposición de ida y vuelta, alternativas y registro con músicos reales. No publicar por mera equivalencia matemática. |
-| Media · legibilidad y traducción | Probar los cuatro idiomas disponibles con ambas notaciones. Repetir al incorporar italiano. Cubrir teclado, móvil, nombres largos, acentos y selección de una sílaba. Verificar que guardar después de cambiar idioma preserve los identificadores y textos originales. |
+| Media · legibilidad y traducción | Probar los cinco idiomas disponibles con ambas notaciones. Cubrir teclado, móvil, nombres largos, acentos y selección de una sílaba. Verificar que guardar después de cambiar idioma preserve los identificadores y textos originales. |
 | Media · pasos innecesarios en el acceso | Comparar bienvenida independiente e integrada. En escritorio y teléfono, comprobar el inicio de sesión, el registro, la confirmación, la recuperación y el acceso con sesión activa. |
 | Media · PDF divergente | Comparar pantalla y salida impresa con dos gráficos configurados de forma distinta, varias páginas, orientaciones admitidas, Pizarra con y sin nombre, secciones de Repertorio y setlist largo. Revisar cortes, contraste en grises, centrado y etiquetas. |
 
@@ -287,7 +287,7 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 |---|---|---|
 | D01 | Decidido | Conservar los tres accesos y las funciones actuales de guitarra. El inicio podrá identificar al músico y a su proyecto. |
 | D02 | Decidido | Compartir la teoría musical y modelar las particularidades de cada instrumento. La afinación predeterminada de cada instrumento inicializa nuevos elementos de Repertorio y Pizarra. Cada canción, arreglo o elemento puede fijar una propia y conservarla ante cambios del perfil. |
-| D03 | Decidido | Separar idioma y notación. Tras validar español e inglés se incorporaron portugués de Brasil y francés. Italiano queda para una próxima ampliación. Validar viento con músicos antes de construir sus herramientas. |
+| D03 | Decidido | Separar idioma y notación. Tras validar español e inglés se incorporaron portugués de Brasil, francés e italiano. Validar viento con músicos antes de construir sus herramientas. |
 | D04 | Decidido | Preservar cuentas, datos e integraciones. Colaboración diferida. |
 | D05 | Decidido | Mantener la reproducción musical fuera del plan actual. Se eliminó deliberadamente por su baja calidad sonora. |
 | D06 | Decidido | El instrumento principal determina las herramientas y representaciones predeterminadas. El modelo debe admitir en el futuro varios instrumentos en una misma canción o pizarra, al margen del instrumento principal del usuario. |
@@ -296,7 +296,7 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | D09 | Decidido | Conservar repositorio, proyecto de Vercel, proyecto de Supabase e identificadores internos. Evaluar identidad pública y dominio más adelante. |
 | D10 | Actualizado | Trabajar directamente en `main` para simplificar el desarrollo individual. Reservar respaldos y ramas temporales para cambios cuya complejidad o riesgo lo justifique. Mantener disponible la demo aislada. |
 | D11 | Implementado | Perfil opcional en metadatos de Supabase Auth. El acceso conserva los mecanismos existentes y la bienvenida pública queda diferida. |
-| D12 | Implementado | Catálogos de español, inglés, portugués de Brasil y francés con i18next y react-i18next, fechas por región y notación independiente de la interfaz. |
+| D12 | Implementado | Catálogos de español, inglés, portugués de Brasil, francés e italiano con i18next y react-i18next, fechas por región y notación independiente de la interfaz. |
 | P01 | Implementado en 3A | Se extrajo el análisis musical y se comprobó la paridad de guitarra antes de abordar la representación en 3B. |
 | P02 | Propuesto | Mantener privados los datos históricos y separar arreglos nuevos de los documentos v1 expuestos a clientes anteriores. |
 | P03 | Propuesto | Renovar primero la marca en la infraestructura actual. Evaluar dominio por separado para conservar la recuperación local. |
@@ -306,7 +306,7 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 - [ ] **1A · Desarrollo** Verificar la integración privada de Vercel y la rama de producción antes de habilitar una vista previa HTTPS. Comprobar el acceso desde un teléfono físico.
 - [ ] **1A–1B · Perfil** Verificar el mismo perfil en dos dispositivos y el aislamiento entre dos cuentas en Supabase de pruebas. Evaluar el logo de proyecto más adelante. Activar el selector rápido cuando exista un segundo instrumento compatible.
 - [ ] **2A** Revisar terminología y traducciones con músicos, especialmente cifrados libres y abreviaturas. Validar correos y callbacks en el entorno de pruebas.
-- [ ] **2B** Incorporar italiano. Validar el glosario musical con hablantes de los nuevos idiomas.
+- [ ] **2B** Validar el glosario musical con hablantes de los nuevos idiomas.
 - [x] **3B** Separar representación y digitaciones de guitarra, mantener v1 y comprobar paridad.
 - [ ] **Antes de 4A** Acordar qué documento es la fuente de letra cuando difieren Letra y Estructura. Resolver cómo guardar instrumento y afinación por canción, arreglo o elemento, y cómo separar armonía, texto y arreglos sin reescribir el legado.
 - [ ] **4–5** Validar configuraciones de bajo, patrones y alcance de acordes. Documentar entrevistas con músicos de viento y decidir primera variante de trompeta, lectura y registro.
@@ -326,4 +326,5 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 
 **Documentación relacionada.** [Estructura](estructura.md) · [Pizarra](pizarra.md) · [Setlists](setlists.md) · [Digitaciones](digitaciones-arpegios.md) · [Multiusuario](multiusuario.md) · [Publicación](publicacion.md).
 | 2026-12-30 | 3B · base `25b5604` | 1.478 comparaciones coincidentes, 222 pruebas superadas, lint y compilación correctos. Continúa el aviso de tamaño de Vite. | Aprobar el almacenamiento de contextos y validar el bajo en 4A. La reversión sólo requiere recuperar el código de la base, sin migrar datos. |
-| 2026-12-30 | 2B · Portugués de Brasil y francés | 653 claves por idioma con variables verificadas. Pruebas de los tres exportadores con ambos cifrados, fechas y textos originales. Compilación correcta con el aviso de tamaño de Vite. | En la demo local se comprobó el cambio de idioma al recargar y la distribución en Chromium con vistas móvil y de escritorio. Italiano pendiente. |
+| 2026-12-30 | 2B · Portugués de Brasil y francés | 653 claves por idioma con variables verificadas. Pruebas de los tres exportadores con ambos cifrados, fechas y textos originales. Compilación correcta con el aviso de tamaño de Vite. | En la demo local se comprobó el cambio de idioma al recargar y la distribución en Chromium con vistas móvil y de escritorio. |
+| 2026-12-30 | 2B · Italiano (`it-IT`) | Cinco idiomas disponibles en Configuración. Se verificaron las 653 claves y sus variables, la lectura del perfil, las fechas y los tres exportadores PDF con ambas notaciones. | Se conserva la preferencia por cuenta, independiente de la notación musical. |

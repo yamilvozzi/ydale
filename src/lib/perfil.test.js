@@ -69,6 +69,7 @@ test('idioma y cifrado independientes en los tres PDF, sin mutar contenido', () 
       en: ['Save', 'VERSE', 'Ionian', 'December', '3rd'],
       'pt-BR': ['Salvar', 'VERSO', 'Jônio', 'dezembro', '3ª'],
       fr: ['Enregistrer', 'COUPLET', 'Ionien', 'décembre', '3ᵉ'],
+      'it-IT': ['Salva', 'STROFA', 'Ionico', 'dicembre', '3ª'],
     }
     for (const idioma of Object.keys(idiomas)) for (const formato of ['latina', 'americana']) {
       elegirIdioma(idioma)
