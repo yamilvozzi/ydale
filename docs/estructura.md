@@ -27,7 +27,7 @@ incluso con CRLF, espacios y varios saltos seguidos.
 
 El campo `temas.estructura` existente guarda JSON con `version: 1` y un array
 ordenado `bloques`. Cada bloque tiene ID estable, tipo, nombre, letra, repeticiones
-y nota. Los bloques con acordes incorporan `anclas: [{id, acordeId, posicion}]`.
+y nota. Los bloques con acordes incorporan `anclas: [{id, nombre, posicion}]`.
 El orden explícito, los IDs y la versión permiten ampliar el formato con
 nuevos campos o interacciones. No requiere tablas, columnas ni SQL nuevos.
 Guardar usa `actualizarTema` y confirma el ID devuelto; sólo envía el campo
@@ -44,10 +44,10 @@ en el modal para reintentar; durante el envío se bloquean los controles.
 
 Debajo del campo de letra de cada bloque hay una vista interactiva. Un clic o tap
 elige una posición de carácter, incluso dentro de una palabra, y abre un selector
-pequeño. Sus únicas opciones son los diagramas guardados en ACORDES del mismo tema
-(`leerNotas(tema.notas).acordes`). Se guarda exclusivamente su ID y un offset UTF-16
-en la letra real. Los nombres se resuelven desde ACORDES cada vez que se renderiza;
-no se crean acordes, listas musicales independientes ni espacios de relleno.
+con sugerencias de cifrados y accesos a los acordes guardados en ACORDES del mismo
+tema. También se puede escribir directamente el cifrado, incluso en un bloque
+instrumental sin letra. Cada anclaje guarda el nombre elegido y un offset UTF-16.
+Insertarlo en la estructura no crea un diagrama.
 
 Al pulsar un rótulo existente se puede cambiar su acorde o eliminar el anclaje.
 La vista interactiva también admite foco y flechas izquierda/derecha para elegir
@@ -64,9 +64,11 @@ ajusta los índices al retirar espacios exteriores y convertir CRLF.
 El render compartido muestra rótulos naranjas encima de la letra pequeña tanto
 en el editor como en la vista normal. No altera el ancho de los caracteres. Si
 dos rótulos cercanos se solapan, ocupa un segundo carril vertical; las líneas
-largas permiten desplazamiento horizontal, conservando los anclajes. Un acorde
-eliminado de ACORDES se oculta en la vista normal y aparece como `—` en el editor,
-para poder reasignarlo o quitarlo.
+largas permiten desplazamiento horizontal, conservando los anclajes. Los
+anclajes históricos con `acordeId` recuperan el cifrado cuando el diagrama existe.
+Se guarda ese cifrado al guardar la estructura o antes de renombrar o borrar
+su diagrama. Si el diagrama ya faltaba, el anclaje sigue en su posición y el
+editor lo muestra como `—` para reasignarlo o quitarlo.
 
 ## Edición práctica de bloques y acordes
 

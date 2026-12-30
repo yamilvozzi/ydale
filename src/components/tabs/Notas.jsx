@@ -12,7 +12,7 @@ import { ContextoVistasDiapasones } from '../../context/vistasDiapasones'
 import { cifradoArpegio, normalizarArpegio } from '../../lib/arpegios'
 import { guardarNotas, leerNotas } from '../../lib/notasConAcordes'
 import { useCuenta } from '../../context/cuenta'
-import { actualizarTema } from '../../lib/actualizarTema'
+import { guardarNotasTema } from '../../lib/estructura'
 
 export default function Notas() {
   const { cliente: supabase } = useCuenta()
@@ -38,9 +38,9 @@ export default function Notas() {
     setGuardandoAcorde(true)
     setError('')
     try {
-      const valor = guardarNotas(datos)
-      await actualizarTema(supabase, tema.id, { notas: valor })
-      actualizarCampoLocal('notas', valor)
+      const campos = await guardarNotasTema(supabase, tema, datos)
+      actualizarCampoLocal('notas', campos.notas)
+      if (campos.estructura) actualizarCampoLocal('estructura', campos.estructura)
       return true
     } catch {
       setError(`${mensaje} Revisá la conexión e intentá de nuevo.`)

@@ -18,11 +18,14 @@ test('la letra y la estructura conservan el ancla dentro de la palabra, la repet
   const letra = 'Sigo cantando'
   const tema = { nombre: 'Tema', letra, percusion: '4/4\nAcento', notas: guardarNotas({ acordes: [{ id: 'am', nombre: 'Am' }] }),
     estructura: JSON.stringify({ version: 1, bloques: [{ id: 'verso', tipo: 'verso', letra, repeticiones: 3, nota: 'Solo',
-      anclas: [{ id: 'ancla', acordeId: 'am', posicion: 8 }] }] }) }
+      anclas: [{ id: 'literal', nombre: 'D/F♯', posicion: 0 }, { id: 'ancla', acordeId: 'am', posicion: 8 }] }] }) }
   const contenido = contenidoTemaPDF(tema)
   const html = imprimirTema(contenido, ['letra', 'estructura', 'percusion'], 'apaisado')
   assert.match(html, /size: A4 landscape/)
   assert.equal([...html.matchAll(/can<span class="silaba">t<span class="cifrado"[^>]*>Am<\/span><\/span>ando/g)].length, 2)
+  assert.equal([...html.matchAll(/<span class="silaba">S<span class="cifrado"[^>]*>D\/F♯<\/span><\/span>igo/g)].length, 2)
+  const sinDiagramas = imprimirTema(contenidoTemaPDF({ ...tema, notas: '' }), ['letra', 'estructura'])
+  assert.equal([...sinDiagramas.matchAll(/D\/F♯<\/span>/g)].length, 2)
   assert.match(html, /1\. VERSO<\/span><span class="repite">×3/)
   assert.match(html, /Solo/)
   assert.match(html, /4\/4\nAcento/)

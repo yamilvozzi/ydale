@@ -3,28 +3,25 @@ import assert from 'node:assert/strict'
 import { actualizarLetraConAnclas, asignarAcorde, caracteresConPosicion, distribuirCarriles, normalizarLetraConAnclas, versosConPosicion } from './anclasEstructura.js'
 import { crearBloque, guardarEstructura, leerEstructura } from './estructura.js'
 
-const acordes = [{ id: 'em', nombre: 'Em' }, { id: 'c', nombre: 'C' }, { id: 'b7', nombre: 'B7' }]
 const ancla = (posicion, acordeId = 'em', id = `ancla-${posicion}`) => ({ id, acordeId, posicion })
 
-test('asigna dentro de una palabra sin tocar la letra y sólo permite IDs de ACORDES del mismo tema', () => {
+test('asigna cifrados independientes dentro de una palabra sin tocar la letra', () => {
   const bloque = crearBloque('Hoy puede ser un gran día')
   const original = structuredClone(bloque)
-  const primero = asignarAcorde(bloque, 6, 'em', acordes)
-  const segundo = asignarAcorde(primero, 18, 'c', acordes)
+  const primero = asignarAcorde(bloque, 6, ' Em ')
+  const segundo = asignarAcorde(primero, 18, 'C7(b9#11)/E')
   assert.equal(segundo.letra, bloque.letra)
   assert.deepEqual(bloque, original)
-  assert.deepEqual(segundo.anclas.map(({ acordeId, posicion }) => ({ acordeId, posicion })), [{ acordeId: 'em', posicion: 6 }, { acordeId: 'c', posicion: 18 }])
-  assert.throws(() => asignarAcorde(bloque, 0, 'otro-tema', acordes), /no pertenece/)
-  for (const posicion of [-1, 1.5, 100]) assert.throws(() => asignarAcorde(bloque, posicion, 'em', acordes), /Posición/)
-  assert.throws(() => asignarAcorde(bloque, 0, 'em', []), /no pertenece/)
+  assert.deepEqual(segundo.anclas.map(({ nombre, posicion }) => ({ nombre, posicion })), [{ nombre: 'Em', posicion: 6 }, { nombre: 'C7(b9#11)/E', posicion: 18 }])
+  for (const posicion of [-1, 1.5, 100]) assert.throws(() => asignarAcorde(bloque, posicion, 'Em'), /Posición/)
+  assert.throws(() => asignarAcorde(bloque, 0, ' '), /nombre del acorde/)
 })
 
 test('cambiar el acorde conserva el anclaje y nunca duplica posiciones ni definiciones musicales', () => {
-  const primero = asignarAcorde(crearBloque('Letra'), 2, 'em', acordes)
-  const cambiado = asignarAcorde(primero, 2, 'b7', acordes)
-  assert.deepEqual(cambiado.anclas, [{ id: primero.anclas[0].id, acordeId: 'b7', posicion: 2 }])
-  assert.deepEqual(Object.keys(cambiado.anclas[0]), ['id', 'acordeId', 'posicion'])
-  assert.equal(primero.anclas[0].acordeId, 'em')
+  const primero = asignarAcorde(crearBloque('Letra'), 2, 'Em')
+  const cambiado = asignarAcorde(primero, 2, 'B7')
+  assert.deepEqual(cambiado.anclas, [{ id: primero.anclas[0].id, nombre: 'B7', posicion: 2 }])
+  assert.equal(primero.anclas[0].nombre, 'Em')
 })
 
 test('insertar o borrar antes de un anclaje lo mueve junto con su carácter, incluso entre versos', () => {
@@ -57,9 +54,9 @@ test('la selección real desambigua ediciones de letras repetidas con teclado y 
 test('los offsets reales respetan tildes combinadas y emoji sin anclar en medio de un grafema', () => {
   const letra = 'a\u0301🎸día'
   assert.deepEqual(caracteresConPosicion(letra), [{ caracter: 'a\u0301', posicion: 0 }, { caracter: '🎸', posicion: 2 }, { caracter: 'd', posicion: 4 }, { caracter: 'í', posicion: 5 }, { caracter: 'a', posicion: 6 }])
-  assert.throws(() => asignarAcorde(crearBloque(letra), 1, 'em', acordes), /Posición/)
-  assert.throws(() => asignarAcorde(crearBloque(letra), 3, 'em', acordes), /Posición/)
-  const bloque = asignarAcorde(crearBloque(letra), 4, 'em', acordes)
+  assert.throws(() => asignarAcorde(crearBloque(letra), 1, 'Em'), /Posición/)
+  assert.throws(() => asignarAcorde(crearBloque(letra), 3, 'Em'), /Posición/)
+  const bloque = asignarAcorde(crearBloque(letra), 4, 'Em')
   const editado = actualizarLetraConAnclas(bloque, `🎶${letra}`)
   assert.equal(editado.anclas[0].posicion, 6)
   assert.equal(editado.letra.slice(editado.anclas[0].posicion, editado.anclas[0].posicion + 1), 'd')
@@ -75,14 +72,12 @@ test('la normalización de espacios exteriores y CRLF ajusta offsets y descarta 
   assert.deepEqual(duplicadas.anclas.filter(a => a.posicion === 0).map(a => a.acordeId), ['em', 'b7'])
 })
 
-test('guardar y recargar conserva IDs y posiciones sin copiar nombres ni datos de ACORDES', () => {
-  let bloque = asignarAcorde(crearBloque('Hoy puede ser un gran día\nSegunda línea'), 6, 'em', acordes)
-  bloque = asignarAcorde(bloque, bloque.letra.indexOf('línea'), 'b7', acordes)
+test('guardar y recargar conserva cifrados, IDs y posiciones sin depender de los diagramas', () => {
+  let bloque = asignarAcorde(crearBloque('Hoy puede ser un gran día\nSegunda línea'), 6, 'Em')
+  bloque = asignarAcorde(bloque, bloque.letra.indexOf('línea'), 'B7')
   const estructura = { version: 1, bloques: [bloque] }
   assert.deepEqual(leerEstructura(guardarEstructura(estructura)), estructura)
-  const guardado = guardarEstructura(estructura)
-  assert.ok(!guardado.includes('nombre":"Em'))
-  assert.ok(!guardado.includes('nombre":"B7'))
+  assert.ok(bloque.anclas.every(a => !Object.hasOwn(a, 'acordeId')))
   // Las referencias faltantes se conservan para poder cambiarlas o quitarlas desde el editor.
   const sinFuente = { ...estructura, bloques: [{ ...bloque, anclas: [ancla(0, 'acorde-eliminado')] }] }
   assert.deepEqual(leerEstructura(guardarEstructura(sinFuente)), sinFuente)
@@ -90,7 +85,7 @@ test('guardar y recargar conserva IDs y posiciones sin copiar nombres ni datos d
 
 test('versos y finales mantienen los índices del texto, sin rellenos para alinear acordes', () => {
   assert.deepEqual(versosConPosicion('Hoy\n\nDía'), [{ texto: 'Hoy', inicio: 0, fin: 3 }, { texto: '', inicio: 4, fin: 4 }, { texto: 'Día', inicio: 5, fin: 8 }])
-  const bloque = asignarAcorde(crearBloque('Día'), 3, 'c', acordes)
+  const bloque = asignarAcorde(crearBloque('Día'), 3, 'C')
   assert.equal(bloque.letra, 'Día')
   assert.equal(bloque.anclas[0].posicion, 3)
 })

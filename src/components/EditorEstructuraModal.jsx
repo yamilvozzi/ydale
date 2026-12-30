@@ -7,12 +7,18 @@ import LetraConAcordes from './LetraConAcordes'
 
 const campo = 'min-h-11 w-full rounded-lg border border-borde bg-fondo px-3 py-2 text-sm text-butter placeholder:text-butter-muted focus:border-teal focus:outline-none disabled:opacity-50'
 const etiqueta = 'flex min-w-0 flex-col gap-1 text-xs text-butter-muted'
+const acento = {
+  verso: 'border-s-petroleo', pre_estribillo: 'border-s-petroleo/50',
+  estribillo: 'border-s-teal', riff: 'border-s-nota-tonica', solo: 'border-s-nota-tonica/60',
+  puente: 'border-s-butter-muted', intro: 'border-s-butter-muted/50', outro: 'border-s-butter-muted/50',
+}
 
 export default function EditorEstructuraModal({ estructura, letraTema = '', referencia = '', acordes = [], onCerrar, onGuardar, guardando = false, error = '' }) {
   const [borrador, setBorrador] = useState(() => normalizarEstructura(estructura))
   const [letraCompleta, setLetraCompleta] = useState(letraTema)
   const [importadorAbierto, setImportadorAbierto] = useState(!estructura.bloques.length)
   const [copiarEn, setCopiarEn] = useState(null)
+  const [selectorEn, setSelectorEn] = useState(null)
   const dialogo = useRef(null)
   const entrada = useRef(null)
   const cerrar = useRef(null)
@@ -136,7 +142,8 @@ export default function EditorEstructuraModal({ estructura, letraTema = '', refe
       onCancel={evento => {
         evento.preventDefault()
         if (guardando || enviando.current) return
-        const selector = dialogo.current.querySelector('[data-cerrar-selector-acordes]')
+        const selector = document.activeElement?.closest('[data-bloque]')?.querySelector('[data-cerrar-selector-acordes]')
+          ?? dialogo.current.querySelector('[data-cerrar-selector-acordes]')
         if (selector) selector.click()
         else if (copiarEn) setCopiarEn(null)
         else onCerrar()
@@ -161,59 +168,64 @@ export default function EditorEstructuraModal({ estructura, letraTema = '', refe
               </div>
             </section>}
             {!borrador.bloques.length && <p className="mb-4 text-sm text-butter-muted">Pegá la letra o agregá un bloque.</p>}
-            <ol className="space-y-3" aria-label="Bloques de la estructura">
-              {borrador.bloques.map((bloque, indice) => <li key={bloque.id} data-bloque={bloque.id} className="rounded-lg border border-borde bg-fondo/30 p-3 sm:p-4">
-                <header className="mb-3 flex items-center justify-between gap-3">
-                  <h3 className="min-w-0 break-words text-sm text-butter">{indice + 1}. {nombreBloque(bloque)}</h3>
+            {borrador.bloques.length > 0 && <p className="mb-3 text-xs text-butter-muted">Tocá una letra para insertar un acorde. Arrastrá el acorde para ajustarlo en la misma línea.</p>}
+            <ol className="space-y-4" aria-label="Bloques de la estructura">
+              {borrador.bloques.map((bloque, indice) => <li key={bloque.id} data-bloque={bloque.id}
+                className={`rounded-lg border border-borde border-s-4 bg-fondo/55 ${acento[bloque.tipo] ?? ''}`}>
+                <header className="flex items-center justify-between gap-2 rounded-t-lg border-b border-borde bg-superficie px-3 py-1 sm:px-4">
+                  <h3 className="min-w-0 wrap-anywhere font-semibold text-butter"><span className="mr-2 text-xs tabular-nums text-butter-muted">{indice + 1}.</span>{nombreBloque(bloque)}</h3>
                   <div className="flex shrink-0 gap-1">
                     <button type="button" disabled={indice === 0} onClick={() => moverBloque(indice, -1)} aria-label={`Subir bloque ${indice + 1}`} className="accion-icono rounded-lg text-butter-muted hover:bg-superficie disabled:opacity-30"><ArrowUp /></button>
                     <button type="button" disabled={indice === borrador.bloques.length - 1} onClick={() => moverBloque(indice, 1)} aria-label={`Bajar bloque ${indice + 1}`} className="accion-icono rounded-lg text-butter-muted hover:bg-superficie disabled:opacity-30"><ArrowDown /></button>
                     <button type="button" onClick={() => setBorrador(actual => ({ ...actual, bloques: actual.bloques.filter(actual => actual.id !== bloque.id) }))} aria-label={`Quitar bloque ${indice + 1}`} className="accion-icono rounded-lg text-butter-muted hover:bg-superficie hover:text-butter"><Trash2 /></button>
                   </div>
                 </header>
-                <div className="mb-3 flex flex-wrap gap-2">
-                  <button type="button" onClick={() => duplicar(bloque.id)} className="flex min-h-11 items-center gap-2 rounded-lg border border-borde px-3 text-xs text-butter-muted hover:bg-superficie hover:text-butter"><Copy size={14} /> Duplicar bloque</button>
-                  <button type="button" aria-expanded={copiarEn === bloque.id} aria-controls={`${id}-copiar-${bloque.id}`}
-                    disabled={!borrador.bloques.some(otro => otro.id !== bloque.id && otro.anclas?.length)}
-                    onClick={() => setCopiarEn(actual => actual === bloque.id ? null : bloque.id)}
-                    className="min-h-11 rounded-lg border border-borde px-3 text-xs text-butter-muted hover:bg-superficie hover:text-butter disabled:opacity-40"
-                  >Copiar acordes de otro bloque…</button>
-                </div>
-                {copiarEn === bloque.id && <div id={`${id}-copiar-${bloque.id}`} className="mb-3 rounded-lg border border-borde bg-superficie p-3">
-                  <label className={etiqueta}>Bloque de origen
-                    <select value="" onChange={evento => copiar(bloque.id, evento.target.value)} className={campo}>
-                      <option value="">Elegir bloque</option>
-                      {borrador.bloques.map((otro, indice) => otro.id !== bloque.id && otro.anclas?.length ? <option key={otro.id} value={otro.id}>{indice + 1}. {nombreBloque(otro)}</option> : null)}
-                    </select>
-                  </label>
-                  <p className="mt-2 text-xs text-butter-muted">Reemplaza los acordes de este bloque. Después podés ajustar sus posiciones.</p>
-                </div>}
-                <div className="mb-3 grid grid-cols-[minmax(0,1fr)_5rem] gap-3 sm:grid-cols-[10rem_minmax(0,1fr)_6rem]">
-                  <label className={etiqueta}>Tipo
-                    <select value={bloque.tipo} onChange={evento => editarBloque(bloque.id, { tipo: evento.target.value })} className={campo}>{TIPOS_BLOQUE.map(tipo => <option key={tipo.valor} value={tipo.valor}>{tipo.etiqueta}</option>)}</select>
-                  </label>
-                  <label className={`${etiqueta} order-3 col-span-2 sm:order-none sm:col-span-1`}>Nombre (opcional)
-                    <input value={bloque.nombre} onChange={evento => editarBloque(bloque.id, { nombre: evento.target.value })} maxLength={80} placeholder="Ej.: VERSO 1" className={campo} />
-                  </label>
-                  <label className={etiqueta}>Repeticiones
-                    <div className="relative"><span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm">×</span><input type="number" min={1} step={1} required value={bloque.repeticiones} onChange={evento => editarBloque(bloque.id, { repeticiones: evento.target.value })} className={`${campo} pl-7 pr-1`} /></div>
-                  </label>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                  <label className={etiqueta}>Letra del bloque
-                    <textarea data-letra-bloque={bloque.id} value={bloque.letra} onSelect={evento => capturarSeleccion(bloque.id, evento)} onBeforeInput={evento => capturarSeleccion(bloque.id, evento)} onKeyDown={evento => capturarSeleccion(bloque.id, evento)} onChange={evento => editarLetra(bloque.id, evento)} rows={Math.min(8, Math.max(3, bloque.letra.split('\n').length))} placeholder="Letra o indicación instrumental" className={`${campo} resize-y leading-relaxed`} />
-                  </label>
-                  <label className={etiqueta}>Indicaciones (opcional)
-                    <textarea value={bloque.nota} onChange={evento => editarBloque(bloque.id, { nota: evento.target.value })} maxLength={180} rows={3} placeholder="Ej.: Entra batería en la segunda vuelta" className={`${campo} resize-y leading-relaxed`} />
-                  </label>
-                </div>
-                <div className="mt-3 border-t border-borde pt-3">
-                  <p className="mb-2 text-xs text-butter-muted">Tocá la letra para agregar un acorde. Para moverlo, mantenelo pulsado y arrastralo en esa línea.</p>
-                  <LetraConAcordes letra={bloque.letra} anclas={bloque.anclas} acordes={acordes} editable disabled={guardando}
-                    onAsignar={(posicion, acordeId, anclaId) => setBorrador(actual => ({ ...actual, bloques: actual.bloques.map(actual => actual.id === bloque.id ? asignarAcorde(actual, posicion, acordeId, acordes, anclaId) : actual) }))}
-                    onEliminar={id => editarBloque(bloque.id, { anclas: (bloque.anclas ?? []).filter(ancla => ancla.id !== id) })}
-                    onMover={(anclaId, posicion) => setBorrador(actual => ({ ...actual, bloques: actual.bloques.map(actual => actual.id === bloque.id ? moverAcordeEnLinea(actual, anclaId, posicion) : actual) }))}
-                  />
+                <div className="p-3 sm:p-4">
+                  <div className="mb-3 grid grid-cols-[minmax(0,1fr)_5rem] gap-3 sm:grid-cols-[10rem_minmax(0,1fr)_6rem]">
+                    <label className={etiqueta}>Tipo
+                      <select value={bloque.tipo} onChange={evento => editarBloque(bloque.id, { tipo: evento.target.value })} className={campo}>{TIPOS_BLOQUE.map(tipo => <option key={tipo.valor} value={tipo.valor}>{tipo.etiqueta}</option>)}</select>
+                    </label>
+                    <label className={`${etiqueta} order-3 col-span-2 sm:order-none sm:col-span-1`}>Nombre (opcional)
+                      <input value={bloque.nombre} onChange={evento => editarBloque(bloque.id, { nombre: evento.target.value })} maxLength={80} placeholder="Ej.: VERSO 1" className={campo} />
+                    </label>
+                    <label className={etiqueta}>Repeticiones
+                      <div className="relative"><span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm">×</span><input type="number" min={1} step={1} required value={bloque.repeticiones} onChange={evento => editarBloque(bloque.id, { repeticiones: evento.target.value })} className={`${campo} pl-7 pr-1`} /></div>
+                    </label>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                    <label className={etiqueta}>Letra del bloque
+                      <textarea data-letra-bloque={bloque.id} value={bloque.letra} onSelect={evento => capturarSeleccion(bloque.id, evento)} onBeforeInput={evento => capturarSeleccion(bloque.id, evento)} onKeyDown={evento => capturarSeleccion(bloque.id, evento)} onChange={evento => editarLetra(bloque.id, evento)} rows={Math.min(8, Math.max(3, bloque.letra.split('\n').length))} placeholder="Letra o indicación instrumental" className={`${campo} resize-y leading-relaxed`} />
+                    </label>
+                    <label className={etiqueta}>Indicaciones (opcional)
+                      <textarea value={bloque.nota} onChange={evento => editarBloque(bloque.id, { nota: evento.target.value })} maxLength={180} rows={3} placeholder="Ej.: Entra batería en la segunda vuelta" className={`${campo} resize-y leading-relaxed`} />
+                    </label>
+                  </div>
+                  <div className="mt-3 rounded-lg bg-superficie px-2 py-2 sm:px-3">
+                    <p className="text-xs text-butter-muted">Acordes sobre la letra</p>
+                    <LetraConAcordes letra={bloque.letra} anclas={bloque.anclas} acordes={acordes} editable disabled={guardando}
+                      selectorActivo={selectorEn === bloque.id} onAbrirSelector={() => setSelectorEn(bloque.id)}
+                      onAsignar={(posicion, nombre, anclaId) => setBorrador(actual => ({ ...actual, bloques: actual.bloques.map(actual => actual.id === bloque.id ? asignarAcorde(actual, posicion, nombre, anclaId) : actual) }))}
+                      onEliminar={id => editarBloque(bloque.id, { anclas: (bloque.anclas ?? []).filter(ancla => ancla.id !== id) })}
+                      onMover={(anclaId, posicion) => setBorrador(actual => ({ ...actual, bloques: actual.bloques.map(actual => actual.id === bloque.id ? moverAcordeEnLinea(actual, anclaId, posicion) : actual) }))}
+                    />
+                  </div>
+                  <div className="mt-1 flex flex-wrap gap-x-2">
+                    <button type="button" onClick={() => duplicar(bloque.id)} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs text-butter-muted hover:bg-superficie hover:text-butter"><Copy size={14} /> Duplicar bloque</button>
+                    <button type="button" aria-expanded={copiarEn === bloque.id} aria-controls={`${id}-copiar-${bloque.id}`}
+                      disabled={!borrador.bloques.some(otro => otro.id !== bloque.id && otro.anclas?.length)}
+                      onClick={() => setCopiarEn(actual => actual === bloque.id ? null : bloque.id)}
+                      className="min-h-11 rounded-lg px-2 text-xs text-butter-muted hover:bg-superficie hover:text-butter disabled:opacity-40"
+                    >Copiar acordes…</button>
+                  </div>
+                  {copiarEn === bloque.id && <div id={`${id}-copiar-${bloque.id}`} className="rounded-lg border border-borde bg-superficie p-3">
+                    <label className={etiqueta}>Bloque de origen
+                      <select value="" onChange={evento => copiar(bloque.id, evento.target.value)} className={campo}>
+                        <option value="">Elegir bloque</option>
+                        {borrador.bloques.map((otro, indice) => otro.id !== bloque.id && otro.anclas?.length ? <option key={otro.id} value={otro.id}>{indice + 1}. {nombreBloque(otro)}</option> : null)}
+                      </select>
+                    </label>
+                    <p className="mt-2 text-xs text-butter-muted">Reemplaza los acordes de este bloque. Después podés ajustar sus posiciones.</p>
+                  </div>}
                 </div>
               </li>)}
             </ol>

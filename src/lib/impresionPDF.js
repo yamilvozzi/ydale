@@ -266,7 +266,7 @@ function imprimirBloquePizarra(bloque) {
 export function contenidoTemaPDF(tema, escalas = []) {
   const { acordes, arpegios = [], bloquesAcordes = [] } = leerNotas(tema.notas)
   let bloques = [], estructuraIncompatible = false
-  try { bloques = leerEstructura(tema.estructura).bloques }
+  try { bloques = leerEstructura(tema.estructura, acordes).bloques }
   catch { estructuraIncompatible = true }
   return { tema, escalas, acordes, arpegios, bloquesAcordes, bloques, estructuraIncompatible }
 }
@@ -336,40 +336,37 @@ function versoAnclado(verso, anclas, ancho) {
   return lineas.join('')
 }
 
-function letraAnclada(letra, anclas, porId, ancho) {
-  const rotulos = (anclas ?? []).flatMap(ancla => {
-    const nombre = porId.get(ancla.acordeId)?.nombre.trim()
-    return nombre ? [{ ...ancla, nombre }] : []
-  })
+function letraAnclada(letra, anclas, ancho) {
+  const rotulos = (anclas ?? []).filter(ancla => ancla.nombre)
   return rotulos.length ? `<div class="letra">${versosConPosicion(letra).map(verso => versoAnclado(verso, rotulos, ancho)).join('')}</div>` : `<p class="letra pre">${texto(letra)}</p>`
 }
 
-function cabeEnColumna(bloque, porId) {
-  const margen = (bloque.anclas ?? []).reduce((max, a) => Math.max(max, Math.min(porId.get(a.acordeId)?.nombre.length ?? 0, 24)), 0)
+function cabeEnColumna(bloque) {
+  const margen = (bloque.anclas ?? []).reduce((max, a) => Math.max(max, Math.min(a.nombre?.length ?? 0, 24)), 0)
   return bloque.letra.split('\n').every(linea => linea.length + margen <= 54)
 }
 
-function letraTema({ tema, bloques }, porId, orientacion) {
+function letraTema({ tema, bloques }, orientacion) {
   const letra = (tema.letra ?? '').replace(/\r\n?/g, '\n').trim()
   const estrofas = separarParrafos(letra)
   const bloquesConLetra = bloques.filter(b => b.letra || b.anclas?.length)
-  const coincide = bloquesConLetra.length === estrofas.length && bloquesConLetra.every((b, i) => b.letra === estrofas[i])
+  const bloquesConTexto = bloquesConLetra.filter(b => b.letra)
+  const coincide = bloquesConTexto.length === estrofas.length && bloquesConTexto.every((b, i) => b.letra === estrofas[i])
   // Sólo trasladar las anclas cuando se trata del mismo texto, en el mismo orden.
   const partes = !letra || coincide ? bloquesConLetra : estrofas.map(letra => ({ letra }))
-  const dosColumnas = orientacion === 'apaisado' && partes.length > 1 && partes.every(b => cabeEnColumna(b, porId))
+  const dosColumnas = orientacion === 'apaisado' && partes.length > 1 && partes.every(cabeEnColumna)
   const ancho = dosColumnas ? 56 : orientacion === 'apaisado' ? 116 : 80
-  return `<div class="${dosColumnas ? 'columnas' : ''}">${partes.map(b => `<div class="estrofa">${letraAnclada(b.letra, b.anclas, porId, ancho)}</div>`).join('')}</div>`
+  return `<div class="${dosColumnas ? 'columnas' : ''}">${partes.map(b => `<div class="estrofa">${letraAnclada(b.letra, b.anclas, ancho)}</div>`).join('')}</div>`
 }
 
 export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vistasDiapasones, preferencias) {
-  const { tema, bloques, escalas, acordes, arpegios = [] } = contenido
+  const { tema, bloques, escalas, arpegios = [] } = contenido
   const disponibles = seccionesDisponiblesPDF(contenido)
-  const porId = new Map(acordes.map(acorde => [acorde.id, acorde]))
-  const dosColumnas = orientacion === 'apaisado' && bloques.length > 1 && bloques.every(b => cabeEnColumna(b, porId))
+  const dosColumnas = orientacion === 'apaisado' && bloques.length > 1 && bloques.every(cabeEnColumna)
   const ancho = dosColumnas ? 56 : orientacion === 'apaisado' ? 116 : 80
   const secciones = {
-    letra: () => letraTema(contenido, porId, orientacion),
-    estructura: () => `<div class="${dosColumnas ? 'columnas' : ''}">${bloques.map((bloque, i) => `<article class="bloque"><h3><span>${i + 1}. ${texto(nombreBloque(bloque))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${bloque.letra || bloque.anclas?.length ? letraAnclada(bloque.letra, bloque.anclas, porId, ancho - 3) : ''}${bloque.nota ? `<p class="dato pre indicacion">${texto(bloque.nota)}</p>` : ''}</article>`).join('')}</div>`,
+    letra: () => letraTema(contenido, orientacion),
+    estructura: () => `<div class="${dosColumnas ? 'columnas' : ''}">${bloques.map((bloque, i) => `<article class="bloque"><h3><span>${i + 1}. ${texto(nombreBloque(bloque))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${bloque.letra || bloque.anclas?.length ? letraAnclada(bloque.letra, bloque.anclas, ancho - 3) : ''}${bloque.nota ? `<p class="dato pre indicacion">${texto(bloque.nota)}</p>` : ''}</article>`).join('')}</div>`,
     escala: () => escalas.map(escala => diagramaEscala(escala, vistasDiapasones?.get(escala.id))).join(''),
     percusion: () => `<p class="pre">${texto(tema.percusion)}</p>`,
     acordes: () => arpegios.map(arpegio => diagramaArpegio(arpegio, vistasDiapasones?.get(arpegio.id), preferencias)).join('') +

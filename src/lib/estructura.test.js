@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createClient } from '@supabase/supabase-js'
-import { bloquesDesdeLetra, crearBloque, estructuraVacia, guardarEstructura, guardarEstructuraTema, leerEstructura, nombreBloque, normalizarEstructura, referenciaEstructura, separarParrafos, TIPOS_BLOQUE } from './estructura.js'
+import { bloquesDesdeLetra, crearBloque, estructuraVacia, guardarEstructura, guardarEstructuraTema, guardarNotasTema, leerEstructura, nombreBloque, normalizarEstructura, referenciaEstructura, separarParrafos, TIPOS_BLOQUE } from './estructura.js'
+import { guardarNotas, leerNotas } from './notasConAcordes.js'
 
 test('separa por párrafos y conserva los saltos de verso, incluso con CRLF y líneas en blanco con espacios', () => {
   const letra = '  Primera línea\r\nSegunda línea\r\n \t\r\n\r\nEstribillo\r\nOtra línea\r\n\r\nFinal  '
@@ -82,6 +83,37 @@ function clientePrueba(fetch) {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, global: { fetch },
   })
 }
+
+test('editar o borrar un diagrama histórico conserva su cifrado y posición en la misma escritura', async () => {
+  const acorde = { id: 'diagrama', nombre: 'Em/G' }
+  const inicial = { id: 'ancla', acordeId: acorde.id, posicion: 3 }
+  const ausente = { id: 'ausente', acordeId: 'borrado-antes', posicion: 5 }
+  const propio = { id: 'propio', nombre: 'G7(b9#11)', posicion: 7 }
+  const bloque = { ...crearBloque('Una palabra'), anclas: [inicial, ausente, propio] }
+  const tema = { id: 'tema-1', notas: guardarNotas({ acordes: [acorde] }), estructura: guardarEstructura({ bloques: [bloque] }) }
+  const notas = leerNotas(tema.notas)
+  const actualizado = '2026-12-24T12:30:25.123456+00:00'
+  const esperado = [{ id: inicial.id, nombre: 'Em/G', posicion: inicial.posicion }, ausente, propio]
+  assert.deepEqual(leerEstructura(tema.estructura, notas.acordes).bloques[0].anclas, esperado)
+  assert.deepEqual(leerEstructura(tema.estructura).bloques[0].anclas, bloque.anclas)
+
+  for (const acordes of [[{ ...acorde, nombre: 'Em/B' }], []]) {
+    const cambiosRecientes = JSON.stringify({ version: 1, otroCampo: 'preservado', bloques: [{ ...bloque, repeticiones: 4 }] })
+    const peticiones = []
+    const cliente = clientePrueba(async (url, opciones) => {
+      peticiones.push({ url: new URL(url), opciones })
+      const data = opciones.method === 'GET' ? { ...tema, estructura: cambiosRecientes, updated_at: actualizado } : { id: tema.id }
+      return new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } })
+    })
+    const campos = await guardarNotasTema(cliente, tema, { ...notas, acordes })
+    assert.deepEqual(peticiones.map(peticion => peticion.opciones.method), ['GET', 'PATCH'])
+    assert.equal(peticiones[1].url.searchParams.get('updated_at'), `eq.${actualizado}`)
+    assert.deepEqual(JSON.parse(peticiones[1].opciones.body), campos)
+    assert.equal(JSON.parse(campos.estructura).otroCampo, 'preservado')
+    assert.deepEqual(leerEstructura(campos.estructura, leerNotas(campos.notas).acordes).bloques,
+      [{ ...bloque, repeticiones: 4, anclas: esperado }])
+  }
+})
 
 test('el guardado sólo actualiza estructura en la fila correcta, sin duplicar tonalidad, escala ni letra', async () => {
   let peticion

@@ -25,7 +25,7 @@ export function copiarAcordesDesde(destino, origen) {
     const caracter = desde.indexOf(ancla.posicion)
     if (caracter < 0) return null
     const trasladada = desde.length > 1 ? Math.round(caracter / (desde.length - 1) * (hasta.length - 1)) : 0
-    return { id: globalThis.crypto.randomUUID(), acordeId: ancla.acordeId, posicion: hasta[trasladada] }
+    return { ...ancla, id: globalThis.crypto.randomUUID(), posicion: hasta[trasladada] }
   }).filter(Boolean)
   // Se conservan todos los acordes aunque compartan posición en una línea corta.
   return { ...destino, anclas: anclas.sort((a, b) => a.posicion - b.posicion) }

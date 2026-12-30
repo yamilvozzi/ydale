@@ -1,6 +1,7 @@
 import { actualizarTema } from './actualizarTema.js'
 import { tituloEscala } from './escalas.js'
 import { normalizarLetraConAnclas } from './anclasEstructura.js'
+import { guardarNotas, leerNotas } from './notasConAcordes.js'
 
 export const TIPOS_BLOQUE = [
   { valor: 'intro', etiqueta: 'INTRO' },
@@ -50,13 +51,34 @@ export function normalizarEstructura(estructura) {
   }) }
 }
 
-export function leerEstructura(valor) {
+function fijarCifrados(estructura, acordes) {
+  if (!acordes.length) return estructura
+  const nombres = new Map(acordes.map(acorde => [acorde.id, acorde.nombre.trim() || 'Sin nombre']))
+  let cambio = false
+  const bloques = estructura.bloques.map(bloque => {
+    if (!Array.isArray(bloque?.anclas)) return bloque
+    let bloqueCambiado = false
+    const anclas = bloque.anclas.map(ancla => {
+      const nombre = nombres.get(ancla?.acordeId)
+      if (!nombre || (typeof ancla.nombre === 'string' && ancla.nombre.trim())) return ancla
+      const { acordeId: _referencia, ...otros } = ancla
+      bloqueCambiado = true
+      return { ...otros, nombre }
+    })
+    if (!bloqueCambiado) return bloque
+    cambio = true
+    return { ...bloque, anclas }
+  })
+  return cambio ? { ...estructura, bloques } : estructura
+}
+
+export function leerEstructura(valor, acordes = []) {
   if (!valor) return estructuraVacia()
   let documento
   try { documento = JSON.parse(valor) } catch { /* El formato anterior era texto libre. */ }
   if (documento && typeof documento === 'object') {
     if (documento.version !== 1) throw new Error('Versión de estructura no compatible.')
-    return normalizarEstructura(documento)
+    return fijarCifrados(normalizarEstructura(documento), acordes)
   }
   return { version: 1, bloques: bloquesDesdeLetra(valor) }
 }
@@ -73,4 +95,36 @@ export async function guardarEstructuraTema(cliente, temaId, estructura) {
   const valor = guardarEstructura(estructura)
   await actualizarTema(cliente, temaId, { estructura: valor })
   return valor
+}
+
+export async function guardarNotasTema(cliente, tema, notas) {
+  const campos = { notas: guardarNotas(notas) }
+  const nombres = new Map(notas.acordes.map(acorde => [acorde.id, acorde.nombre.trim()]))
+  const anteriores = leerNotas(tema.notas).acordes.filter(acorde => nombres.get(acorde.id) !== acorde.nombre.trim())
+  function recuperarCifrados(valor) {
+    try {
+      const estructura = JSON.parse(valor)
+      if (estructura?.version !== 1 || !Array.isArray(estructura.bloques)) return null
+      const fijada = fijarCifrados(estructura, anteriores)
+      return fijada !== estructura ? JSON.stringify(fijada) : null
+    } catch {
+      return null // Conservar los documentos incompatibles tal como están.
+    }
+  }
+
+  let actualizadoEn
+  if (anteriores.length && recuperarCifrados(tema.estructura)) {
+    // Volver a leer sólo cuando quedan referencias históricas. La misma
+    // escritura guarda el cifrado anterior y el cambio del diagrama.
+    const { data, error } = await cliente.from('temas').select('notas,estructura,updated_at').eq('id', tema.id).single()
+    if (error) throw error
+    if (!data?.updated_at || data.notas !== tema.notas) {
+      throw new Error('Los acordes cambiaron en otra sesión. Volvé a abrir la canción.')
+    }
+    actualizadoEn = data.updated_at
+    const estructura = recuperarCifrados(data.estructura)
+    if (estructura) campos.estructura = estructura
+  }
+  await actualizarTema(cliente, tema.id, campos, actualizadoEn)
+  return campos
 }

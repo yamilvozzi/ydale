@@ -21,14 +21,16 @@ export function normalizarLetraConAnclas(texto, anclas = []) {
   const posiciones = []
   const ids = new Set()
   for (const ancla of Array.isArray(anclas) ? anclas : []) {
-    if (!ancla || typeof ancla.acordeId !== 'string' || !ancla.acordeId ||
+    const nombre = typeof ancla?.nombre === 'string' ? ancla.nombre.trim() : ''
+    const acordeId = typeof ancla?.acordeId === 'string' ? ancla.acordeId : ''
+    if ((!nombre && !acordeId) ||
         !Number.isInteger(ancla.posicion) || ancla.posicion < 0 || ancla.posicion > texto.length) continue
     const normalizada = texto.slice(0, ancla.posicion).replace(/\r\n?/g, '\n').length
     const posicion = ancla.posicion === texto.length ? letra.length : normalizada - inicio
     if (normalizada < inicio || (normalizada > final && ancla.posicion !== texto.length) || !limites.has(posicion)) continue
     const id = typeof ancla.id === 'string' && ancla.id && !ids.has(ancla.id) ? ancla.id : globalThis.crypto.randomUUID()
     ids.add(id)
-    posiciones.push({ id, acordeId: ancla.acordeId, posicion })
+    posiciones.push({ id, ...(nombre ? { nombre } : { acordeId }), posicion })
   }
   return { letra, anclas: posiciones.sort((a, b) => a.posicion - b.posicion) }
 }
@@ -64,11 +66,12 @@ export function actualizarLetraConAnclas(bloque, letra, seleccion, inputType) {
   return { ...bloque, letra, ...(bloque.anclas || anclas.length ? { anclas } : {}) }
 }
 
-export function asignarAcorde(bloque, posicion, acordeId, acordesDelTema, anclaId) {
-  if (!acordesDelTema.some(acorde => acorde.id === acordeId)) throw new Error('El acorde no pertenece a ACORDES de este tema.')
+export function asignarAcorde(bloque, posicion, nombre, anclaId) {
+  const cifrado = typeof nombre === 'string' ? nombre.trim() : ''
+  if (!cifrado) throw new Error('Ingresá el nombre del acorde.')
   if (![...caracteresConPosicion(bloque.letra).map(c => c.posicion), bloque.letra.length].includes(posicion)) throw new Error('Posición de letra inválida.')
   const existente = (bloque.anclas ?? []).find(ancla => anclaId ? ancla.id === anclaId : ancla.posicion === posicion)
-  const ancla = { id: existente?.id ?? globalThis.crypto.randomUUID(), acordeId, posicion }
+  const ancla = { id: existente?.id ?? globalThis.crypto.randomUUID(), nombre: cifrado, posicion }
   return { ...bloque, anclas: [...(bloque.anclas ?? []).filter(actual => actual.id !== existente?.id), ancla].sort((a, b) => a.posicion - b.posicion) }
 }
 

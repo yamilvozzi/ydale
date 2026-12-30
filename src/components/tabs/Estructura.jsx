@@ -16,12 +16,12 @@ export default function Estructura() {
   const [editorAbierto, setEditorAbierto] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [errorGuardado, setErrorGuardado] = useState('')
-  const lectura = useMemo(() => {
-    try { return { datos: leerEstructura(tema.estructura), error: '' } }
-    catch { return { datos: estructuraVacia(), error: 'No se puede abrir esta estructura. Si guardás otra desde el editor, reemplazás la anterior.' } }
-  }, [tema.estructura])
-  const referencia = referenciaEstructura(escalas)
   const acordes = useMemo(() => leerNotas(tema.notas).acordes, [tema.notas])
+  const lectura = useMemo(() => {
+    try { return { datos: leerEstructura(tema.estructura, acordes), error: '' } }
+    catch { return { datos: estructuraVacia(), error: 'No se puede abrir esta estructura. Si guardás otra desde el editor, reemplazás la anterior.' } }
+  }, [tema.estructura, acordes])
+  const referencia = referenciaEstructura(escalas)
 
   async function guardar(estructura) {
     setGuardando(true)
@@ -54,7 +54,7 @@ export default function Estructura() {
               <span aria-label={`${bloque.repeticiones} ${bloque.repeticiones === 1 ? 'repetición' : 'repeticiones'}`} className="ml-auto shrink-0 rounded border border-butter bg-fondo/30 px-1.5 py-0.5 text-xs tabular-nums text-butter">×{bloque.repeticiones}</span>
             </header>
             <div className="min-w-0">
-              {(bloque.letra || bloque.anclas?.length) && <LetraConAcordes letra={bloque.letra} anclas={bloque.anclas} acordes={acordes} />}
+              {(bloque.letra || bloque.anclas?.length) && <LetraConAcordes letra={bloque.letra} anclas={bloque.anclas} />}
               {bloque.nota && <p className={`${bloque.letra ? 'mt-2 ' : ''}whitespace-pre-wrap break-words text-xs leading-relaxed text-butter-muted`}>{bloque.nota}</p>}
             </div>
           </li>)}

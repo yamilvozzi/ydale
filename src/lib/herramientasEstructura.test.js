@@ -5,8 +5,8 @@ import { crearBloque, guardarEstructura, leerEstructura } from './estructura.js'
 import { copiarAcordesDesde, duplicarBloque, moverAcordeEnLinea, posicionHorizontal } from './herramientasEstructura.js'
 
 const fuentes = ['Em', 'C', 'G', 'D', 'B7'].map(nombre => ({ id: nombre, nombre }))
-const ancla = (posicion, acordeId = 'Em') => ({ id: globalThis.crypto.randomUUID(), acordeId, posicion })
-const secuencia = bloque => bloque.anclas.map(a => a.acordeId)
+const ancla = (posicion, nombre = 'Em') => ({ id: globalThis.crypto.randomUUID(), nombre, posicion })
+const secuencia = bloque => bloque.anclas.map(a => a.nombre)
 
 test('duplicar conserva todos los campos y posiciones con IDs propios y objetos independientes', () => {
   const origen = { ...crearBloque('Un verso\nOtro verso'), tipo: 'estribillo', nombre: 'ESTRIBILLO 1', repeticiones: 4, nota: 'Entra batería', anclas: [ancla(2), ancla(10, 'B7')] }
@@ -64,7 +64,7 @@ test('copiar y mover respetan los límites Unicode y nunca modifican ACORDES', (
   assert.equal(moverAcordeEnLinea(copia, copia.anclas[0].id, 3), copia)
   assert.equal(moverAcordeEnLinea(copia, copia.anclas[0].id, 1), copia)
   const movida = moverAcordeEnLinea(copia, copia.anclas[0].id, 2)
-  assert.equal(movida.anclas[0].acordeId, 'Em')
+  assert.equal(movida.anclas[0].nombre, 'Em')
   assert.deepEqual(fuentes.map(f => f.nombre), ['Em', 'C', 'G', 'D', 'B7'])
 })
 
@@ -85,7 +85,7 @@ test('mover se restringe al mismo verso y conserva ID, texto, orden y acordes en
 
 test('cambiar o eliminar un acorde compartiendo posición no modifica el otro', () => {
   const bloque = { ...crearBloque('Una línea'), anclas: [ancla(2), ancla(2, 'B7')] }
-  const cambiada = asignarAcorde(bloque, 2, 'G', fuentes, bloque.anclas[1].id)
+  const cambiada = asignarAcorde(bloque, 2, 'G', bloque.anclas[1].id)
   assert.deepEqual(secuencia(cambiada), ['Em', 'G'])
   assert.deepEqual(cambiada.anclas.map(a => a.id), bloque.anclas.map(a => a.id))
   const eliminada = { ...cambiada, anclas: cambiada.anclas.filter(a => a.id !== cambiada.anclas[0].id) }
