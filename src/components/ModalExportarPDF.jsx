@@ -68,7 +68,7 @@ export default function ModalExportarPDF({ tipo, datos, onCerrar, vistasDiapason
         {SECCIONES_PDF.map(([clave, nombre]) => <label key={clave} className="flex min-h-9 items-center gap-2 text-sm has-disabled:text-butter-muted">
           <input type="checkbox" checked={disponibles[clave] && marcadas.includes(clave)} disabled={!disponibles[clave]}
             onChange={e => setSeleccion(e.target.checked ? [...marcadas, clave] : marcadas.filter(opcion => opcion !== clave))} className="size-4 shrink-0 accent-teal" />
-          <span>{nombre}{!disponibles[clave] && <small className="ml-2">{' '}{clave === 'escala' && carga.cargando ? 'Cargando…' : clave === 'estructura' && contenido.estructuraIncompatible ? 'Formato incompatible' : clave === 'escala' && carga.error ? 'No disponible' : 'Sin contenido'}</small>}</span>
+          <span>{clave === 'letra' ? 'Letra' : nombre}{!disponibles[clave] && <small className="ml-2">{' '}{clave === 'escala' && carga.cargando ? 'Cargando…' : clave === 'estructura' && contenido.estructuraIncompatible ? 'Formato incompatible' : clave === 'escala' && carga.error ? 'No disponible' : 'Sin contenido'}</small>}</span>
         </label>)}
       </fieldset>}
       {tipo !== 'setlist' && <fieldset className="flex flex-wrap gap-x-4 gap-y-1">

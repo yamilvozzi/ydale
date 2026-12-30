@@ -62,19 +62,18 @@ const estilos = `
   .diagrama svg .bajo { font-size: 9px; font-weight: bold }
   .diagrama svg .muteada { font-size: 16px; font-weight: bold }
   .diagrama svg .nota {
-    --tono: #225951;
-    --relleno: var(--tono);
-    --borde: var(--tono);
-    --rotulo: #fff;
+    --relleno: #a1cfc9;
+    --borde: #4f7c76;
+    --rotulo: #242424;
   }
-  .diagrama svg .nota-tonica { --tono: #27384a }
-  .diagrama svg .nota-blues { --tono: #28516a }
-  .diagrama svg .nota[data-grado="3"] { --tono: #704585 }
-  .diagrama svg .nota[data-grado="5"] { --tono: #3e622c }
-  .diagrama svg .nota[data-grado="7"] { --tono: #795616 }
-  .diagrama svg .tenue { --relleno: #e9e9e9; --borde: #868686; --rotulo: #414141 }
-  .diagrama svg .tenue[data-grado] { --borde: var(--tono) }
-  .diagrama svg .nota-opcional { --relleno: #fff; --rotulo: #171717 }
+  .diagrama svg .nota-tonica { --relleno: #f5bb86; --borde: #a45f2b }
+  .diagrama svg .nota-blues { --relleno: #a5c9df; --borde: #49718a }
+  .diagrama svg .nota[data-grado="3"] { --relleno: #d3bce9; --borde: #80629c }
+  .diagrama svg .nota[data-grado="5"] { --relleno: #b5dba5; --borde: #587e47 }
+  .diagrama svg .nota[data-grado="7"] { --relleno: #f4df91; --borde: #8b7329 }
+  /* El blanco del papel despeja las cuerdas detrás de los rótulos sin agregar color al interior. */
+  .diagrama svg .nota.tenue, .diagrama svg .nota-opcional { --relleno: #fff }
+  .diagrama svg .tenue { --rotulo: #4a4a4a }
   .diagrama svg .nota-centro { fill: var(--relleno); stroke: var(--borde) }
   .diagrama svg .nota-anillo { fill: #fff; stroke: var(--borde) }
   .diagrama svg .nota text { fill: var(--rotulo); font-size: 10.5px; font-weight: bold }
