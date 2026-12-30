@@ -168,5 +168,15 @@
   "Posición {{v0}}": "Position {{v0}}",
   "Digitaciones": "Doigtés",
   "El bajo admite trastes del 1 al 20.": "Les cases de basse vont de 1 à 20.",
-  "Bajo eléctrico": "Basse"
+  "Bajo eléctrico": "Basse",
+  "Trompeta en Si♭": "Trompette en Si♭",
+  "Acorde / Arpegio": "Accord / Arpège",
+  "Concierto": "Son réel",
+  "Escrita": "Son écrit",
+  "Lectura": "Lecture",
+  "Registro": "Registre",
+  "Pistones": "Pistons",
+  "Presionado": "Enfoncé",
+  "Cambiar digitación": "Changer de doigté",
+  "Pistones 1–2–3 de arriba abajo · ● presionado · ○ libre · H armónico": "Pistons 1–2–3 de haut en bas · ● enfoncé · ○ libre · H harmonique"
 }

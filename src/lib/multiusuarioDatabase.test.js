@@ -202,7 +202,7 @@ test('la asignación conserva el inventario, falla sin identidad válida y aísl
   }
 })
 
-test('4A y 4B preservan v1, bloquean escrituras incompatibles y aíslan los bajos por cuenta', async () => {
+test('4A, 4B y 5 preservan v1, bloquean escrituras incompatibles y aíslan los bajos por cuenta', async () => {
   const db = new PGlite()
   try {
     await preparar(db)
@@ -240,6 +240,18 @@ test('4A y 4B preservan v1, bloquean escrituras incompatibles y aíslan los bajo
     await db.exec("update public.digitaciones_bajo4 set digitacion='[[1,5],[3],[3],[2],[0]]' where instrumento='bajo5'")
     assert.deepEqual(await consulta("select * from public.digitaciones_bajo4 where instrumento='bajo4'"), cuatro)
     assert.equal((await consulta("select contexto from public.escalas where contexto->>'instrumento'='bajo5'")).length, 1)
+    const previas = await consulta('select * from public.escalas order by id')
+    await db.exec('reset role')
+    await db.exec(await leer('migrations/202612300003_trompeta.sql'))
+    await sesion(propietario)
+    assert.deepEqual(await consulta('select * from public.escalas order by id'), previas)
+    const agregar = afinacion => db.exec(`insert into public.escalas (tema_id,tonica,tipo,contexto)
+      values ('${cancion}','Bb','mayor','{"instrumento":"trompetaBb","afinacion":"${afinacion}"}')`)
+    await agregar('Bb')
+    await assert.rejects(agregar('C'), { code: '23514' })
+    await assert.rejects(db.exec("update public.escalas set tonica='Bb' where contexto is null"), { code: '23514' })
+    await assert.rejects(db.exec("update public.escalas set tonica='Bb' where contexto->>'instrumento'='bajo4'"), { code: '23514' })
+    assert.deepEqual(await consulta("select tonica from public.escalas where contexto->>'instrumento'='trompetaBb'"), [{ tonica: 'Bb' }])
     await assert.rejects(db.exec("update public.escalas set contexto=null where contexto is not null"), { code: '23514' })
     await sesion(invitado)
     assert.deepEqual(await consulta('select * from public.digitaciones_bajo4'), [])

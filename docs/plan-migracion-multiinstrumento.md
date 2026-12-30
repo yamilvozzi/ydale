@@ -1,6 +1,6 @@
 # Evolución de YDALE hacia una aplicación multiinstrumento
 
-**Estado al 30 de diciembre de 2026.** Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Etapa 2B completada con cinco idiomas disponibles. 4A y 4B implementadas localmente, pendientes de validación instrumental y publicación.
+**Estado al 30 de diciembre de 2026.** Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Etapa 2B completada con cinco idiomas disponibles. 4A y 4B integradas en `main` (`3b58736`). Etapa 5 implementada localmente como prototipo, pendiente de validación con trompetistas y publicación.
 
 ## Cómo usar este plan
 
@@ -27,7 +27,7 @@ Complejidad relativa según cantidad de capas afectadas, riesgo para los datos y
 | 3B · Implementada | 3A | Alta | Adaptador de guitarra, contexto inicial e histórico, representación compartida y compatibilidad v1 comprobada. Aprobar el almacenamiento de contextos explícitos antes de habilitar variantes. |
 | 4A · Implementada localmente | 3B, terminología inicial de 2A | Alta | Bajo de cuatro cuerdas. Validar registro, posiciones, patrones, selector y PDF con bajistas. |
 | 4B · Implementada localmente | 4A | Media | Bajo de cinco. Validar quinta cuerda y coexistencia de ambas variantes sin mezclar preferencias. |
-| 5 · Pendiente | 3B, investigación con músicos | Alta | Prototipo de trompeta en Si♭ sujeto a validación. Cerrar solo con lectura escrita y de concierto verificadas por músicos en pantalla y PDF. |
+| 5 · Prototipo local | 3B, 4A y 4B | Alta | Prototipo de trompeta en Si♭ sujeto a validación. Cerrar solo con lectura escrita y de concierto verificadas por músicos en pantalla y PDF. |
 | 6A · Diferida | Nombre aprobado, inventario de 0 y alternativa de bienvenida elegida | Media | Evaluar la renovación de marca en el origen vigente y la bienvenida pública con accesos para iniciar sesión y registrarse. Comprobar accesos, instalación y actualización. |
 | 6B · Opcional | 6A, continuidad de datos locales ensayada | Alta | Cambiar el dominio solo si aporta valor. Verificar ambos orígenes y ensayar reversión. |
 | 7A · Diferida | 3B, modelo de propiedad aprobado | Alta | Separar espacios personales, proyectos y arreglos. Probar que todo el legado siga siendo privado. |
@@ -170,6 +170,22 @@ Seguir el procedimiento de respaldo y recuperación de 4A. Ensayar en Supabase d
 
 **Pendientes.** Validar en teléfono físico y con un bajista el acceso a Si grave, los cruces entre Si y Mi, la comodidad de las extensiones, las tríadas y la legibilidad de cinco filas en papel. Para viento, separar altura escrita y de concierto, validar registro y digitaciones alternativas con músicos y condicionar los controles a la monofonía y al tipo de representación. Los campos de cuerdas, trastes y posiciones del bajo son específicos del diapasón.
 
+### Etapa 5 · Prototipo de trompeta en Si♭
+
+**Alcance.** El [adaptador](../src/lib/instrumentos/trompeta.js) declara tres pistones y ejecución monofónica. La [tabla de Yamaha](https://www.yamaha.com/en/musical_instrument_guide/common/images/trumpet/fingering.pdf) sirve de referencia para 31 alturas escritas de Fa♯3 a Do6 (Mi3–Si♭5 de concierto), sus digitaciones convencionales y las alternativas indicadas. El parcial H se obtiene a partir de la altura escrita y del descenso nominal de los pistones (2, 1 y 3 semitonos). Se utilizan los parciales 2, 3, 4, 5, 6 y 8. El modelo omite el séptimo natural, pedales, correcciones de afinación y registros extendidos. Ver también la [explicación de la serie armónica de Bob Gillis](https://bobgillis.wordpress.com/2012/08/24/bb-trumpet-fingering-chart-and-overtone-series/).
+
+**Uso.** Seleccionar la trompeta en Configuración, Inicio o al crear una escala o arpegio. Se introduce la tónica de concierto. Volver a pulsar una tónica alterada alterna la grafía. La vista escrita sube una segunda mayor diatónica desde el original, con cambio de octava cuando corresponde. Si♭3 de concierto se lee Do4 escrito. El transporte explícito del documento sigue siendo una operación separada. Las letras, los cifrados de Estructura y los títulos originales permanecen en su tonalidad.
+
+La [vista común](../src/lib/vistaTrompeta.js) genera una octava completa, hacia abajo si la subida rebasa Do6. Cada columna indica nota, octava, intervalo, tres pistones en orden vertical y parcial. El botón ↻ recorre las alternativas. Registro, lectura, nota o grado principal y alternativa son controles de vista por tarjeta. Se imprimen según la selección activa y se reinician al recargar. El acorde se consulta como tríada o séptima arpegiada. Se omiten el generador de posiciones simultáneas, los patrones de cuerdas y el editor de digitaciones de diapasón. Se mantienen disponibles los elementos de otros instrumentos.
+
+**Persistencia y publicación.** El contexto `{"instrumento":"trompetaBb","afinacion":"Bb"}` usa el formato v2 de 4A. Se mantienen las tablas de preferencias de cuerdas. La [migración de la etapa 5](../supabase/migrations/202612300003_trompeta.sql) amplía las restricciones de contexto y tónica de `escalas`. Admite las cinco grafías con bemol únicamente en trompeta. La prueba aislada detectó que la restricción original rechazaba Si♭. No se reescriben filas ni se modifican permisos o políticas.
+
+Comprobar qué migraciones de 4A y 4B ya están instaladas. Ensayar en Supabase de prueba, respaldar y ejecutar las pendientes en orden, incluida la de trompeta, antes del cliente nuevo y con autorización explícita. Actualizar las PWA antiguas antes de crear elementos de trompeta. Los clientes anteriores que usan v2 desconocen este contexto. Si existen escrituras nuevas, detenerlas y preservar los documentos, perfiles y borradores para recuperar con un lector compatible siguiendo el procedimiento de 4A. No revertir las restricciones sobre filas incompatibles.
+
+**Resultados locales.** 237 pruebas correctas, lint y compilación correctos con el aviso de tamaño de Vite. Las [pruebas de trompeta](../src/lib/trompeta.test.js) cubren parciales, octavas, conversión reversible, 17 grafías, 10 escalas, 9 familias de arpegios, documentos mixtos y ambos PDF con cinco idiomas y dos notaciones. PGlite verificó las restricciones y la conservación del legado. En la demo aislada de Chromium se probaron los cuatro instrumentos, creación y reapertura, vistas de escritorio y móvil emulado, lectura escrita y generación de ambos PDF.
+
+**Validación pendiente.** Probar con trompetistas el registro cómodo, las digitaciones alternativas, la utilidad de mostrar H y la claridad de los recorridos descendentes. Revisar la lectura escrita frente al cifrado de concierto en ensayo, móvil físico y papel. Evaluar más adelante una vista lateral de pistones. Esta primera versión no incluye pentagrama, audio ni técnica de respiración o articulación.
+
 ### Instrumentos y afinaciones
 
 | Instrumento | Primera propuesta de alcance | Validación necesaria |
@@ -177,10 +193,10 @@ Seguir el procedimiento de respaldo y recuperación de 4A. Ensayar en Supabase d
 | Guitarra | Adaptador que reproduce afinación y orden actuales, CAGED, grupos de cuerdas, inversiones, bajos, notas opcionales, ventanas manuales y digitaciones personalizadas. | Comparación con los resultados actuales en todas las calidades. Mantener dibujos libres aunque no se puedan analizar. |
 | Bajo de cuatro | Perfil inicial Mi1–La1–Re2–Sol2 de grave a aguda. Compartir cálculo de altura por cuerda y traste. Priorizar raíces, intervalos, escalas y arpegios. | Probar posiciones cómodas, cambios de mano, saltos y patrones con bajistas. Validar las tríadas compactas disponibles. |
 | Bajo de cinco | Si0–Mi1–La1–Re2–Sol2. Se conserva el contexto por elemento. | Validar alcance de la mano, cambios de cuerda y lectura del registro grave. |
-| Trompeta | Hipótesis inicial en Si♭, con vista melódica, registro, combinaciones de pistones y alternativas por altura. La armonía sirve de referencia. | Entrevistar antes de construir. Validar tonalidad escrita, registro cómodo, digitaciones alternativas, articulación, respiración y utilidad real de un pentagrama frente a otros apoyos. |
+| Trompeta | Prototipo en Si♭, con vista melódica, registro, combinaciones de pistones y alternativas por altura. La armonía sirve de referencia. | Entrevistar con el prototipo. Validar tonalidad escrita, registro cómodo, digitaciones alternativas, articulación, respiración y utilidad real de un pentagrama frente a otros apoyos. |
 | Próximos instrumentos | Registrar un nuevo perfil con capacidades y representaciones opcionales. | Probar que teoría, canción y setlist se puedan usar sin implementar posiciones de cuerda. |
 
-**Investigación de viento pendiente.** Invitar a músicos con distintos niveles y contextos de ensayo. Observar cómo leen una misma canción, cómo reciben una tonalidad del grupo y qué anotan para tocar. Comparar ejemplos de lectura de concierto y transpuesta en papel y móvil. Registrar errores, tareas logradas y vocabulario. Acordar con ellos los requisitos mínimos antes de implementar herramientas. Validar luego el prototipo con material propio o autorizado. La documentación teórica no reemplaza esta prueba.
+**Investigación de viento pendiente.** Invitar a músicos con distintos niveles y contextos de ensayo. Observar cómo leen una misma canción, cómo reciben una tonalidad del grupo y qué anotan para tocar. Comparar ejemplos de lectura de concierto y transpuesta en papel y móvil. Registrar errores, tareas logradas y vocabulario. Acordar con ellos los requisitos mínimos antes de ampliar las herramientas. Validar luego el prototipo con material propio o autorizado. La documentación teórica no reemplaza esta prueba.
 
 **Instrumento principal.** Determina qué herramientas y representaciones se ofrecen por defecto. Los instrumentos secundarios amplían las opciones disponibles. El modelo debe admitir en el futuro varios instrumentos en una misma canción o pizarra, con instrumento explícito por arreglo o elemento cuando corresponda. La elección del perfil se usa para iniciar el trabajo. Al abrir contenido guardado, su instrumento determina cómo se muestra y edita.
 
@@ -321,7 +337,7 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 |---|---|---|
 | D01 | Decidido | Conservar los tres accesos y las funciones actuales de guitarra. El inicio podrá identificar al músico y a su proyecto. |
 | D02 | Decidido | Compartir la teoría musical y modelar las particularidades de cada instrumento. La afinación predeterminada de cada instrumento inicializa nuevos elementos de Repertorio y Pizarra. Cada canción, arreglo o elemento puede fijar una propia y conservarla ante cambios del perfil. |
-| D03 | Decidido | Separar idioma y notación. Tras validar español e inglés se incorporaron portugués de Brasil, francés e italiano. Validar viento con músicos antes de construir sus herramientas. |
+| D03 | Decidido | Separar idioma y notación. Tras validar español e inglés se incorporaron portugués de Brasil, francés e italiano. Validar el prototipo de viento con músicos antes de publicarlo. |
 | D04 | Decidido | Preservar cuentas, datos e integraciones. Colaboración diferida. |
 | D05 | Decidido | Mantener la reproducción musical fuera del plan actual. Se eliminó deliberadamente por su baja calidad sonora. |
 | D06 | Decidido | El instrumento principal determina las herramientas y representaciones predeterminadas. El modelo debe admitir en el futuro varios instrumentos en una misma canción o pizarra, al margen del instrumento principal del usuario. |
@@ -346,7 +362,9 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 - [x] **4B** Incorporar el bajo estándar de cinco cuerdas con digitaciones independientes.
 - [ ] **Publicación de 4A y 4B** Completar el ensayo de Supabase, los respaldos y las validaciones con bajista y teléfono físico.
 - [ ] **Contenido** Acordar qué documento es la fuente de letra cuando difieren Letra y Estructura. Mantener la compatibilidad al separar armonía, texto y arreglos.
-- [ ] **4–5** Validar configuraciones de bajo, patrones y alcance de acordes. Documentar entrevistas con músicos de viento y decidir primera variante de trompeta, lectura y registro.
+- [ ] **4–5** Validar configuraciones de bajo, patrones y alcance de acordes. Documentar entrevistas y validar registro, lectura y alternativas con trompetistas.
+- [x] **5** Implementar el prototipo en Si♭ de tres pistones y probar la migración localmente.
+- [ ] **Publicación de 5** Ensayar la migración en Supabase de prueba y completar la validación instrumental.
 - [ ] **6A** Elegir entre bienvenida pública independiente e integrada con autenticación. Definir el nombre y la imagen públicos y revisar inicio de sesión, registro, confirmación y recuperación en el flujo elegido.
 - [ ] **6B** Evaluar la necesidad de un dominio propio. Si se aprueba, definir la ventana de coexistencia y confirmar la configuración de Vercel, Supabase y Google antes del cambio.
 - [ ] **7** Decidir propiedad y salida de miembros, archivo o eliminación, tiempo de conservación, trabajo sin red, alcance de los avisos y permisos para adjuntos.
@@ -366,5 +384,6 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | 2026-12-30 | 2B · Italiano (`it-IT`) | Cinco idiomas disponibles en Configuración. Se verificaron las 653 claves y sus variables, la lectura del perfil, las fechas y los tres exportadores PDF con ambas notaciones. | Se conserva la preferencia por cuenta, independiente de la notación musical. |
 | 2026-12-30 | 4A · base `c92c888` | 228 pruebas superadas, lint y compilación correctos con aviso de tamaño de Vite. SQL y demo aislados. | Validar con bajista y ensayar la migración en Supabase antes de publicar. |
 | 2026-12-30 | 4B · sobre 4A local | 233 pruebas superadas, lint y compilación correctos. Persiste el aviso de tamaño de Vite. | Validar las dos migraciones en Supabase de prueba y el registro grave con bajista. |
+| 2026-12-30 | 5 · base `3b58736` | Prototipo de trompeta en Si♭. 237 pruebas, lint, compilación y PDF correctos. | Validar con trompetistas y ensayar SQL en Supabase de prueba. |
 
 **Documentación relacionada.** [Estructura](estructura.md) · [Pizarra](pizarra.md) · [Setlists](setlists.md) · [Digitaciones](digitaciones-arpegios.md) · [Multiusuario](multiusuario.md) · [Publicación](publicacion.md).

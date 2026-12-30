@@ -14,7 +14,7 @@ export function InstrumentoActivo() {
 }
 
 // La elección de un elemento nuevo no modifica el perfil ni los demás diagramas.
-export default function Instrumento({ datos, onChange, disabled }) {
+export default function Instrumento({ datos, onChange, disabled, soloDiapason }) {
   const contexto = useInstrumentoNuevo()
   const id = datos.contexto?.instrumento ?? 'guitarra'
   if (!onChange) return <p className="mb-3 text-xs text-butter-muted">{tr(instrumentos[id].nombre)}</p>
@@ -22,7 +22,7 @@ export default function Instrumento({ datos, onChange, disabled }) {
     {tr('Instrumento')}
     <select className="min-h-10 rounded-lg border border-borde bg-fondo px-3 text-butter"
       value={id} disabled={disabled} onChange={e => onChange(contexto(e.target.value))}>
-      {Object.values(instrumentos).map(ficha =>
+      {Object.values(instrumentos).filter(ficha => !soloDiapason || ficha.diapason).map(ficha =>
         <option key={ficha.id} value={ficha.id}>{tr(ficha.nombre)}</option>)}
     </select>
   </label>

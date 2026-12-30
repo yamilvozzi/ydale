@@ -1,3 +1,5 @@
+import TrompetaDiagrama from './TrompetaDiagrama'
+import { esTrompeta } from '../lib/instrumentos/registro'
 import { representacionDe } from '../lib/instrumentos/representacion'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
@@ -8,7 +10,16 @@ import { usePreferenciasDigitaciones } from '../context/preferenciasDigitaciones
 import { cifradoArpegio, obtenerMarcadoresArpegio } from '../lib/arpegios'
 import { crearCapaReferencia, nombreEscalaReferencia } from '../lib/referenciaArpegio'
 
-export default function ArpegioDiagrama({
+export default function ArpegioDiagrama(props) {
+  const original = props.arpegio
+  if (esTrompeta(original)) {
+    const datos = props.arpegioVisible ?? original
+    return <TrompetaDiagrama {...props} original={original} datos={datos} />
+  }
+  return <DiagramaCuerdas {...props} />
+}
+
+function DiagramaCuerdas({
   arpegio, arpegioVisible = arpegio, conPatrones = false, mostrarReferencia, onAlternarReferencia,
   patronesActivos, onPatrones, vistaGrafico, onVistaGrafico,
 }) {

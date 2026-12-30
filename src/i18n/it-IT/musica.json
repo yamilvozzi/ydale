@@ -168,5 +168,15 @@
   "Posición {{v0}}": "Posizione {{v0}}",
   "Digitaciones": "Diteggiature",
   "El bajo admite trastes del 1 al 20.": "I tasti del basso vanno da 1 a 20.",
-  "Bajo eléctrico": "Basso"
+  "Bajo eléctrico": "Basso",
+  "Trompeta en Si♭": "Tromba in Si♭",
+  "Acorde / Arpegio": "Accordo / Arpeggio",
+  "Concierto": "Suono reale",
+  "Escrita": "Suono scritto",
+  "Lectura": "Lettura",
+  "Registro": "Registro",
+  "Pistones": "Pistoni",
+  "Presionado": "Premuto",
+  "Cambiar digitación": "Cambia diteggiatura",
+  "Pistones 1–2–3 de arriba abajo · ● presionado · ○ libre · H armónico": "Pistoni 1–2–3 dall’alto in basso · ● premuto · ○ libero · H armonico"
 }

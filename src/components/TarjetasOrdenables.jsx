@@ -1,3 +1,4 @@
+import { esTrompeta } from '../lib/instrumentos/registro'
 import { tituloInstrumental } from '../lib/vistaGraficoDiapason'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
@@ -70,7 +71,7 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
           </button>
         )}
       </div>}
-      <h3 className="tarjeta-nombre" title={nombre}>{nombre}</h3>
+      <h3 className="tarjeta-nombre" title={nombre}>{esTrompeta(datos) ? tr('Trompeta en Si♭') : nombre}</h3>
       {esDiapason && <div className="tarjeta-editar-sector">{editar}{eliminar}</div>}
     </header>
     <div

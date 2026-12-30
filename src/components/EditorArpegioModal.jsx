@@ -1,3 +1,4 @@
+import { esTrompeta } from '../lib/instrumentos/registro'
 import Instrumento from './Instrumento'
 import { useInstrumentoNuevo } from '../hooks/useInstrumentoNuevo'
 import { tr } from '../i18n/index.js'
@@ -46,7 +47,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
         <fieldset disabled={guardando} className="min-w-0">
           <Instrumento datos={borrador} onChange={arpegio?.id ? null : contexto => setBorrador({ ...borrador, contexto })} />
           <div className="mb-4 grid gap-3 sm:mb-5 sm:gap-5 lg:grid-cols-[1fr_2fr]">
-            <SelectorTonica titulo={tr('Fundamental')} tonica={borrador.tonica}
+            <SelectorTonica concierto={esTrompeta(borrador)} titulo={tr('Fundamental')} tonica={borrador.tonica}
               onChange={tonica => setBorrador(actual => ({ ...actual, tonica }))} />
             <div role="group" aria-label={tr('Tipo de acorde')} className="grid min-w-0 gap-2">
               {grupos.map(({ nombre, opciones, columnas }) => (
@@ -87,7 +88,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
             </button>
             {referenciaActiva && (
               <div id={controlesReferencia} className="my-3 grid gap-3 sm:gap-5 lg:grid-cols-[1fr_2fr]">
-                <SelectorTonica titulo={tr('Tónica')} tonica={escala.tonica} enfocar={false}
+                <SelectorTonica concierto={esTrompeta(borrador)} titulo={tr('Tónica')} tonica={escala.tonica} enfocar={false}
                   onChange={tonica => setEscala(actual => ({ ...actual, tonica }))} />
                 <SelectorTipoEscala tipo={escala.tipo} onChange={tipo => setEscala(actual => ({ ...actual, tipo }))} />
               </div>
@@ -96,10 +97,10 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
           <div className="arpegio-vista-previa rounded-lg border border-borde bg-fondo/40 p-3 sm:p-5">
             <ArpegioDiagrama arpegio={vistaPrevia} mostrarReferencia={referenciaActiva} />
           </div>
-          <button ref={acceso} type="button" onClick={() => setPersonalizando(true)}
+          {!esTrompeta(borrador) && <button ref={acceso} type="button" onClick={() => setPersonalizando(true)}
             className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-butter-muted hover:text-butter focus-visible:outline-2 focus-visible:outline-butter">
             <Pencil size={14} aria-hidden="true" /> {tr('Personalizar digitaciones')}
-          </button>
+          </button>}
           {errorGuardado && <p role="alert" className="mt-4 text-sm text-butter-muted">{errorGuardado}</p>}
           <AccionesEditorDiapason onCerrar={onCerrar} guardando={guardando} />
         </fieldset>

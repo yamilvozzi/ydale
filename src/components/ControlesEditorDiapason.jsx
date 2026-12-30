@@ -1,20 +1,21 @@
+import { tonicaEnarmonica } from '../lib/teoria/notas'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import { Check } from 'lucide-react'
 import { claseDeNota } from '../lib/circuloQuintas'
 import { NOTAS, TIPOS_ESCALA } from '../lib/escalas'
 
-export function SelectorTonica({ titulo, tonica, onChange, enfocar = true }) {
+export function SelectorTonica({ titulo, tonica, onChange, enfocar = true, concierto = false }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-xs uppercase tracking-wide text-butter-muted">{titulo}</legend>
+      <legend className="mb-2 text-xs uppercase tracking-wide text-butter-muted">{titulo}{concierto && ' · ' + tr('Concierto')}</legend>
       <div className="grid grid-cols-6 gap-2">
         {NOTAS.map(nota => {
           const seleccionada = claseDeNota(tonica) === claseDeNota(nota)
-          const nombre = seleccionada ? tonica : nota
+          const nombre = seleccionada ? tonica : concierto ? tonicaEnarmonica(nota) ?? nota : nota
           return (
             <button key={nota} type="button" autoFocus={enfocar && seleccionada} aria-pressed={seleccionada}
-              onClick={() => onChange(nombre)}
+              onClick={() => onChange(concierto && seleccionada ? tonicaEnarmonica(nombre) ?? nombre : nombre)}
               className={`rounded-lg border px-2 py-2.5 text-sm transition-colors ${
                 seleccionada
                   ? 'border-teal bg-teal text-butter'

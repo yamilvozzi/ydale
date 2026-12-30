@@ -1,3 +1,5 @@
+import { vistaTrompeta } from './vistaTrompeta.js'
+import { esTrompeta } from './instrumentos/registro.js'
 import { cifrado } from './notacion.js'
 import { idioma, region, tr } from '../i18n/index.js'
 import { caracteresConPosicion, distribuirCarriles, versosConPosicion } from './anclasEstructura.js'
@@ -56,6 +58,10 @@ const estilos = `
   .fila-acordes > .diagrama { min-width: 0; flex: 0 0 calc((100% - 3mm) / 2) }
   .apaisado .fila-acordes > .diagrama { flex-basis: calc((100% - 6mm) / 3) }
   .diagrama svg { display: block; width: 100%; height: auto; overflow: visible }
+  .pistones { display: flex; justify-content: center; gap: 2mm; margin: 2mm 0 }
+  .pistones div { display: grid; justify-items: center; gap: 1mm; min-width: 13mm; font-size: 10pt }
+  .pistones i { border-radius: 50%; border: 1pt solid #222; width: 3.6mm; height: 3.6mm }
+  .pistones .presionado { border-width: 1.8mm }
   .diagrama-escala { margin-inline: auto }
   .apaisado .diagrama-escala { max-width: 230mm }
   .fila-acordes .diagrama svg { max-height: 44mm }
@@ -143,6 +149,18 @@ function marcador(x, y, { nota, etiquetaIntervalo, gradoDestacado, esTonica, esO
   return `<g class="${clase}"${grado}>${exterior}${punto}${etiqueta ? rotulo(x, y, etiqueta) : ''}${esBajo ? rotulo(x + 13, y - 7, 'B', 'bajo') : ''}</g>`
 }
 
+function diagramaTrompeta(datos, grafico, referencia) {
+  const { titulo, original, notas, leyenda, guia } = vistaTrompeta(datos, grafico, referencia)
+  const columnas = notas.map(n => {
+    const filas = n.pistones.map(p => '<i class="' + (p ? 'presionado' : 'libre') + '"></i>').join('')
+    return '<div><b>' + texto(n.principal) + '</b><small>' + texto(n.secundaria) + '</small>' +
+      filas + '<small>H' + n.parcial + '</small></div>'
+  })
+  return '<figure class="diagrama diagrama-escala"><h3>' + texto(tr('Trompeta en Si♭') + ' · ' + titulo + (original ? ' (' + original + ')' : '')) +
+    '</h3><div class="pistones">' + columnas.join('') + '</div><p class="referencia">' + texto(leyenda) +
+    '</p>' + (guia ? '<p class="referencia">' + texto(tr('Escala de referencia') + ' · ' + guia) + '</p>' : '') + '</figure>'
+}
+
 function diagramaEscala(escala, vista) {
   const resaltado = escala.resaltado ?? vista?.resaltado
   const chip = resaltado?.acordes.find(a => a.id === resaltado.seleccionado)
@@ -150,6 +168,7 @@ function diagramaEscala(escala, vista) {
   const visible = datosConGrafia(escala, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresEscalaConAcorde(visible.tonica, visible.tipo, acorde)
   const grafico = vistaGraficoActual(`${escala.tonica}:${escala.tipo}`, vista?.grafico)
+  if (esTrompeta(escala)) return diagramaTrompeta(visible, grafico)
   const adaptador = representacionDe(escala)
   const patrones = adaptador.patronesEscala(escala.tonica, escala.tipo, adaptador.diapason.completos)
   const vistaActual = vistaDiapason(adaptador, notas, grafico, patrones, grafico.patronesDestacados)
@@ -160,6 +179,7 @@ function diagramaArpegio(datos, vista, preferencias) {
   const arpegio = datosConGrafia(datos, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresArpegio(arpegio)
   const grafico = vistaGraficoActual(`${datos.tonica}:${datos.calidad}`, vista?.grafico)
+  if (esTrompeta(datos)) return diagramaTrompeta(arpegio, grafico, vista?.referenciaActiva)
   const composicion = [...notas.values()].map(marca => grafico.modo === 'Grados' ? marca.intervalo : cifrado(marca.nota)).join(' · ')
   const referenciaActiva = vista?.referenciaActiva && arpegio.escalaReferencia
   const seleccion = arpegio.escalaReferencia ? vista?.patrones ?? [] : grafico.patronesDestacados

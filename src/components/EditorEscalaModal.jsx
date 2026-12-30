@@ -1,3 +1,4 @@
+import { esTrompeta } from '../lib/instrumentos/registro'
 import Instrumento from './Instrumento'
 import { useInstrumentoNuevo } from '../hooks/useInstrumentoNuevo'
 import { tr } from '../i18n/index.js'
@@ -38,7 +39,7 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
 
         <Instrumento datos={borrador} disabled={guardando} onChange={escala ? null : contexto => setBorrador({ ...borrador, contexto })} />
         <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_2fr]">
-          <SelectorTonica titulo={tr('Tónica')} tonica={borrador.tonica}
+          <SelectorTonica concierto={esTrompeta(borrador)} titulo={tr('Tónica')} tonica={borrador.tonica}
             onChange={tonica => setBorrador({ ...borrador, tonica })} />
 
           <SelectorTipoEscala tipo={borrador.tipo} onChange={tipo => setBorrador({ ...borrador, tipo })} />

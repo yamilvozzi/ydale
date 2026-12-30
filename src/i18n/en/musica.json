@@ -168,5 +168,15 @@
   "Posición {{v0}}": "Position {{v0}}",
   "Digitaciones": "Fingerings",
   "El bajo admite trastes del 1 al 20.": "Bass frets must be between 1 and 20.",
-  "Bajo eléctrico": "Bass"
+  "Bajo eléctrico": "Bass",
+  "Trompeta en Si♭": "B♭ trumpet",
+  "Acorde / Arpegio": "Chord / Arpeggio",
+  "Concierto": "Concert pitch",
+  "Escrita": "Written pitch",
+  "Lectura": "Pitch display",
+  "Registro": "Register",
+  "Pistones": "Valves",
+  "Presionado": "Pressed",
+  "Cambiar digitación": "Change fingering",
+  "Pistones 1–2–3 de arriba abajo · ● presionado · ○ libre · H armónico": "Valves 1–2–3 from top to bottom · ● pressed · ○ open · H harmonic"
 }

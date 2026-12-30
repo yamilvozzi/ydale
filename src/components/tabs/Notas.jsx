@@ -1,3 +1,4 @@
+import { trompeta } from '../../lib/instrumentos/trompeta'
 import { cifrado } from '../../lib/notacion.js'
 import { tr } from '../../i18n/index.js'
 import { Plus, WandSparkles } from 'lucide-react'
@@ -17,7 +18,7 @@ import { useCuenta } from '../../context/cuenta'
 import { guardarNotasTema } from '../../lib/estructura'
 
 export default function Notas() {
-  const { cliente: supabase } = useCuenta()
+  const { cliente: supabase, activo } = useCuenta()
   const { tema, actualizarCampoLocal } = useOutletContext()
   const notas = leerNotas(notasActivas(tema))
   const { limpiarVista } = useContext(ContextoVistasDiapasones)
@@ -90,31 +91,33 @@ export default function Notas() {
       <section>
         <div role="group" aria-label={tr('Herramientas de acordes')} className="columna-encabezado mb-3 flex flex-wrap justify-center gap-2">
           <button type="button" onClick={() => { setError(''); setEditorArpegio({}) }} disabled={ocupado}
-            aria-label={tr('+ Arpegio')} className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
-            <Plus size={17} /> {tr('Arpegio')}
+            aria-label={activo === trompeta.id ? tr('Acorde / Arpegio') : tr('+ Arpegio')} className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
+            <Plus size={17} /> {activo === trompeta.id ? tr('Acorde / Arpegio') : tr('Arpegio')}
           </button>
           <button type="button" onClick={() => setModalBloque({ tipo: 'crear' })} disabled={ocupado}
             className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
             <Plus size={17} /> {tr('Bloque')}
           </button>
-          <button
-            type="button"
-            onClick={() => setGeneradorAbierto(true)}
-            disabled={ocupado}
-            className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
-          >
-            <WandSparkles size={17} />
-            {tr('Generador')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setEditor({})}
-            disabled={ocupado}
-            className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
-          >
-            <Plus size={17} />
-            {tr('Acorde')}
-          </button>
+          {activo !== trompeta.id && <>
+            <button
+              type="button"
+              onClick={() => setGeneradorAbierto(true)}
+              disabled={ocupado}
+              className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
+            >
+              <WandSparkles size={17} />
+              {tr('Generador')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditor({})}
+              disabled={ocupado}
+              className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
+            >
+              <Plus size={17} />
+              {tr('Acorde')}
+            </button>
+          </>}
         </div>
 
         {error && <p role="alert" className="mb-3 text-sm text-butter-muted">{error}</p>}

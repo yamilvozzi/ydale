@@ -23,7 +23,7 @@ export function preferenciasValidas(filas, usuario) {
   const datos = new Map()
   if (Array.isArray(filas)) for (const fila of filas) {
     const contexto = fila?.contexto
-    if (representacionDe({ contexto }) && filaValida(fila, usuario, contexto)) {
+    if (representacionDe({ contexto })?.digitaciones && filaValida(fila, usuario, contexto)) {
       datos.set(reglas(contexto).claveDigitacion(fila.calidad, fila.patron), fila)
     }
   }

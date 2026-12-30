@@ -1,3 +1,5 @@
+import TrompetaDiagrama from './TrompetaDiagrama'
+import { esTrompeta } from '../lib/instrumentos/registro'
 import { representacionDe } from '../lib/instrumentos/representacion'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
@@ -10,7 +12,16 @@ import { nombreAcordeResaltado } from '../lib/vistaGraficoDiapason'
 
 const resaltadoVacio = { acordes: [], seleccionado: null }
 
-export default function EscalaDiagrama({
+export default function EscalaDiagrama(props) {
+  const original = props.escala
+  if (esTrompeta(original)) {
+    const datos = { ...original, tonica: props.tonicaVisible ?? original.tonica }
+    return <TrompetaDiagrama {...props} original={original} datos={datos} />
+  }
+  return <DiagramaCuerdas {...props} />
+}
+
+function DiagramaCuerdas({
   escala, onResaltado, conPatrones = false, tonicaVisible = escala.tonica, vistaGrafico, onVistaGrafico,
 }) {
   const { tonica, tipo } = escala

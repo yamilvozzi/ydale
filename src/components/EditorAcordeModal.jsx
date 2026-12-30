@@ -72,7 +72,7 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
         </div>
 
         <fieldset disabled={guardando} className="min-w-0">
-        <Instrumento datos={borrador} disabled={guardando || borrador.posiciones.some(fila => fila.some(v => v !== 'vacio'))}
+        <Instrumento soloDiapason datos={borrador} disabled={guardando || borrador.posiciones.some(fila => fila.some(v => v !== 'vacio'))}
           onChange={acorde ? null : contexto => {
             cambiar(contexto)
             setBorrador({ ...borrador, contexto, posiciones: representacionDe({ contexto }).diapason.posicionesVacias(cantidad) })
