@@ -9,7 +9,7 @@ import { repositorioPizarras } from '../lib/proyectosPizarra'
 import { RUTA_CALLBACK, rutaDespuesDeAcceso } from '../lib/rutasAcceso'
 import { repositorioSetlists } from '../lib/setlists'
 import { autenticacion, claveSesion, clienteDeCuenta } from '../lib/supabaseClient'
-import PantallaAcceso, { botonAcceso, FormularioAcceso, MensajeAcceso } from './PantallaAcceso'
+import PantallaAcceso, { botonAcceso, CargaAcceso, FormularioAcceso, MensajeAcceso } from './PantallaAcceso'
 
 const claveRegreso = `${claveSesion}:regreso`
 const claveRecuperacion = `${claveSesion}:recuperacion`
@@ -84,14 +84,13 @@ function ComprobarCuenta({ cuenta, usuario, children }) {
   if (typeof resultado === 'boolean') {
     return <CuentaContext.Provider value={{ ...cuenta, perfil, guardarPerfil, propietarioLegado: resultado }}>{children}</CuentaContext.Provider>
   }
+  if (resultado === null) return <CargaAcceso mensaje={tr('Abriendo YDALE…')} />
   return <PantallaAcceso><div className="grid gap-3">
-    {resultado === 'error' ? <>
       <p role="alert" className="text-sm text-butter-muted">{tr('No se pudo comprobar el acceso a tus datos. Revisá la conexión e intentá de nuevo.')}</p>
       <button type="button" className={botonAcceso} onClick={() => { setResultado(null); setIntento(valor => valor + 1) }}>{tr('Reintentar')}</button>
       <button type="button" className="min-h-11 text-sm text-butter-muted underline"
         onClick={() => cuenta.cerrarSesion().catch(problema => setErrorSalida(problema.message))}>{tr('Cerrar sesión')}</button>
       {errorSalida && <p role="alert" className="text-sm text-butter-muted">{errorSalida}</p>}
-    </> : <p role="status" className="text-sm text-butter-muted">{tr('Abriendo YDALE…')}</p>}
   </div></PantallaAcceso>
 }
 
@@ -358,6 +357,9 @@ export default function Acceso({ children }) {
   }
 
   if (cuenta && !enCallback && !recuperando) return <ComprobarCuenta key={cuenta.clave} cuenta={cuenta} usuario={estado.sesion.user}>{children}</ComprobarCuenta>
+  if (autenticacion && !confirmacionCorreo && (enCallback || estado === undefined)) {
+    return <CargaAcceso mensaje={tr('Comprobando la sesión…')} />
+  }
   return <PantallaAcceso>
     {!autenticacion ? <MensajeAcceso aviso={{ error: true, mensaje: tr('Falta configurar la conexión de YDALE.') }} />
       : confirmacionCorreo ? <div className="grid gap-4">
@@ -367,8 +369,7 @@ export default function Acceso({ children }) {
           {ocupado ? tr('Verificando…') : enlace.tipo === 'recovery' ? tr('Continuar') : tr('Confirmar correo')}
         </button>
       </div>
-        : (enCallback || estado === undefined) ? <p role="status" className="text-sm text-butter-muted">{tr('Comprobando la sesión…')}</p>
-          : recuperando && contrasenaGuardada === sesionId ? <div className="grid gap-4">
+        : recuperando && contrasenaGuardada === sesionId ? <div className="grid gap-4">
             <h1 className="text-2xl">{tr('Contraseña actualizada')}</h1>
             <button type="button" className={botonAcceso} onClick={completarRecuperacion}>{tr('Entrar a YDALE')}</button>
           </div>

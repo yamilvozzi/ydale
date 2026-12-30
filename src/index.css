@@ -181,6 +181,16 @@ button.letra-acorde::before { content: ''; position: absolute; inset: -0.2rem -0
 button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 .letra-acorde-ausente { color: var(--color-butter-muted); }
 
+@media (prefers-reduced-motion: no-preference) {
+  .nota-carga {
+    animation: pulso-nota 1.2s ease-in-out infinite both;
+  }
+  @keyframes pulso-nota {
+    0%, 60%, 100% { opacity: .48; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-4px); }
+  }
+}
+
 /* Ventana apaisada sobre el original cuadrado: recorta el fondo sobrante,
    conserva las letras y reserva el espacio incluso antes de cargar la imagen. */
 .marca-logo {

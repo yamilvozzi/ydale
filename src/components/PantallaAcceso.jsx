@@ -24,6 +24,22 @@ const acciones = {
   nueva: 'Guardar contraseña',
 }
 
+export function CargaAcceso({ mensaje }) {
+  return <main className="grid min-h-dvh place-content-center gap-5 px-5 py-6">
+    <Logo />
+    <div role="status" className="flex justify-center gap-2 text-butter">
+      <span className="sr-only">{mensaje}</span>
+      {[0, 1, 2].map(indice => (
+        <svg key={indice} aria-hidden="true" className="nota-carga" width="14" height="21" viewBox="0 0 14 21"
+          style={{ animationDelay: `${indice * 150}ms` }}>
+          <ellipse cx="6" cy="16.5" rx="5" ry="3.3" transform="rotate(-24 6 16.5)" fill="currentColor" />
+          <path d="M10 15V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      ))}
+    </div>
+  </main>
+}
+
 export default function PantallaAcceso({ children }) {
   return <main className="grid min-h-dvh place-items-center px-5 py-6 sm:px-8 sm:py-10">
     <div className="grid w-full max-w-md gap-5 md:max-w-[59rem] md:grid-cols-[0.93fr_1.07fr] md:gap-0 md:overflow-hidden md:rounded-3xl md:border md:border-borde md:bg-superficie">
