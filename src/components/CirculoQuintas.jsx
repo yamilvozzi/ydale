@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import { sectoresCirculo, mostrarNota } from '../lib/circuloQuintas'
 
 const punto = (radio, angulo) => {
@@ -14,7 +16,7 @@ function sector(indice, interior, exterior) {
 export default function CirculoQuintas({ tonalidad, onSeleccionar }) {
   return (
     <div className="circulo-quintas">
-      <svg viewBox="0 0 640 640" className="circulo-quintas-svg" role="group" aria-label="Tonalidades mayores en el anillo exterior y menores en el interior">
+      <svg viewBox="0 0 640 640" className="circulo-quintas-svg" role="group" aria-label={tr('Tonalidades mayores en el anillo exterior y menores en el interior')}>
         {sectoresCirculo(tonalidad).map((item) => {
           const mayor = item.modo === 'mayor'
           const [x, y] = punto(mayor ? 276 : 208, item.indice * 30)
@@ -22,7 +24,7 @@ export default function CirculoQuintas({ tonalidad, onSeleccionar }) {
           return (
             <g key={`${item.indice}-${item.modo}`}
               role="button" tabIndex={0} aria-pressed={item.nivel === 'tonica'}
-              aria-label={`${mostrarNota(item.tonica)} ${item.modo}${item.grado ? `, ${item.grado}` : ''}`}
+              aria-label={`${cifrado(mostrarNota(item.tonica))} ${tr(item.modo)}${item.grado ? `, ${item.grado}` : ''}`}
               className={`circulo-sector circulo-modo-${item.modo} circulo-nivel-${item.nivel}`}
               onClick={seleccionar}
               onKeyDown={(evento) => {
@@ -30,22 +32,22 @@ export default function CirculoQuintas({ tonalidad, onSeleccionar }) {
               }}
             >
               <path d={sector(item.indice, mayor ? 245 : 176, mayor ? 310 : 241)} />
-              <text x={x} y={y - (item.grado || item.equivalente ? 8 : 0)} className="circulo-nota">{item.nombre}</text>
-              {item.equivalente && !item.grado && <text x={x} y={y + 15} className="circulo-equivalente">/ {item.equivalente}</text>}
+              <text x={x} y={y - (item.grado || item.equivalente ? 8 : 0)} className="circulo-nota">{cifrado(item.nombre)}</text>
+              {item.equivalente && !item.grado && <text x={x} y={y + 15} className="circulo-equivalente">/ {cifrado(item.equivalente)}</text>}
               {item.grado && <text x={x} y={y + 17} className="circulo-grado">{item.grado}</text>}
             </g>
           )
         })}
       </svg>
       <div className="circulo-centro" aria-live="polite" aria-atomic="true">
-        <h3>{mostrarNota(tonalidad.tonica)} <span>{tonalidad.modo === 'mayor' ? 'MAYOR' : 'MENOR'}</span></h3>
-        <p className="circulo-relativa">Relativa: <strong>{tonalidad.relativa}</strong></p>
-        <ol className="circulo-acordes" aria-label="Acordes diatónicos">
+        <h3>{cifrado(mostrarNota(tonalidad.tonica))} <span>{tonalidad.modo === 'mayor' ? tr('MAYOR') : tr('MENOR')}</span></h3>
+        <p className="circulo-relativa">{tr('Relativa:')} <strong>{cifrado(tonalidad.relativa)}</strong></p>
+        <ol className="circulo-acordes" aria-label={tr('Acordes diatónicos')}>
           {tonalidad.acordes.map((acorde) => <li key={acorde.grado} className={`circulo-modo-${acorde.modo} circulo-nivel-${acorde.nivel}`}>
-            <span>{acorde.grado}</span><strong>{acorde.nombre}</strong>
+            <span>{acorde.grado}</span><strong>{cifrado(acorde.nombre)}</strong>
           </li>)}
         </ol>
-        <p className="circulo-armadura">{tonalidad.descripcionArmadura}{tonalidad.modo === 'menor' && <span> · Menor natural</span>}</p>
+        <p className="circulo-armadura">{tonalidad.descripcionArmadura}{tonalidad.modo === 'menor' && <span> {tr('· Menor natural')}</span>}</p>
       </div>
     </div>
   )

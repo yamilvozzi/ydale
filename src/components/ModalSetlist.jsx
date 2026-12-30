@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useEffect, useId, useRef, useState } from 'react'
 import { mensajeErrorSetlists } from '../lib/setlists'
 
@@ -43,20 +44,20 @@ export default function ModalSetlist({ original, editando = false, onCerrar, onG
     onCancel={e => { e.preventDefault(); if (!bloqueo.current) onCerrar() }}
     className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto superficie-modal p-5">
     <form onSubmit={guardar} className="flex flex-col gap-4">
-      <h2 id={`${id}-titulo`} className="text-lg modal-titulo">{editando ? 'Editar setlist' : original ? 'Duplicar setlist' : 'Nuevo setlist'}</h2>
-      <label className="flex flex-col gap-1 text-xs text-butter-muted uppercase tracking-wide">Título
+      <h2 id={`${id}-titulo`} className="text-lg modal-titulo">{editando ? tr('Editar setlist') : original ? tr('Duplicar setlist') : tr('Nuevo setlist')}</h2>
+      <label className="flex flex-col gap-1 text-xs text-butter-muted uppercase tracking-wide">{tr('Título')}
         <input autoFocus required maxLength={200} value={title} onChange={e => setTitle(e.target.value)} className={campo} disabled={guardando} />
       </label>
-      <label className="flex flex-col gap-1 text-xs text-butter-muted uppercase tracking-wide">Fecha
+      <label className="flex flex-col gap-1 text-xs text-butter-muted uppercase tracking-wide">{tr('Fecha')}
         <input required type="date" value={date} onChange={e => setDate(e.target.value)} className={campo} disabled={guardando} />
       </label>
-      <label className="flex flex-col gap-1 text-xs text-butter-muted uppercase tracking-wide">Lugar (opcional)
+      <label className="flex flex-col gap-1 text-xs text-butter-muted uppercase tracking-wide">{tr('Lugar (opcional)')}
         <input maxLength={300} value={place} onChange={e => setPlace(e.target.value)} className={campo} disabled={guardando} />
       </label>
       {error && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
       <div className="flex gap-2 justify-end mt-2">
-        <button type="button" disabled={guardando} onClick={onCerrar} className="boton-secundario px-4 py-2">CANCELAR</button>
-        <button type="submit" disabled={guardando || !title.trim() || !date} className="px-4 py-2 rounded-lg bg-teal hover:bg-green text-butter disabled:opacity-50">{guardando ? 'Guardando…' : editando ? 'GUARDAR' : original ? 'DUPLICAR' : 'CREAR'}</button>
+        <button type="button" disabled={guardando} onClick={onCerrar} className="boton-secundario px-4 py-2">{tr('CANCELAR')}</button>
+        <button type="submit" disabled={guardando || !title.trim() || !date} className="px-4 py-2 rounded-lg bg-teal hover:bg-green text-butter disabled:opacity-50">{guardando ? tr('Guardando…') : editando ? tr('GUARDAR') : original ? tr('DUPLICAR') : tr('CREAR')}</button>
       </div>
     </form>
   </dialog>

@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 /** Reordena un grupo de la pizarra, conservando los lugares de los demás. */
 export function reordenarGrupo(elementos, tipo, ordenados) {
   const tipos = Array.isArray(tipo) ? tipo : [tipo]
@@ -5,7 +6,7 @@ export function reordenarGrupo(elementos, tipo, ordenados) {
   const originales = elementos.filter(pertenece)
   const porId = new Map(originales.map((elemento) => [elemento.datos.id, elemento]))
   if (ordenados.length !== originales.length || new Set(ordenados.map(({ id }) => id)).size !== originales.length ||
-      ordenados.some(({ id }) => !porId.has(id))) throw new Error('Orden inválido')
+      ordenados.some(({ id }) => !porId.has(id))) throw new Error(tr('Orden inválido'))
   let indice = 0
   return elementos.map(elemento => pertenece(elemento) ? porId.get(ordenados[indice++].id) : elemento)
 }
@@ -16,7 +17,7 @@ export async function guardarOrdenEscalas(cliente, temaId, escalas) {
   const { data, error } = await cliente.from('escalas').upsert(filas, { onConflict: 'id' }).select('id')
   if (error) throw error
   if (data?.length !== filas.length || filas.some(({ id }) => !data.some((fila) => fila.id === id))) {
-    throw new Error('No se pudo confirmar el orden de las escalas')
+    throw new Error(tr('No se pudo confirmar el orden de las escalas'))
   }
   return escalas.map((escala, orden) => ({ ...escala, orden }))
 }

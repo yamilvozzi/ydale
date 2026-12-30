@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { normalizarEscala, TIPOS_ESCALA } from './escalas.js'
 import { leerNotas, normalizarAcorde } from './notasConAcordes.js'
 import { interpretarAcorde } from './generadorAcordes.js'
@@ -14,7 +15,7 @@ function escalaDeReferencia(tema, opcional) {
     ?? (!nombreTipo && tonalidad ? tonalidad.calidad === 'm' ? 'menor' : 'mayor' : null)
   if (!tonalidad || !['', 'm'].includes(tonalidad.calidad) || tonalidad.bajo || !tipo) {
     if (opcional) return null
-    throw new Error('Esa referencia de tonalidad o escala no es compatible. Agregá un diagrama en la pestaña ESCALA del tema y volvé a intentar.')
+    throw new Error(tr('Esa referencia de tonalidad o escala no es compatible. Agregá un diagrama en la pestaña ESCALA del tema y volvé a intentar.'))
   }
   return normalizarEscala({ tonica: tonalidad.raiz.nombre, tipo })
 }
@@ -40,7 +41,7 @@ export async function leerMusicaTema(cliente, temaId) {
       .order('orden', { ascending: true }).order('created_at', { ascending: true }),
   ])
   if (tema.error || escalas.error || !tema.data || tema.data.id !== temaId || !Array.isArray(escalas.data)) {
-    throw new Error('No se pudo cargar la información musical del tema. Revisá la conexión e intentá de nuevo.')
+    throw new Error(tr('No se pudo cargar la información musical del tema. Revisá la conexión e intentá de nuevo.'))
   }
   return prepararMusicaTema(tema.data, escalas.data)
 }
@@ -52,6 +53,6 @@ export function copiarMusicaAPizarra(musica) {
     ...(musica.arpegios ?? []).map(arpegio => ({ tipo: 'arpegio', datos: normalizarArpegio({ ...arpegio, id: globalThis.crypto.randomUUID() }) })),
     ...musica.acordes.map(acorde => ({ tipo: 'acorde', datos: normalizarAcorde({ ...acorde, id: globalThis.crypto.randomUUID() }) })),
   ]
-  if (!elementos.length) throw new Error('Este tema no tiene diagramas para cargar.')
+  if (!elementos.length) throw new Error(tr('Este tema no tiene diagramas para cargar.'))
   return { version: 1, elementos }
 }

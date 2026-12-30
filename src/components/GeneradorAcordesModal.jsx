@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import Diapason from './Diapason'
@@ -15,8 +17,8 @@ function Selector({ titulo, opciones, valor, onChange, className = '', disabled 
       <legend className={`mb-1 text-xs uppercase tracking-wide text-butter-muted ${disabled ? 'opacity-40' : ''}`}>{titulo}</legend>
       <div className={`grid ${columnas} gap-1`}>
         {opciones.map((opcion) => (
-          <button key={opcion} type="button" disabled={disabled} aria-pressed={valor === opcion} onClick={() => onChange(opcion)} className={estiloSelector(valor === opcion)}>
-            {opcion}
+          <button key={tr(opcion)} type="button" disabled={disabled} aria-pressed={valor === opcion} onClick={() => onChange(opcion)} className={estiloSelector(valor === opcion)}>
+            {tr(opcion)}
           </button>
         ))}
       </div>
@@ -107,7 +109,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
 
   function seleccionar(opcion) {
     setAcorde(opcion)
-    setConsulta(opcion.nombre)
+    setConsulta(cifrado(opcion.nombre))
     setAbierto(false)
     setIndice(0)
     setPosicion(0)
@@ -142,20 +144,20 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
       className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-6xl overflow-y-auto superficie-modal p-4 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:p-6"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 id={`${id}-titulo`} className="text-lg modal-titulo">Generador de acordes</h2>
-        <button type="button" onClick={onCerrar} disabled={guardando} aria-label="Cerrar generador de acordes" className="rounded-lg p-2 text-butter-muted hover:bg-fondo hover:text-butter"><X size={20} /></button>
+        <h2 id={`${id}-titulo`} className="text-lg modal-titulo">{tr('Generador de acordes')}</h2>
+        <button type="button" onClick={onCerrar} disabled={guardando} aria-label={tr('Cerrar generador de acordes')} className="rounded-lg p-2 text-butter-muted hover:bg-fondo hover:text-butter"><X size={20} /></button>
       </div>
 
       <fieldset disabled={guardando} className="mb-3 grid min-w-0 grid-cols-[minmax(0,1fr)_10.25rem] items-start gap-3 lg:grid-cols-[minmax(9rem,1fr)_10.5rem_minmax(17rem,1.75fr)_10.5rem] lg:gap-x-5">
         <div className="min-w-0">
-          <label htmlFor={`${id}-busqueda`} className="mb-1 block text-xs uppercase tracking-wide text-butter-muted">ACORDE</label>
+          <label htmlFor={`${id}-busqueda`} className="mb-1 block text-xs uppercase tracking-wide text-butter-muted">{tr('ACORDE')}</label>
           <div ref={buscador} className="relative" onKeyDown={manejarTecla}>
             <div className="relative">
               <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-butter-muted" />
               <input
                 id={`${id}-busqueda`}
                 role="combobox"
-                aria-label="Buscar acorde"
+                aria-label={tr('Buscar acorde')}
                 aria-autocomplete="list"
                 aria-expanded={abierto}
                 aria-controls={`${id}-lista`}
@@ -163,7 +165,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
                 autoComplete="off"
                 spellCheck={false}
                 value={consulta}
-                placeholder="Acorde"
+                placeholder={tr('Acorde')}
                 onFocus={() => setAbierto(true)}
                 onClick={() => setAbierto(true)}
                 onChange={(evento) => { setConsulta(evento.target.value); setAcorde(null); setIndice(0); setPosicion(0); setAbierto(true) }}
@@ -172,7 +174,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
             </div>
             {abierto && (
               <div className="absolute left-0 top-full z-20 mt-1 w-52 overflow-hidden rounded-lg border border-borde bg-superficie shadow-xl">
-                <ul ref={lista} id={`${id}-lista`} role="listbox" aria-label="Acordes" className="max-h-52 overflow-y-auto overscroll-contain p-1">
+                <ul ref={lista} id={`${id}-lista`} role="listbox" aria-label={tr('Acordes')} className="max-h-52 overflow-y-auto overscroll-contain p-1">
                   {opciones.map((opcion, i) => (
                     <li
                       key={opcion.nombre}
@@ -193,28 +195,28 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
                       }}
                       onClick={() => seleccionar(opcion)}
                       className={`cursor-pointer rounded-md px-3 py-2 text-sm hover:bg-teal ${i === indice ? 'bg-teal text-butter' : 'text-butter-muted'}`}
-                    >{opcion.nombre}</li>
+                    >{cifrado(opcion.nombre)}</li>
                   ))}
                 </ul>
-                {opciones.length === 0 && <p role="status" className="px-3 py-2 text-sm text-butter-muted">No hay resultados.</p>}
+                {opciones.length === 0 && <p role="status" className="px-3 py-2 text-sm text-butter-muted">{tr('No hay resultados.')}</p>}
               </div>
             )}
           </div>
         </div>
         <div className="grid gap-1 pt-5">
-          <Interruptor etiqueta="ACORDE COMPLETO" activo={completo} onChange={() => cambiarFiltro(setCompleto, !completo)} className="w-full whitespace-nowrap" />
-          <Interruptor etiqueta="BAJO" activo={bajoActivo} disabled={completo || Boolean(interpretado?.bajo)} onChange={() => cambiarFiltro(setBajo, !bajo)} className="w-full" />
+          <Interruptor etiqueta={tr('ACORDE COMPLETO')} activo={completo} onChange={() => cambiarFiltro(setCompleto, !completo)} className="w-full whitespace-nowrap" />
+          <Interruptor etiqueta={tr('BAJO')} activo={bajoActivo} disabled={completo || Boolean(interpretado?.bajo)} onChange={() => cambiarFiltro(setBajo, !bajo)} className="w-full" />
         </div>
-        <Selector className="col-span-2 lg:col-span-1" titulo="CUERDAS" disabled={completo}
+        <Selector className="col-span-2 lg:col-span-1" titulo={tr('CUERDAS')} disabled={completo}
           opciones={['AUTO', '1–2–3', '2–3–4', '3–4–5', '4–5–6', '1–2–3–4', '2–3–4–5', '3–4–5–6']}
           valor={cuerdas} onChange={(valor) => cambiarFiltro(setCuerdas, valor)} />
-        <Selector className="col-span-2 lg:col-span-1" columnas="grid-cols-4 lg:grid-cols-2" titulo="ZONA" opciones={['ABIERTA', 'MEDIA', 'AGUDA', 'TODAS']} valor={zona} onChange={(valor) => cambiarFiltro(setZona, valor)} />
+        <Selector className="col-span-2 lg:col-span-1" columnas="grid-cols-4 lg:grid-cols-2" titulo={tr('ZONA')} opciones={['ABIERTA', 'MEDIA', 'AGUDA', 'TODAS']} valor={zona} onChange={(valor) => cambiarFiltro(setZona, valor)} />
       </fieldset>
 
       <div className="rounded-lg border border-borde bg-fondo/40 p-3 sm:p-5">
-        <div ref={diapasón} className="overflow-x-auto pb-2 pt-3" tabIndex={0} role="region" aria-label="Diapasón de la propuesta">
+        <div ref={diapasón} className="overflow-x-auto pb-2 pt-3" tabIndex={0} role="region" aria-label={tr('Diapasón de la propuesta')}>
           <Diapason
-            etiqueta={interpretado ? `Diapasón de ${interpretado.nombre}` : completo ? 'Diapasón para acordes completos' : 'Diapasón para posiciones de tres y cuatro cuerdas'}
+            etiqueta={interpretado ? tr('Diapasón de {{v0}}', { v0: cifrado(interpretado.nombre) }) : completo ? tr('Diapasón para acordes completos') : tr('Diapasón para posiciones de tres y cuatro cuerdas')}
             obtenerMarcador={(cuerda, traste) => {
               if (!propuesta) return null
               if (propuesta.bajo?.cuerda === cuerda && propuesta.bajo.traste === traste) return propuesta.bajo
@@ -223,21 +225,21 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
             }}
           />
         </div>
-        {consulta.trim() && !interpretado && <p role="status" className="mt-2 text-center text-sm text-butter-muted">No se reconoce ese acorde. Revisá el nombre.</p>}
-        {interpretado && !propuesta && <p role="status" className="mt-2 text-center text-sm text-butter-muted">{completo ? 'No hay posiciones para esta zona.' : 'No hay posiciones con estos filtros.'}</p>}
-        {propuesta?.opcional && <p className="mt-2 text-center text-xs text-butter-muted">Círculo sin relleno: tónica opcional.</p>}
-        {propuesta?.omitidas?.length > 0 && <p className="mt-2 text-center text-xs text-butter-muted">Grados omitidos: {propuesta.omitidas.map(nota => `${nota.nombre} (${nota.grado + 1}ª)`).join(', ')}.</p>}
+        {consulta.trim() && !interpretado && <p role="status" className="mt-2 text-center text-sm text-butter-muted">{tr('No se reconoce ese acorde. Revisá el nombre.')}</p>}
+        {interpretado && !propuesta && <p role="status" className="mt-2 text-center text-sm text-butter-muted">{completo ? tr('No hay posiciones para esta zona.') : tr('No hay posiciones con estos filtros.')}</p>}
+        {propuesta?.opcional && <p className="mt-2 text-center text-xs text-butter-muted">{tr('Círculo sin relleno: tónica opcional.')}</p>}
+        {propuesta?.omitidas?.length > 0 && <p className="mt-2 text-center text-xs text-butter-muted">{tr('Grados omitidos:')} {propuesta.omitidas.map(nota => `${cifrado(nota.nombre)} (${nota.grado + 1}ª)`).join(', ')}.</p>}
       </div>
       {errorGuardado && <p role="alert" className="mt-4 text-sm text-butter-muted">{errorGuardado}</p>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
         <div className="flex items-center gap-1 sm:gap-2">
-          <button type="button" disabled={guardando || !propuesta || posicion === 0} onClick={() => setPosicion((actual) => actual - 1)} aria-label="Posición anterior" className="rounded-lg border border-borde p-1.5 text-butter-muted hover:bg-fondo disabled:opacity-40 sm:p-2"><ChevronLeft size={20} /></button>
-          <span aria-live="polite" aria-atomic="true" aria-label={`Posición ${propuesta ? posicion + 1 : 0} de ${propuestas.length}`} className="min-w-10 text-center text-sm tabular-nums text-butter-muted sm:min-w-12">{propuesta ? posicion + 1 : 0} / {propuestas.length}</span>
-          <button type="button" disabled={guardando || !propuesta || posicion === propuestas.length - 1} onClick={() => setPosicion((actual) => actual + 1)} aria-label="Posición siguiente" className="rounded-lg border border-borde p-1.5 text-butter-muted hover:bg-fondo disabled:opacity-40 sm:p-2"><ChevronRight size={20} /></button>
+          <button type="button" disabled={guardando || !propuesta || posicion === 0} onClick={() => setPosicion((actual) => actual - 1)} aria-label={tr('Posición anterior')} className="rounded-lg border border-borde p-1.5 text-butter-muted hover:bg-fondo disabled:opacity-40 sm:p-2"><ChevronLeft size={20} /></button>
+          <span aria-live="polite" aria-atomic="true" aria-label={tr('Posición {{v0}} de {{v1}}', { v0: propuesta ? posicion + 1 : 0, v1: propuestas.length })} className="min-w-10 text-center text-sm tabular-nums text-butter-muted sm:min-w-12">{propuesta ? posicion + 1 : 0} / {propuestas.length}</span>
+          <button type="button" disabled={guardando || !propuesta || posicion === propuestas.length - 1} onClick={() => setPosicion((actual) => actual + 1)} aria-label={tr('Posición siguiente')} className="rounded-lg border border-borde p-1.5 text-butter-muted hover:bg-fondo disabled:opacity-40 sm:p-2"><ChevronRight size={20} /></button>
         </div>
         <div className="ml-auto flex gap-1 sm:gap-2">
-          <button type="button" disabled={guardando || !propuesta || !onEditar} onClick={() => onEditar(propuestaAEditable(interpretado, propuesta))} className="rounded-lg border border-borde px-2 py-2.5 text-xs text-butter-muted hover:bg-fondo disabled:opacity-40 sm:px-3">EDITAR</button>
-          <button type="button" disabled={guardando || !propuesta || !onElegir} onClick={() => onElegir(propuestaAEditable(interpretado, propuesta))} className="rounded-lg bg-teal px-2 py-2.5 text-xs text-butter hover:bg-green disabled:opacity-40 sm:px-4">{guardando ? 'GUARDANDO…' : 'AGREGAR'}</button>
+          <button type="button" disabled={guardando || !propuesta || !onEditar} onClick={() => onEditar(propuestaAEditable(interpretado, propuesta))} className="rounded-lg border border-borde px-2 py-2.5 text-xs text-butter-muted hover:bg-fondo disabled:opacity-40 sm:px-3">{tr('EDITAR')}</button>
+          <button type="button" disabled={guardando || !propuesta || !onElegir} onClick={() => onElegir(propuestaAEditable(interpretado, propuesta))} className="rounded-lg bg-teal px-2 py-2.5 text-xs text-butter hover:bg-green disabled:opacity-40 sm:px-4">{guardando ? tr('GUARDANDO…') : tr('AGREGAR')}</button>
         </div>
       </div>
     </dialog>

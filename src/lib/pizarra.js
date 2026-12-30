@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { normalizarEscala } from './escalas.js'
 import { normalizarAcorde } from './notasConAcordes.js'
 import { normalizarArpegio } from './arpegios.js'
@@ -30,10 +31,10 @@ function transponerElemento({ tipo, datos }, semitonos) {
 }
 
 export function transponerPizarra(pizarra, semitonos) {
-  if (!Number.isSafeInteger(semitonos)) throw new Error('La transposición debe ser un número entero de semitonos.')
+  if (!Number.isSafeInteger(semitonos)) throw new Error(tr('La transposición debe ser un número entero de semitonos.'))
   if (!semitonos || !pizarra.elementos.length) return pizarra
   const desplazamiento = desplazamientoPizarra(pizarra) + semitonos
-  if (!Number.isSafeInteger(desplazamiento)) throw new Error('El desplazamiento de la pizarra es demasiado grande.')
+  if (!Number.isSafeInteger(desplazamiento)) throw new Error(tr('El desplazamiento de la pizarra es demasiado grande.'))
   const { desplazamiento: _anterior, ...datos } = pizarra
   return { ...datos, ...(desplazamiento ? { desplazamiento } : {}), elementos: pizarra.elementos.map(elemento => ({
     ...elemento,
@@ -69,8 +70,8 @@ function normalizarElemento(tipo, datos) {
 }
 
 export function normalizarPizarra(datos) {
-  if (datos?.version !== 1 || !Array.isArray(datos.elementos)) throw new Error('Formato de pizarra inválido')
-  if (datos.desplazamiento !== undefined && !Number.isSafeInteger(datos.desplazamiento)) throw new Error('Desplazamiento de pizarra inválido')
+  if (datos?.version !== 1 || !Array.isArray(datos.elementos)) throw new Error(tr('Formato de pizarra inválido'))
+  if (datos.desplazamiento !== undefined && !Number.isSafeInteger(datos.desplazamiento)) throw new Error(tr('Desplazamiento de pizarra inválido'))
   const ids = new Set()
   return {
     version: 1,
@@ -78,7 +79,7 @@ export function normalizarPizarra(datos) {
     elementos: datos.elementos.map((elemento) => {
       if (!elemento || !tiposPizarra.has(elemento.tipo) || !elemento.datos ||
           typeof elemento.datos.id !== 'string' || !elemento.datos.id || ids.has(elemento.datos.id)) {
-        throw new Error('Elemento de pizarra inválido')
+        throw new Error(tr('Elemento de pizarra inválido'))
       }
       ids.add(elemento.datos.id)
       return { tipo: elemento.tipo, datos: normalizarElemento(elemento.tipo, elemento.datos) }

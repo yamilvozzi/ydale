@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 const CONTROLADORES = new WeakMap()
 const TABLAS = new Set(['temas', 'escalas', 'setlists', 'pizarras'])
 const RPC_LECTURA = new Set(['ydale_get_setlist', 'ydale_es_propietario_legado'])
@@ -68,8 +69,8 @@ export function fetchDeCuenta({
     }
     let respuesta
     try {
-      if (!online()) throw new Error('Sin conexión')
-      if (!await comprobarWorker()) throw new Error('Actualizá YDALE para acceder a los datos')
+      if (!online()) throw new Error(tr('Sin conexión'))
+      if (!await comprobarWorker()) throw new Error(tr('Actualizá YDALE para acceder a los datos'))
       comprobarCuenta()
       const control = clave ? new AbortController() : null
       const cancelar = () => control?.abort(init.signal.reason)

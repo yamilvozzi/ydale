@@ -1,3 +1,5 @@
+import { cifrado } from '../../lib/notacion.js'
+import { tr } from '../../i18n/index.js'
 import { Plus } from 'lucide-react'
 import { useContext, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
@@ -28,14 +30,14 @@ export default function Escala() {
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4">
         <div className="columna-encabezado flex justify-end">
-          <BotonAccionEncabezado icono={Plus} etiqueta="Agregar escala" onClick={() => setEditor({})} disabled={guardando} />
+          <BotonAccionEncabezado icono={Plus} etiqueta={tr('Agregar escala')} onClick={() => setEditor({})} disabled={guardando} />
         </div>
 
         {cargando ? (
-          <p className="text-butter-muted">Cargando…</p>
+          <p className="text-butter-muted">{tr('Cargando…')}</p>
         ) : error ? (
           <p className="rounded-lg border border-borde bg-superficie p-4 text-sm text-butter-muted">
-            No se pudieron cargar las escalas. Revisá la conexión e intentá de nuevo.
+            {tr('No se pudieron cargar las escalas. Revisá la conexión e intentá de nuevo.')}
           </p>
         ) : escalas.length > 0 ? (
           <TarjetasOrdenables
@@ -47,12 +49,12 @@ export default function Escala() {
             onEliminar={setEscalaAEliminar}
           />
         ) : (
-          <p className="text-sm italic text-butter-muted">Todavía no hay escalas cargadas.</p>
+          <p className="text-sm italic text-butter-muted">{tr('Todavía no hay escalas cargadas.')}</p>
         )}
       </section>
 
       {escalaAEliminar && <ConfirmarEliminacionModal
-        mensaje={`¿Eliminar la escala ${escalaAEliminar.tonica} ${etiquetaTipo(escalaAEliminar.tipo)}?`}
+        mensaje={tr('¿Eliminar la escala {{v0}} {{v1}}?', { v0: cifrado(escalaAEliminar.tonica), v1: tr(etiquetaTipo(escalaAEliminar.tipo)) })}
         onCancelar={() => setEscalaAEliminar(null)}
         onConfirmar={async () => {
           if (!await eliminarEscala(escalaAEliminar)) return false

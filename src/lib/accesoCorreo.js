@@ -1,12 +1,13 @@
+import { tr } from '../i18n/index.js'
 export const MINIMO_CONTRASENA = 8
 
 export function validarAcceso(modo, { email, password }) {
   if (modo !== 'nueva' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) {
-    return { campo: 'email', mensaje: 'Ingresá un correo electrónico válido.' }
+    return { campo: 'email', mensaje: tr('Ingresá un correo electrónico válido.') }
   }
-  if (modo === 'entrar' && !password) return { campo: 'password', mensaje: 'Ingresá tu contraseña.' }
+  if (modo === 'entrar' && !password) return { campo: 'password', mensaje: tr('Ingresá tu contraseña.') }
   if (['registro', 'nueva'].includes(modo) && [...password].length < MINIMO_CONTRASENA) {
-    return { campo: 'password', mensaje: `La contraseña debe tener al menos ${MINIMO_CONTRASENA} caracteres.` }
+    return { campo: 'password', mensaje: tr('La contraseña debe tener al menos {{v0}} caracteres.', { v0: MINIMO_CONTRASENA }) }
   }
   return null
 }

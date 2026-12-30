@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useState } from 'react'
 import { useCuenta } from '../context/cuenta'
 import { actualizarTema } from '../lib/actualizarTema'
@@ -31,7 +32,7 @@ export function useCampoEditable({ temaId, campo, valor, onGuardado, serializarA
       onGuardado(valorAGuardar)
       setEditando(false)
     } catch {
-      alert('No se pudo guardar. Revisá la conexión e intentá de nuevo.')
+      alert(tr('No se pudo guardar. Revisá la conexión e intentá de nuevo.'))
     } finally {
       setGuardando(false)
       onGuardandoChange?.(false)

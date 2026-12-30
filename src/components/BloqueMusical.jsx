@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useState } from 'react'
 import { useDndContext, useDraggable, useDroppable } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
@@ -14,7 +15,7 @@ export default function BloqueMusical({ bloque, acordes, subir, bajar, cambiarCo
   const [modal, setModal] = useState(null)
   const compases = seccionesBloque(bloque)
   const libre = bloque.tipo === 'libre'
-  const nombre = bloque.titulo || 'bloque musical'
+  const nombre = bloque.titulo || tr('bloque musical')
   const id = `bloque:${bloque.id}`
   const data = { tipo: 'bloque', nombre, bloqueId: bloque.id, columna: columnaBloque(bloque) }
   const { collisions } = useDndContext()
@@ -37,19 +38,19 @@ export default function BloqueMusical({ bloque, acordes, subir, bajar, cambiarCo
   const moverEnCompas = paso => editarCompas(acordesCompas => arrayMove(acordesCompas, indiceAcorde, indiceAcorde + paso))
 
   const acciones = [
-    { texto: 'Editar bloque', ejecutar: () => setModal({ tipo: 'editar' }) },
-    { texto: 'Duplicar bloque', ejecutar: () => onGuardar(conSeccionesBloque({ ...bloque, id: undefined },
+    { texto: tr('Editar bloque'), ejecutar: () => setModal({ tipo: 'editar' }) },
+    { texto: tr('Duplicar bloque'), ejecutar: () => onGuardar(conSeccionesBloque({ ...bloque, id: undefined },
       compases.map(lista => lista.map(entrada => ({ ...entrada, id: globalThis.crypto.randomUUID() }))),
     )) },
     ...(!libre ? [{
-      texto: 'Agregar compás', disabled: compases.length >= MAX_COMPASES,
+      texto: tr('Agregar compás'), disabled: compases.length >= MAX_COMPASES,
       ejecutar: () => guardarSecciones([...compases, []]),
     }] : []),
-    { texto: 'Mover arriba', disabled: !subir, ejecutar: subir },
-    { texto: 'Mover abajo', disabled: !bajar, ejecutar: bajar },
-    { texto: `Mover a la ${otraColumna}`, ejecutar: cambiarColumna },
-    { texto: 'Vaciar bloque', disabled: compases.every(compas => !compas.length), ejecutar: () => setModal({ tipo: 'vaciar' }) },
-    { texto: 'Eliminar bloque', ejecutar: () => setModal({ tipo: 'eliminar' }) },
+    { texto: tr('Mover arriba'), disabled: !subir, ejecutar: subir },
+    { texto: tr('Mover abajo'), disabled: !bajar, ejecutar: bajar },
+    { texto: tr('Mover a la {{v0}}', { v0: tr(otraColumna) }), ejecutar: cambiarColumna },
+    { texto: tr('Vaciar bloque'), disabled: compases.every(compas => !compas.length), ejecutar: () => setModal({ tipo: 'vaciar' }) },
+    { texto: tr('Eliminar bloque'), ejecutar: () => setModal({ tipo: 'eliminar' }) },
   ]
 
   return <article ref={ref} className="tarjeta-musical tarjeta-bloque" data-insercion={insercion} data-arrastrando={isDragging || undefined}>
@@ -73,9 +74,9 @@ export default function BloqueMusical({ bloque, acordes, subir, bajar, cambiarCo
       onQuitar={() => editarCompas(quitarEntrada)}
     />}
     {(modal?.tipo === 'vaciar' || modal?.tipo === 'eliminar') && <ConfirmarEliminacionModal
-      titulo={modal.tipo === 'vaciar' ? '¿Vaciar bloque?' : '¿Eliminar bloque?'}
-      mensaje={modal.tipo === 'vaciar' ? 'Se borra el contenido del bloque. Los acordes sueltos quedan igual.' : 'Se borra el bloque con su contenido. Los acordes sueltos quedan igual.'}
-      etiquetaConfirmar={modal.tipo === 'vaciar' ? 'VACIAR' : 'ELIMINAR'}
+      titulo={modal.tipo === 'vaciar' ? tr('¿Vaciar bloque?') : tr('¿Eliminar bloque?')}
+      mensaje={modal.tipo === 'vaciar' ? tr('Se borra el contenido del bloque. Los acordes sueltos quedan igual.') : tr('Se borra el bloque con su contenido. Los acordes sueltos quedan igual.')}
+      etiquetaConfirmar={modal.tipo === 'vaciar' ? tr('VACIAR') : tr('ELIMINAR')}
       onCancelar={cerrar}
       onConfirmar={modal.tipo === 'vaciar' ? () => guardarSecciones(compases.map(() => [])) : onEliminar}
     />}

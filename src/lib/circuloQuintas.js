@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 // La armadura permite escribir cada grado con su letra correcta, incluso
 // E♯ en F♯ mayor o C♭ en G♭ mayor, sin cambiar la lógica del editor de escalas.
 export const TONALIDADES_CIRCULO = [
@@ -46,7 +47,7 @@ export function calcularTonalidad(tonica, modo) {
   return {
     tonica, modo, armadura, acordes,
     relativa: nombreAcorde(notas[modo === 'mayor' ? 5 : 2], modo === 'mayor' ? 'menor' : 'mayor'),
-    descripcionArmadura: armadura === 0 ? 'Sin alteraciones' : `${Math.abs(armadura)}${armadura < 0 ? '♭' : '♯'}`,
+    descripcionArmadura: armadura === 0 ? tr('Sin alteraciones') : `${Math.abs(armadura)}${armadura < 0 ? '♭' : '♯'}`,
   }
 }
 

@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import MarcadorNota from './MarcadorNota'
 import LineasDiapason from './LineasDiapason'
 import { AFINACION, notaEnTraste } from '../lib/escalas'
@@ -99,18 +101,18 @@ export default function AcordeDiagrama({
 
   return (
     <div className={`${compacto ? 'pb-3' : 'mx-auto pb-4'} ${medidas.nota} min-w-0 max-w-full`}
-      style={{ width: `${ancho}rem` }} aria-label={`Diagrama de ${acorde.nombre || 'acorde'}`}>
+      style={{ width: `${ancho}rem` }} aria-label={tr('Diagrama de {{v0}}', { v0: cifrado(acorde.nombre) || tr('acorde') })}>
       <div className="grid items-end" style={{ gridTemplateColumns: grilla }}>
         <div />
         {vista.trastes.map((traste, indice) =>
           editable ? (
             <label key={indice} className="flex min-w-0 justify-center px-px pb-6">
-              <span className="sr-only">Número del traste {indice + 1}</span>
+              <span className="sr-only">{tr('Número del traste')} {indice + 1}</span>
               <input
                 value={traste}
                 onChange={e => onChange(numerarTrasteAcorde(acorde, indice, e.target.value))}
                 inputMode="numeric"
-                aria-label={`Número del traste ${indice + 1}`}
+                aria-label={tr('Número del traste {{v0}}', { v0: indice + 1 })}
                 className="w-full min-w-0 max-w-12 rounded border border-borde bg-fondo px-0.5 py-1.5 text-center text-base font-semibold tabular-nums text-butter focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
               />
             </label>
@@ -139,13 +141,13 @@ export default function AcordeDiagrama({
                     <button
                       type="button"
                       onClick={() => ciclarMarcador(cuerda)}
-                      aria-label={`Cuerda ${cuerda + 1}, al aire: ${marcador.estado}${tonicaAbierta ? ', tónica' : ''}${opcionalAbierta ? ', opcional' : ''}`}
+                      aria-label={tr('Cuerda {{v0}}, al aire: {{v1}}{{v2}}{{v3}}', { v0: cuerda + 1, v1: tr(marcador.estado), v2: tonicaAbierta ? tr(', tónica') : '', v3: opcionalAbierta ? tr(', opcional') : '' })}
                       className={`diagrama-marcador ${medidas.marcador} rounded-full font-semibold text-butter hover:bg-superficie focus:outline-none focus:ring-2 focus:ring-teal`}
                     >
                       {contenidoAbierto}
                     </button>
                   ) : (
-                    <span aria-label={opcionalAbierta ? 'Nota al aire opcional' : undefined} className={`diagrama-marcador font-semibold text-butter ${medidas.marcador}`}>
+                    <span aria-label={opcionalAbierta ? tr('Nota al aire opcional') : undefined} className={`diagrama-marcador font-semibold text-butter ${medidas.marcador}`}>
                       {contenidoAbierto}
                     </span>
                   )
@@ -162,13 +164,13 @@ export default function AcordeDiagrama({
                 const marca = estado === 'presionada' && <MarcadorNota nota={nota} esTonica={esTonica} esOpcional={esOpcional} />
                 return (
                   <div key={columnaVisual} className={`relative ${altoFila}`}
-                    aria-label={!editable && esOpcional ? `Nota ${nota || ''} opcional` : undefined}>
+                    aria-label={!editable && esOpcional ? tr('Nota {{v0}} opcional', { v0: cifrado(nota) || '' }) : undefined}>
                     <LineasDiapason traste cejuela={columnaVisual === 0} />
                     {editable ? (
                       <button
                         type="button"
                         onClick={() => ciclarCelda(cuerda, traste)}
-                        aria-label={`Cuerda ${cuerda + 1}, traste ${numero || `sin definir (${traste + 1})`}: ${estado}${esTonica ? ', tónica' : ''}${esBajo ? ', bajo' : ''}${esOpcional ? ', opcional' : ''}`}
+                        aria-label={tr('Cuerda {{v0}}, traste {{v1}}: {{v2}}{{v3}}{{v4}}{{v5}}', { v0: cuerda + 1, v1: numero || tr('sin definir ({{v0}})', { v0: traste + 1 }), v2: tr(estado), v3: esTonica ? tr(', tónica') : '', v4: esBajo ? tr(', bajo') : '', v5: esOpcional ? tr(', opcional') : '' })}
                         className={`acorde-celda absolute inset-x-0 top-0 ${medidas.altoCuerda} -translate-y-1/2 ${modoTonica && estado !== 'presionada' ? 'cursor-not-allowed opacity-60' : 'hover:bg-superficie/40'} focus:z-10 focus:outline-none focus:ring-2 focus:ring-teal`}
                       >
                         {marca}

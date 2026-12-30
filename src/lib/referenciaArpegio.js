@@ -1,3 +1,5 @@
+import { cifrado } from './notacion.js'
+import { tr } from '../i18n/index.js'
 import { ventanasCagedArpegio } from './cagedArpegios.js'
 import { CANTIDAD_TRASTES, obtenerMarcadoresEscala } from './escalas.js'
 
@@ -14,7 +16,7 @@ const nombresEscala = {
   blues: 'blues menor',
 }
 
-export const nombreEscalaReferencia = ({ tonica, tipo }) => `${tonica} ${nombresEscala[tipo]}`
+export const nombreEscalaReferencia = ({ tonica, tipo }) => `${cifrado(tonica)} ${tr(nombresEscala[tipo])}`
 
 export function crearCapaReferencia(arpegio, notasArpegio, patronesActivos = [], maxTraste = CANTIDAD_TRASTES, preferencias) {
   if (!arpegio.escalaReferencia) return undefined

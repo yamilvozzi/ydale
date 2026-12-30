@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useState } from 'react'
 import { useCuenta } from '../context/cuenta'
 
@@ -24,7 +25,7 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
       setGuardando(false)
 
       if (error) {
-        alert('No se pudieron guardar los cambios. Probá de nuevo.')
+        alert(tr('No se pudieron guardar los cambios. Probá de nuevo.'))
         return
       }
 
@@ -40,7 +41,7 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
     setGuardando(false)
 
     if (error) {
-      alert('No se pudo crear el tema. Probá de nuevo.')
+      alert(tr('No se pudo crear el tema. Probá de nuevo.'))
       return
     }
 
@@ -53,10 +54,10 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
         onSubmit={guardar}
         className="w-full max-w-sm superficie-modal p-5 flex flex-col gap-4"
       >
-        <h2 className="text-lg modal-titulo">{esEdicion ? 'Editar tema' : 'Nuevo tema'}</h2>
+        <h2 className="text-lg modal-titulo">{esEdicion ? tr('Editar tema') : tr('Nuevo tema')}</h2>
 
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-butter-muted uppercase tracking-wide">Tema</label>
+          <label className="text-xs text-butter-muted uppercase tracking-wide">{tr('Tema')}</label>
           <input
             autoFocus
             value={nombre}
@@ -66,11 +67,11 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-butter-muted uppercase tracking-wide">Artista (opcional)</label>
+          <label className="text-xs text-butter-muted uppercase tracking-wide">{tr('Artista (opcional)')}</label>
           <input
             value={artista}
             onChange={(e) => setArtista(e.target.value)}
-            placeholder="Ej.: Y daaaale!"
+            placeholder={tr('Ej.: Y daaaale!')}
             className="bg-fondo border border-borde rounded-lg p-3 text-butter placeholder-butter-muted focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
           />
         </div>
@@ -81,14 +82,14 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
             onClick={onCerrar}
             className="boton-secundario px-4 py-2 transition-colors"
           >
-            Cancelar
+            {tr('Cancelar')}
           </button>
           <button
             type="submit"
             disabled={guardando || !nombre.trim()}
             className="px-4 py-2 rounded-lg bg-teal hover:bg-green text-butter transition-colors disabled:opacity-50"
           >
-            {esEdicion ? 'Guardar' : 'Crear'}
+            {esEdicion ? tr('Guardar') : tr('Crear')}
           </button>
         </div>
       </form>

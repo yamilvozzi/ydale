@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useEffect, useRef, useState } from 'react'
 import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPizarra'
 import { fechaLocal, mensajeProyectoPizarra } from '../lib/proyectosPizarra'
@@ -9,7 +10,7 @@ export default function ModalProyectoPizarra({ modo, proyecto, onGuardar, onGuar
   const [id] = useState(() => crypto.randomUUID())
   const [titulo, setTitulo] = useState(() => {
     if (modo === 'renombrar') return proyecto.titulo
-    if (modo === 'duplicar') return `${proyecto.titulo.slice(0, 193)} (copia)`
+    if (modo === 'duplicar') return tr('{{v0}} (copia)', { v0: proyecto.titulo.slice(0, 193) })
     return ''
   })
   const [fecha, setFecha] = useState(() => ['renombrar', 'duplicar'].includes(modo) ? proyecto.fecha ?? '' : fechaLocal())
@@ -45,44 +46,44 @@ export default function ModalProyectoPizarra({ modo, proyecto, onGuardar, onGuar
     }
   }
 
-  const tituloDialogo = paso === 'pendientes' ? 'Cambios sin guardar'
-    : paso === 'continuar' ? 'Pizarra guardada'
-      : modo === 'renombrar' ? 'Renombrar pizarra'
-        : modo === 'duplicar' ? 'Duplicar pizarra'
-          : paso === 'ficha' && proyecto ? 'Guardar como nueva' : 'Guardar pizarra'
+  const tituloDialogo = paso === 'pendientes' ? tr('Cambios sin guardar')
+    : paso === 'continuar' ? tr('Pizarra guardada')
+      : modo === 'renombrar' ? tr('Renombrar pizarra')
+        : modo === 'duplicar' ? tr('Duplicar pizarra')
+          : paso === 'ficha' && proyecto ? tr('Guardar como nueva') : tr('Guardar pizarra')
 
   return <DialogoPizarra titulo={tituloDialogo} ocupado={ocupado} onCerrar={onCerrar}>
     {paso === 'ficha' ? <form className="flex flex-col gap-3" onSubmit={e => {
       e.preventDefault()
       if (titulo.trim()) completar(() => onGuardarFicha({ id, titulo, fecha }), true)
     }}>
-      <label className="flex min-w-0 flex-col gap-1 text-sm text-butter-muted">Título
+      <label className="flex min-w-0 flex-col gap-1 text-sm text-butter-muted">{tr('Título')}
         <input ref={foco} required maxLength={200} value={titulo} onChange={e => setTitulo(e.target.value)} disabled={ocupado} className={campo} />
       </label>
-      <label className="flex min-w-0 flex-col gap-1 text-sm text-butter-muted">Fecha (opcional)
+      <label className="flex min-w-0 flex-col gap-1 text-sm text-butter-muted">{tr('Fecha (opcional)')}
         <input type="date" value={fecha} onChange={e => setFecha(e.target.value)} disabled={ocupado} className={campo} />
       </label>
       {error && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
       <div className="mt-1 flex flex-wrap justify-end gap-2">
-        <button type="button" disabled={ocupado} onClick={onCerrar} className={botonPizarra}>Cancelar</button>
-        <button type="submit" disabled={ocupado || !titulo.trim()} className={botonPrincipalPizarra}>{ocupado ? 'Guardando…' : modo === 'duplicar' ? 'Duplicar' : 'Guardar'}</button>
+        <button type="button" disabled={ocupado} onClick={onCerrar} className={botonPizarra}>{tr('Cancelar')}</button>
+        <button type="submit" disabled={ocupado || !titulo.trim()} className={botonPrincipalPizarra}>{ocupado ? tr('Guardando…') : modo === 'duplicar' ? tr('Duplicar') : tr('Guardar')}</button>
       </div>
     </form> : <div className="space-y-3">
-      {paso === 'pendientes' && <p className="text-sm text-butter-muted">Elegí si querés guardar los cambios o descartarlos.</p>}
-      {paso === 'opciones' && <p className="break-words text-sm text-butter-muted">Estás trabajando en «{proyecto.titulo}».</p>}
+      {paso === 'pendientes' && <p className="text-sm text-butter-muted">{tr('Elegí si querés guardar los cambios o descartarlos.')}</p>}
+      {paso === 'opciones' && <p className="break-words text-sm text-butter-muted">{tr('Estás trabajando en «')}{proyecto.titulo}».</p>}
       {error && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
-      {ocupado && <p role="status" className="text-sm text-butter-muted">Procesando…</p>}
+      {ocupado && <p role="status" className="text-sm text-butter-muted">{tr('Procesando…')}</p>}
       <div className="grid gap-2">
         {paso === 'pendientes' && <>
-          <button type="button" disabled={ocupado} onClick={() => elegir(proyecto ? 'opciones' : 'ficha')} className={botonPrincipalPizarra}>Guardar cambios</button>
-          <button type="button" disabled={ocupado} onClick={() => completar(onContinuar)} className={botonPizarra}>Descartar cambios y continuar</button>
+          <button type="button" disabled={ocupado} onClick={() => elegir(proyecto ? 'opciones' : 'ficha')} className={botonPrincipalPizarra}>{tr('Guardar cambios')}</button>
+          <button type="button" disabled={ocupado} onClick={() => completar(onContinuar)} className={botonPizarra}>{tr('Descartar cambios y continuar')}</button>
         </>}
         {paso === 'opciones' && <>
-          <button type="button" disabled={ocupado} onClick={() => completar(onGuardar, true)} className={botonPrincipalPizarra}>Guardar cambios</button>
-          <button type="button" disabled={ocupado} onClick={() => elegir('ficha')} className={botonPizarra}>Guardar como nueva</button>
+          <button type="button" disabled={ocupado} onClick={() => completar(onGuardar, true)} className={botonPrincipalPizarra}>{tr('Guardar cambios')}</button>
+          <button type="button" disabled={ocupado} onClick={() => elegir('ficha')} className={botonPizarra}>{tr('Guardar como nueva')}</button>
         </>}
-        {paso === 'continuar' && <button type="button" disabled={ocupado} onClick={() => completar(onContinuar)} className={botonPrincipalPizarra}>Continuar</button>}
-        <button type="button" ref={foco} disabled={ocupado} onClick={onCerrar} className={botonPizarra}>Cancelar</button>
+        {paso === 'continuar' && <button type="button" disabled={ocupado} onClick={() => completar(onContinuar)} className={botonPrincipalPizarra}>{tr('Continuar')}</button>}
+        <button type="button" ref={foco} disabled={ocupado} onClick={onCerrar} className={botonPizarra}>{tr('Cancelar')}</button>
       </div>
     </div>}
   </DialogoPizarra>

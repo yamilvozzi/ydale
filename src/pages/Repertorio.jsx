@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, Plus, Pencil, Trash2 } from 'lucide-react'
@@ -51,31 +52,31 @@ export default function Repertorio() {
 
   return (
     <div className="min-h-dvh flex flex-col px-4 sm:px-6 lg:px-8 pt-6 pb-8">
-      <EncabezadoSeccion titulo="REPERTORIO" acciones={
-        <BotonAccionEncabezado icono={Plus} etiqueta="Nuevo tema" onClick={() => setModalAbierto(true)} />
+      <EncabezadoSeccion titulo={tr('REPERTORIO')} acciones={
+        <BotonAccionEncabezado icono={Plus} etiqueta={tr('Nuevo tema')} onClick={() => setModalAbierto(true)} />
       } />
       <div className="mx-auto w-full max-w-3xl">
         <div className="relative mb-4">
           <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-butter-muted" />
           <input
-            aria-label="Buscar tema o artista"
+            aria-label={tr('Buscar tema o artista')}
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar tema o artista…"
+            placeholder={tr('Buscar tema o artista…')}
             className="block w-full bg-superficie border border-borde rounded-lg pl-10 pr-4 py-3 text-butter placeholder-butter-muted focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
           />
         </div>
 
         {cargando ? (
-          <p className="text-butter-muted text-center mt-8">Cargando…</p>
+          <p className="text-butter-muted text-center mt-8">{tr('Cargando…')}</p>
         ) : error && temas.length === 0 ? (
           <div role="alert" className="mt-8 text-center text-sm text-butter-muted">
-            <p>No se pudo cargar el repertorio.</p>
-            <button type="button" onClick={recargar} className="boton-funcion mt-2 min-h-11 rounded-lg px-3">Reintentar</button>
+            <p>{tr('No se pudo cargar el repertorio.')}</p>
+            <button type="button" onClick={recargar} className="boton-funcion mt-2 min-h-11 rounded-lg px-3">{tr('Reintentar')}</button>
           </div>
         ) : temasFiltrados.length === 0 ? (
           <p className="text-butter-muted text-center mt-8">
-            {temas.length === 0 ? 'Sumá el primer tema.' : 'No hay resultados.'}
+            {temas.length === 0 ? tr('Sumá el primer tema.') : tr('No hay resultados.')}
           </p>
         ) : (
           <ul className="flex w-full flex-col gap-2">
@@ -95,7 +96,7 @@ export default function Repertorio() {
                       e.stopPropagation()
                       setTemaEditando(t)
                     }}
-                    aria-label={`Editar ${t.nombre}`}
+                    aria-label={tr('Editar {{v0}}', { v0: t.nombre })}
                     className="accion-icono rounded-lg text-butter-muted hover:text-butter transition-colors"
                   >
                     <Pencil />
@@ -103,7 +104,7 @@ export default function Repertorio() {
 
                   <button
                     onClick={(e) => { e.stopPropagation(); setTemaAEliminar(t) }}
-                    aria-label={`Eliminar ${t.nombre}`}
+                    aria-label={tr('Eliminar {{v0}}', { v0: t.nombre })}
                     className="accion-icono rounded-lg text-butter-muted hover:text-red-400 transition-colors"
                   >
                     <Trash2 />
@@ -117,8 +118,8 @@ export default function Repertorio() {
 
       {temaAEliminar && <ConfirmarEliminacionModal
         destructiva
-        titulo="¿Eliminar tema?"
-        mensaje={`“${temaAEliminar.nombre}” se borrará del repertorio. No se puede deshacer.`}
+        titulo={tr('¿Eliminar tema?')}
+        mensaje={tr('“{{v0}}” se borrará del repertorio. No se puede deshacer.', { v0: temaAEliminar.nombre })}
         onCancelar={() => setTemaAEliminar(null)}
         onConfirmar={() => eliminarTema(temaAEliminar)}
       />}

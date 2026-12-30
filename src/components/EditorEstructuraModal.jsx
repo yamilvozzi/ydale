@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { ArrowDown, ArrowUp, Check, ChevronRight, ClipboardPaste, Copy, Music2, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -24,16 +25,16 @@ function CabeceraBloque({ bloque, indice, ultimo, plegado, idPanel, onAlternar, 
         <span className="min-w-0">
           <span className="block wrap-anywhere"><span className="mr-2 text-xs tabular-nums text-butter-muted">{indice + 1}.</span>{nombreBloque(bloque)}</span>
           {plegado && <span className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-butter-muted">
-            {bloque.nombre && bloque.nombre.trim().toUpperCase() !== tipo && <span>{tipo}</span>}
-            <span aria-label={`Repeticiones: ${bloque.repeticiones || 'sin indicar'}`} className="tabular-nums">×{bloque.repeticiones || '—'}</span>
+            {bloque.nombre && bloque.nombre.trim().toUpperCase() !== tipo && <span>{tr(tipo)}</span>}
+            <span aria-label={tr('Repeticiones: {{v0}}', { v0: bloque.repeticiones || tr('sin indicar') })} className="tabular-nums">×{bloque.repeticiones || '—'}</span>
           </span>}
         </span>
       </button>
     </h3>
     {!plegado && <div className="flex shrink-0 gap-1">
-      <button type="button" disabled={indice === 0} onClick={() => onMover(-1)} aria-label={`Subir bloque ${indice + 1}`} className="accion-icono rounded-lg text-butter-muted hover:bg-superficie disabled:opacity-30"><ArrowUp /></button>
-      <button type="button" disabled={ultimo} onClick={() => onMover(1)} aria-label={`Bajar bloque ${indice + 1}`} className="accion-icono rounded-lg text-butter-muted hover:bg-superficie disabled:opacity-30"><ArrowDown /></button>
-      <button type="button" onClick={onQuitar} aria-label={`Quitar bloque ${indice + 1}`} className="accion-icono rounded-lg text-butter-muted hover:bg-superficie hover:text-butter"><Trash2 /></button>
+      <button type="button" disabled={indice === 0} onClick={() => onMover(-1)} aria-label={tr('Subir bloque {{v0}}', { v0: indice + 1 })} className="accion-icono rounded-lg text-butter-muted hover:bg-superficie disabled:opacity-30"><ArrowUp /></button>
+      <button type="button" disabled={ultimo} onClick={() => onMover(1)} aria-label={tr('Bajar bloque {{v0}}', { v0: indice + 1 })} className="accion-icono rounded-lg text-butter-muted hover:bg-superficie disabled:opacity-30"><ArrowDown /></button>
+      <button type="button" onClick={onQuitar} aria-label={tr('Quitar bloque {{v0}}', { v0: indice + 1 })} className="accion-icono rounded-lg text-butter-muted hover:bg-superficie hover:text-butter"><Trash2 /></button>
     </div>}
   </header>
 }
@@ -191,25 +192,25 @@ export default function EditorEstructuraModal({ estructura, letraTema = '', refe
         if (panel) flushSync(() => alternarPlegado(panel.dataset.panelBloque))
       }} className="flex max-h-[calc(100dvh-1.5rem-2px)] flex-col sm:max-h-[calc(100dvh-3rem-2px)]">
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-borde px-4 py-3 sm:px-6">
-          <div><h2 id={`${id}-titulo`} className="text-lg modal-titulo">Editar estructura</h2>{referencia && <p className="mt-1 text-sm text-butter-muted">{referencia}</p>}</div>
-          <button ref={cerrar} type="button" disabled={guardando} onClick={onCerrar} aria-label="Cerrar editor de estructura" className="accion-icono rounded-lg text-butter-muted hover:bg-fondo hover:text-butter disabled:opacity-40"><X size={20} /></button>
+          <div><h2 id={`${id}-titulo`} className="text-lg modal-titulo">{tr('Editar estructura')}</h2>{referencia && <p className="mt-1 text-sm text-butter-muted">{referencia}</p>}</div>
+          <button ref={cerrar} type="button" disabled={guardando} onClick={onCerrar} aria-label={tr('Cerrar editor de estructura')} className="accion-icono rounded-lg text-butter-muted hover:bg-fondo hover:text-butter disabled:opacity-40"><X size={20} /></button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
           <fieldset disabled={guardando} className="min-w-0">
             <button type="button" aria-expanded={importadorAbierto} aria-controls={`${id}-importar`} onClick={() => setImportadorAbierto(abierto => !abierto)}
-              className="boton-secundario mb-3 inline-flex min-h-11 items-center gap-2 px-3 text-xs"><ClipboardPaste size={16} aria-hidden="true" /> Pegar letra completa</button>
+              className="boton-secundario mb-3 inline-flex min-h-11 items-center gap-2 px-3 text-xs"><ClipboardPaste size={16} aria-hidden="true" /> {tr('Pegar letra completa')}</button>
             {importadorAbierto && <section id={`${id}-importar`} className="mb-5 rounded-lg border border-borde bg-fondo/40 p-3 sm:p-4">
-              <label className={etiqueta}>Letra completa
-                <textarea ref={entrada} value={letraCompleta} onPaste={alPegar} onChange={evento => setLetraCompleta(evento.target.value)} rows={6} placeholder="Pegá la letra con una línea en blanco entre secciones. Cada sección será un bloque." className={`${campo} mt-1 min-h-36 resize-y leading-relaxed`} />
+              <label className={etiqueta}>{tr('Letra completa')}
+                <textarea ref={entrada} value={letraCompleta} onPaste={alPegar} onChange={evento => setLetraCompleta(evento.target.value)} rows={6} placeholder={tr('Pegá la letra con una línea en blanco entre secciones. Cada sección será un bloque.')} className={`${campo} mt-1 min-h-36 resize-y leading-relaxed`} />
               </label>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-butter-muted">{parrafos} {parrafos === 1 ? 'bloque' : 'bloques'}{borrador.bloques.length > 0 ? ' · Reemplaza los bloques del borrador.' : ''}</p>
-                <button type="button" disabled={!parrafos} onClick={() => separarLetra(letraCompleta)} className="min-h-11 rounded-lg bg-teal px-3 text-xs text-butter hover:bg-green disabled:opacity-40">SEPARAR EN BLOQUES</button>
+                <p className="text-xs text-butter-muted">{parrafos} {parrafos === 1 ? 'bloque' : 'bloques'}{borrador.bloques.length > 0 ? tr(' · Reemplaza los bloques del borrador.') : ''}</p>
+                <button type="button" disabled={!parrafos} onClick={() => separarLetra(letraCompleta)} className="min-h-11 rounded-lg bg-teal px-3 text-xs text-butter hover:bg-green disabled:opacity-40">{tr('SEPARAR EN BLOQUES')}</button>
               </div>
             </section>}
-            {!borrador.bloques.length && <p className="mb-4 text-sm text-butter-muted">Pegá la letra o agregá un bloque.</p>}
-            {borrador.bloques.length > 0 && <p className="mb-3 text-xs text-butter-muted">Tocá una letra para insertar un acorde. Arrastrá el acorde para ajustarlo en la misma línea.</p>}
-            <ol className="space-y-4" aria-label="Bloques de la estructura">
+            {!borrador.bloques.length && <p className="mb-4 text-sm text-butter-muted">{tr('Pegá la letra o agregá un bloque.')}</p>}
+            {borrador.bloques.length > 0 && <p className="mb-3 text-xs text-butter-muted">{tr('Tocá una letra para insertar un acorde. Arrastrá el acorde para ajustarlo en la misma línea.')}</p>}
+            <ol className="space-y-4" aria-label={tr('Bloques de la estructura')}>
               {borrador.bloques.map((bloque, indice) => <li key={bloque.id} data-bloque={bloque.id}
                 className={`tarjeta-estructura rounded-lg border border-borde border-s-4 ${acento[bloque.tipo]}`}>
                 <CabeceraBloque bloque={bloque} indice={indice} ultimo={indice === borrador.bloques.length - 1}
@@ -221,26 +222,26 @@ export default function EditorEstructuraModal({ estructura, letraTema = '', refe
                   }} />
                 <div id={`${id}-panel-${bloque.id}`} data-panel-bloque={bloque.id} hidden={plegados.has(bloque.id)} className="p-3 sm:p-4">
                   <div className="mb-3 grid grid-cols-[minmax(0,1fr)_5rem] gap-3 sm:grid-cols-[10rem_minmax(0,1fr)_6rem]">
-                    <label className={etiqueta}>Tipo
-                      <select value={bloque.tipo} onChange={evento => editarBloque(bloque.id, { tipo: evento.target.value })} className={campo}>{TIPOS_BLOQUE.map(tipo => <option key={tipo.valor} value={tipo.valor}>{tipo.etiqueta}</option>)}</select>
+                    <label className={etiqueta}>{tr('Tipo')}
+                      <select value={bloque.tipo} onChange={evento => editarBloque(bloque.id, { tipo: evento.target.value })} className={campo}>{TIPOS_BLOQUE.map(tipo => <option key={tipo.valor} value={tipo.valor}>{tr(tipo.etiqueta)}</option>)}</select>
                     </label>
-                    <label className={`${etiqueta} order-3 col-span-2 sm:order-none sm:col-span-1`}>Nombre (opcional)
-                      <input value={bloque.nombre} onChange={evento => editarBloque(bloque.id, { nombre: evento.target.value })} maxLength={80} placeholder="Ej.: VERSO 1" className={campo} />
+                    <label className={`${etiqueta} order-3 col-span-2 sm:order-none sm:col-span-1`}>{tr('Nombre (opcional)')}
+                      <input value={bloque.nombre} onChange={evento => editarBloque(bloque.id, { nombre: evento.target.value })} maxLength={80} placeholder={tr('Ej.: VERSO 1')} className={campo} />
                     </label>
-                    <label className={etiqueta}>Repeticiones
+                    <label className={etiqueta}>{tr('Repeticiones')}
                       <div className="relative"><span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm">×</span><input type="number" min={1} step={1} required value={bloque.repeticiones} onChange={evento => editarBloque(bloque.id, { repeticiones: evento.target.value })} className={`${campo} pl-7 pr-1`} /></div>
                     </label>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                    <label className={etiqueta}>Letra del bloque
-                      <textarea data-letra-bloque={bloque.id} value={bloque.letra} onSelect={evento => capturarSeleccion(bloque.id, evento)} onBeforeInput={evento => capturarSeleccion(bloque.id, evento)} onKeyDown={evento => capturarSeleccion(bloque.id, evento)} onChange={evento => editarLetra(bloque.id, evento)} rows={Math.min(8, Math.max(3, bloque.letra.split('\n').length))} placeholder="Letra o indicación instrumental" className={`${campo} resize-y leading-relaxed`} />
+                    <label className={etiqueta}>{tr('Letra del bloque')}
+                      <textarea data-letra-bloque={bloque.id} value={bloque.letra} onSelect={evento => capturarSeleccion(bloque.id, evento)} onBeforeInput={evento => capturarSeleccion(bloque.id, evento)} onKeyDown={evento => capturarSeleccion(bloque.id, evento)} onChange={evento => editarLetra(bloque.id, evento)} rows={Math.min(8, Math.max(3, bloque.letra.split('\n').length))} placeholder={tr('Letra o indicación instrumental')} className={`${campo} resize-y leading-relaxed`} />
                     </label>
-                    <label className={etiqueta}>Indicaciones (opcional)
-                      <textarea value={bloque.nota} onChange={evento => editarBloque(bloque.id, { nota: evento.target.value })} maxLength={180} rows={3} placeholder="Ej.: Entra batería en la segunda vuelta" className={`${campo} resize-y leading-relaxed`} />
+                    <label className={etiqueta}>{tr('Indicaciones (opcional)')}
+                      <textarea value={bloque.nota} onChange={evento => editarBloque(bloque.id, { nota: evento.target.value })} maxLength={180} rows={3} placeholder={tr('Ej.: Entra batería en la segunda vuelta')} className={`${campo} resize-y leading-relaxed`} />
                     </label>
                   </div>
                   <div className="mt-3 rounded-lg bg-superficie px-2 py-2 sm:px-3">
-                    <p className="text-xs text-butter-muted">Acordes sobre la letra</p>
+                    <p className="text-xs text-butter-muted">{tr('Acordes sobre la letra')}</p>
                     <LetraConAcordes letra={bloque.letra} anclas={bloque.anclas} acordes={acordes} editable disabled={guardando}
                       selectorActivo={selectorEn === bloque.id} onAbrirSelector={() => setSelectorEn(bloque.id)}
                       onAsignar={(posicion, nombre, anclaId) => setBorrador(actual => ({ ...actual, bloques: actual.bloques.map(actual => actual.id === bloque.id ? asignarAcorde(actual, posicion, nombre, anclaId) : actual) }))}
@@ -249,33 +250,33 @@ export default function EditorEstructuraModal({ estructura, letraTema = '', refe
                     />
                   </div>
                   <div className="my-2 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => duplicar(bloque.id)} className="boton-secundario inline-flex min-h-11 items-center gap-2 px-3 text-xs"><Copy size={14} aria-hidden="true" /> Duplicar bloque</button>
+                    <button type="button" onClick={() => duplicar(bloque.id)} className="boton-secundario inline-flex min-h-11 items-center gap-2 px-3 text-xs"><Copy size={14} aria-hidden="true" /> {tr('Duplicar bloque')}</button>
                     <button type="button" aria-expanded={copiarEn === bloque.id} aria-controls={`${id}-copiar-${bloque.id}`}
                       disabled={!borrador.bloques.some(otro => otro.id !== bloque.id && otro.anclas?.length)}
                       onClick={() => setCopiarEn(actual => actual === bloque.id ? null : bloque.id)}
                       className="boton-secundario inline-flex min-h-11 items-center gap-2 px-3 text-xs"
-                    ><Music2 size={14} aria-hidden="true" /> Copiar acordes…</button>
+                    ><Music2 size={14} aria-hidden="true" /> {tr('Copiar acordes…')}</button>
                   </div>
                   {copiarEn === bloque.id && <div id={`${id}-copiar-${bloque.id}`} className="rounded-lg border border-borde bg-superficie p-3">
-                    <label className={etiqueta}>Bloque de origen
+                    <label className={etiqueta}>{tr('Bloque de origen')}
                       <select value="" onChange={evento => copiar(bloque.id, evento.target.value)} className={campo}>
-                        <option value="">Elegir bloque</option>
+                        <option value="">{tr('Elegir bloque')}</option>
                         {borrador.bloques.map((otro, indice) => otro.id !== bloque.id && otro.anclas?.length ? <option key={otro.id} value={otro.id}>{indice + 1}. {nombreBloque(otro)}</option> : null)}
                       </select>
                     </label>
-                    <p className="mt-2 text-xs text-butter-muted">Reemplaza los acordes de este bloque. Después podés ajustar sus posiciones.</p>
+                    <p className="mt-2 text-xs text-butter-muted">{tr('Reemplaza los acordes de este bloque. Después podés ajustar sus posiciones.')}</p>
                   </div>}
                 </div>
               </li>)}
             </ol>
-            <button type="button" onClick={agregarBloque} className="boton-secundario mt-4 inline-flex min-h-11 items-center gap-2 px-3 text-sm"><Plus size={16} aria-hidden="true" /> Agregar bloque</button>
+            <button type="button" onClick={agregarBloque} className="boton-secundario mt-4 inline-flex min-h-11 items-center gap-2 px-3 text-sm"><Plus size={16} aria-hidden="true" /> {tr('Agregar bloque')}</button>
           </fieldset>
         </div>
         <footer className="shrink-0 border-t border-borde px-4 py-3 sm:px-6">
           {error && <p role="alert" className="mb-3 text-sm text-butter-muted">{error}</p>}
           <div className="flex justify-end gap-2">
-            <button type="button" disabled={guardando} onClick={onCerrar} className="boton-secundario min-h-11 px-4 text-sm">Cancelar</button>
-            <button type="submit" disabled={guardando} className="flex min-h-11 items-center gap-2 rounded-lg bg-teal px-4 text-sm text-butter hover:bg-green disabled:opacity-40"><Check size={17} />{guardando ? 'Guardando…' : 'Guardar estructura'}</button>
+            <button type="button" disabled={guardando} onClick={onCerrar} className="boton-secundario min-h-11 px-4 text-sm">{tr('Cancelar')}</button>
+            <button type="submit" disabled={guardando} className="flex min-h-11 items-center gap-2 rounded-lg bg-teal px-4 text-sm text-butter hover:bg-green disabled:opacity-40"><Check size={17} />{guardando ? tr('Guardando…') : tr('Guardar estructura')}</button>
           </div>
         </footer>
       </form>

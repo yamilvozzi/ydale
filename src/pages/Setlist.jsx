@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Check, ChevronLeft, Pencil, Plus } from 'lucide-react'
@@ -71,17 +72,17 @@ export default function Setlist() {
 
   const ocupado = pendientes !== null
   const items = pendientes ?? setlist?.items ?? []
-  const atras = <Link to="/setlists" onClick={e => { if (bloqueo.current) e.preventDefault() }} aria-disabled={ocupado} className="accion-plana inline-flex min-h-11 w-fit items-center gap-1 rounded-lg px-2 text-sm"><ChevronLeft size={20} /> ATRÁS</Link>
+  const atras = <Link to="/setlists" onClick={e => { if (bloqueo.current) e.preventDefault() }} aria-disabled={ocupado} className="accion-plana inline-flex min-h-11 w-fit items-center gap-1 rounded-lg px-2 text-sm"><ChevronLeft size={20} /> {tr('ATRÁS')}</Link>
   return <main className="min-h-dvh flex flex-col px-4 sm:px-6 lg:px-8 pt-6 pb-8">
     {atras}
-    {cargando ? <p className="mt-8 text-center text-butter-muted">Cargando…</p>
-      : error ? <div role="alert" className="mt-6 text-butter-muted"><p>{error}</p><button onClick={recargar} className="mt-3 min-h-11 rounded-lg border border-borde px-4">REINTENTAR</button></div>
-        : !setlist ? <p className="mt-8 text-center text-butter-muted">No se encontró el setlist.</p>
+    {cargando ? <p className="mt-8 text-center text-butter-muted">{tr('Cargando…')}</p>
+      : error ? <div role="alert" className="mt-6 text-butter-muted"><p>{error}</p><button onClick={recargar} className="mt-3 min-h-11 rounded-lg border border-borde px-4">{tr('REINTENTAR')}</button></div>
+        : !setlist ? <p className="mt-8 text-center text-butter-muted">{tr('No se encontró el setlist.')}</p>
           : <div className="mx-auto w-full max-w-3xl">
             <header className="my-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
               <h1 className="min-w-0 break-words text-xl text-butter">{setlist.title}</h1>
               <div className="flex h-7 items-center">
-                <BotonAccionEncabezado icono={edicion ? Check : Pencil} etiqueta={edicion ? 'Terminar edición' : 'Editar setlist'} disabled={ocupado} onClick={() => setEdicion(!edicion)} />
+                <BotonAccionEncabezado icono={edicion ? Check : Pencil} etiqueta={edicion ? tr('Terminar edición') : tr('Editar setlist')} disabled={ocupado} onClick={() => setEdicion(!edicion)} />
                 <BotonExportarPDF disabled={ocupado || conflicto} onClick={() => setExportar(true)} />
               </div>
               <div className="col-span-2 min-w-0 text-sm text-butter-muted">
@@ -90,10 +91,10 @@ export default function Setlist() {
               </div>
             </header>
             {errorGuardado && <div role="alert" className="mb-4 text-sm text-butter-muted"><p>{errorGuardado}</p>
-              <button onClick={async () => { setSelector(false); setEdicion(false); setErrorGuardado(''); await recargar(); setConflicto(false) }} className="mt-2 min-h-11 rounded-lg border border-borde px-3 hover:bg-superficie">RECARGAR SETLIST</button>
+              <button onClick={async () => { setSelector(false); setEdicion(false); setErrorGuardado(''); await recargar(); setConflicto(false) }} className="mt-2 min-h-11 rounded-lg border border-borde px-3 hover:bg-superficie">{tr('RECARGAR SETLIST')}</button>
             </div>}
-            {edicion && <button type="button" disabled={ocupado || conflicto} onClick={() => setSelector(true)} className="boton-funcion mb-4 inline-flex w-fit items-center gap-2 rounded-lg px-4 py-2 text-sm"><Plus size={18} /> AGREGAR TEMAS</button>}
-            <p role="status" className="mb-3 text-xs text-butter-muted">{ocupado ? 'Guardando…' : edicion ? 'Los cambios se guardan automáticamente.' : `${items.length} ${items.length === 1 ? 'tema' : 'temas'}`}</p>
+            {edicion && <button type="button" disabled={ocupado || conflicto} onClick={() => setSelector(true)} className="boton-funcion mb-4 inline-flex w-fit items-center gap-2 rounded-lg px-4 py-2 text-sm"><Plus size={18} /> {tr('AGREGAR TEMAS')}</button>}
+            <p role="status" className="mb-3 text-xs text-butter-muted">{ocupado ? tr('Guardando…') : edicion ? tr('Los cambios se guardan automáticamente.') : tr('cantidadTemas', { count: items.length })}</p>
             {items.length ? <CancionesSetlist items={items} setlistId={id} edicion={edicion} ocupado={ocupado || conflicto} onGuardar={guardar}
               onAbrir={e => {
                 if (bloqueo.current) { e.preventDefault(); return }
@@ -104,7 +105,7 @@ export default function Setlist() {
                   e.preventDefault()
                   navegar(destino.pathname + destino.search, { state: { setlistScroll: window.scrollY, setlistId: id } })
                 }
-              }} /> : <p className="mt-4 text-center text-butter-muted">Acá va el orden de los temas.</p>}
+              }} /> : <p className="mt-4 text-center text-butter-muted">{tr('Acá va el orden de los temas.')}</p>}
             {selector && <AgregarCancionesSetlist items={items} ocupado={ocupado} bloqueado={conflicto} error={errorGuardado} onCerrar={() => setSelector(false)}
               onAgregar={tema => guardar([...setlist.items, { id: crypto.randomUUID(), song_id: tema.id, nombre: tema.nombre, artista: tema.artista }])} />}
             {exportar && <ModalExportarPDF tipo="setlist" datos={setlist} onCerrar={() => setExportar(false)} />}

@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { Pencil, Check, X } from 'lucide-react'
 import BotonAccionEncabezado from './BotonAccionEncabezado'
 import { useCampoEditable } from '../hooks/useCampoEditable'
@@ -8,7 +9,7 @@ export default function SeccionTextoEditable({
   valor,
   onGuardado,
   titulo,
-  placeholder = 'Todavía no hay nada acá. Tocá el lápiz para cargarlo.',
+  placeholder = tr('Todavía no hay nada acá. Tocá el lápiz para cargarlo.'),
   fuenteMono = false,
   fuenteMonoSoloEditor = false,
   textoGrande = false,
@@ -57,7 +58,7 @@ export default function SeccionTextoEditable({
         {!editando ? (
           <BotonAccionEncabezado
             icono={Pencil}
-            etiqueta={`Editar ${titulo || 'sección'}`}
+            etiqueta={tr('Editar {{v0}}', { v0: titulo || tr('sección') })}
             onClick={empezarEdicion}
             disabled={bloqueado}
           />
@@ -66,7 +67,7 @@ export default function SeccionTextoEditable({
             <button
               onClick={cancelar}
               disabled={guardando || bloqueado}
-              aria-label="Cancelar"
+              aria-label={tr('Cancelar')}
               className="boton-secundario p-2 transition-colors"
             >
               <X size={18} className="text-butter-muted" />
@@ -74,7 +75,7 @@ export default function SeccionTextoEditable({
             <button
               onClick={guardar}
               disabled={guardando || bloqueado}
-              aria-label="Guardar"
+              aria-label={tr('Guardar')}
               className="p-2 rounded-lg bg-teal hover:bg-green transition-colors disabled:opacity-50"
             >
               <Check size={18} className="text-butter" />

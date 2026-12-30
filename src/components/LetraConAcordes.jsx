@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { caracteresConPosicion, distribuirCarriles, versosConPosicion } from '../lib/anclasEstructura'
 import { useMoverAcorde } from '../hooks/useMoverAcorde'
@@ -77,15 +79,15 @@ export default function LetraConAcordes({ letra, anclas = [], acordes = [], edit
       className={`letra-caracter${editable ? ' letra-caracter-editable' : ''}${(arrastre?.posicion ?? elegida) === posicion ? ' letra-caracter-elegida' : ''}`}
     >
       {(porPosicion.get(posicion) ?? []).map(ancla => {
-        const nombre = ancla.nombre || (editable ? '—' : '')
+        const nombre = cifrado(ancla.nombre) || (editable ? '—' : '')
         if (!nombre) return null
         const carril = distribucion[verso?.inicio]?.carriles[ancla.id] ?? 0
         const gesto = eventos(ancla)
         const moviendo = arrastre?.id === ancla.id
         return editable ? <button key={ancla.id} type="button" disabled={disabled} data-ancla={ancla.id}
           data-moviendo={moviendo || undefined} style={{ '--carril-acorde': carril, transform: moviendo ? `translateX(${arrastre.desplazamiento}px)` : undefined }}
-          aria-label={`Cambiar acorde ${ancla.nombre || 'no disponible'} en la letra`} aria-keyshortcuts="ArrowLeft ArrowRight"
-          title="Mantené pulsado y mové dentro de esta línea"
+          aria-label={tr('Cambiar acorde {{v0}} en la letra', { v0: cifrado(ancla.nombre) || tr('no disponible') })} aria-keyshortcuts="ArrowLeft ArrowRight"
+          title={tr('Mantené pulsado y mové dentro de esta línea')}
           {...gesto} onPointerDown={evento => { setSeleccion(null); gesto.onPointerDown(evento) }}
           onClick={evento => { if (gesto.onClick(evento)) seleccionar(posicion, ancla.id) }}
           onKeyDown={evento => {
@@ -105,7 +107,7 @@ export default function LetraConAcordes({ letra, anclas = [], acordes = [], edit
 
   return (
     <div className="min-w-0">
-      <div ref={contenedor} role={editable ? 'group' : undefined} aria-label={editable ? 'Ubicar acordes en la letra' : undefined}
+      <div ref={contenedor} role={editable ? 'group' : undefined} aria-label={editable ? tr('Ubicar acordes en la letra') : undefined}
         tabIndex={editable && !disabled ? 0 : undefined} onClick={alPulsar} onKeyDown={manejarTecla}
         className={`letra-con-acordes text-xs text-butter sm:text-sm${editable ? ' letra-con-acordes-editable' : ''}`}
       >
@@ -120,7 +122,7 @@ export default function LetraConAcordes({ letra, anclas = [], acordes = [], edit
         })}
       </div>
       {editable && !letra && !anclas.length && elegida === null && <button type="button" disabled={disabled}
-        onClick={() => seleccionar(0)} className="min-h-11 rounded-lg px-3 text-sm text-butter-muted hover:bg-superficie hover:text-butter">Agregar acorde</button>}
+        onClick={() => seleccionar(0)} className="min-h-11 rounded-lg px-3 text-sm text-butter-muted hover:bg-superficie hover:text-butter">{tr('Agregar acorde')}</button>}
       {editable && elegida !== null && !disabled && <SelectorAcordeEstructura key={`${elegida}:${existente?.id ?? ''}`} acordes={acordes} existente={existente}
         onElegir={nombre => { onAsignar(elegida, nombre, existente?.id); cerrarSelector() }}
         onQuitar={() => { onEliminar(existente.id); cerrarSelector() }} onCerrar={cerrarSelector} />}

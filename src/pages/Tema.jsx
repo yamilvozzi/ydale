@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useParams, useLocation, Link, NavLink, Outlet } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
@@ -29,13 +30,13 @@ function TemaAbierto({ id }) {
   const vistasDiapasones = useVistasDiapasones()
 
   if (cargando) {
-    return <div className="min-h-dvh flex items-center justify-center text-butter-muted">Cargando…</div>
+    return <div className="min-h-dvh flex items-center justify-center text-butter-muted">{tr('Cargando…')}</div>
   }
 
   if (!tema) {
     return (
       <div className="min-h-dvh flex flex-col items-center justify-center gap-4 text-butter-muted">
-        <p>No se encontró el tema.</p>
+        <p>{tr('No se encontró el tema.')}</p>
         <Link to={origen.ruta} state={location.state} className="text-teal">{origen.etiqueta}</Link>
       </div>
     )
@@ -54,7 +55,7 @@ function TemaAbierto({ id }) {
               className="accion-plana inline-flex min-h-11 min-w-11 w-fit items-center gap-1 px-2 rounded-lg text-sm"
             >
               <ChevronLeft size={22} />
-              <span className="hidden sm:inline">ATRÁS</span>
+              <span className="hidden sm:inline">{tr('ATRÁS')}</span>
             </Link>
             <div className="min-w-0 text-center">
               <h1 className="text-lg break-words text-butter">{tema.nombre}</h1>
@@ -65,7 +66,7 @@ function TemaAbierto({ id }) {
             <div className="flex justify-end"><BotonExportarPDF onClick={() => setExportar(true)} /></div>
           </div>
 
-          <nav aria-label="Secciones del tema" className="tema-pestanas mt-2 border-b border-borde">
+          <nav aria-label={tr('Secciones del tema')} className="tema-pestanas mt-2 border-b border-borde">
             {SECCIONES.map((s) => (
               <NavLink
                 key={s.ruta}
@@ -73,7 +74,7 @@ function TemaAbierto({ id }) {
                 state={location.state}
                 className="pestana-tema text-center px-2 py-2 text-sm sm:px-3 sm:text-base whitespace-nowrap rounded-t-lg transition-colors"
               >
-                {s.etiqueta}
+                {tr(s.etiqueta)}
               </NavLink>
             ))}
           </nav>

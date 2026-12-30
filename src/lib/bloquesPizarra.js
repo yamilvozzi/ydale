@@ -1,15 +1,17 @@
+import { tr } from '../i18n/index.js'
+import { entradaMusical } from './notacion.js'
 import { normalizarAcorde } from './notasConAcordes.js'
 import { reordenarGrupo } from './ordenTarjetas.js'
 
 export const MAX_COMPASES = 256
 export const COLUMNAS_BLOQUES = ['izquierda', 'derecha']
-export const nombreAcordeBloque = ({ nombre, digitacion }) => (nombre ?? digitacion?.nombre)?.trim() || 'Sin nombre'
+export const nombreAcordeBloque = ({ nombre, digitacion }) => (nombre ?? digitacion?.nombre)?.trim() || tr('Sin nombre')
 export const seccionesBloque = bloque => bloque.tipo === 'libre' ? [bloque.acordes] : bloque.compases
 export const columnaBloque = bloque => bloque.columna ?? 'izquierda'
 export const ordenarBloques = bloques => COLUMNAS_BLOQUES.flatMap(columna => bloques.filter(bloque => columnaBloque(bloque) === columna))
 
 export function validarNombreAcordeBloque(nombre) {
-  return nombre.length <= 64 && /^[A-G][\p{L}\p{N}#♯♭+()°Δ△ø/., −-]*$/iu.test(nombre)
+  return nombre.length <= 64 && /^[A-G][\p{L}\p{N}#♯♭+()°Δ△ø/., −-]*$/iu.test(entradaMusical(nombre))
 }
 
 export function conSeccionesBloque(bloque, secciones) {
@@ -21,19 +23,19 @@ export function normalizarBloque(datos) {
   const columna = columnaBloque(datos)
   if (typeof titulo !== 'string' || !Number.isSafeInteger(repeticiones) || repeticiones < 1 ||
       !COLUMNAS_BLOQUES.includes(columna)) {
-    throw new Error('Configuración de bloque inválida')
+    throw new Error(tr('Configuración de bloque inválida'))
   }
   const ids = new Set()
   function leerAcordes(acordes) {
-    if (!Array.isArray(acordes)) throw new Error('Compás de bloque inválido')
+    if (!Array.isArray(acordes)) throw new Error(tr('Compás de bloque inválido'))
     return acordes.map(entrada => {
       if (typeof entrada?.id !== 'string' || !entrada.id || ids.has(entrada.id)) {
-        throw new Error('Acorde de bloque inválido')
+        throw new Error(tr('Acorde de bloque inválido'))
       }
       const { id, nombre, digitacion } = entrada
       const conNombre = typeof nombre === 'string' && Boolean(nombre.trim())
       if ((nombre !== undefined && !conNombre) || (digitacion && (typeof digitacion.id !== 'string' || !digitacion.id)) ||
-          (!conNombre && !digitacion)) throw new Error('Acorde de bloque inválido')
+          (!conNombre && !digitacion)) throw new Error(tr('Acorde de bloque inválido'))
       ids.add(entrada.id)
       return { id, ...(conNombre ? { nombre } : {}), ...(digitacion ? { digitacion: normalizarAcorde(digitacion) } : {}) }
     })
@@ -41,7 +43,7 @@ export function normalizarBloque(datos) {
   const base = { id, titulo, repeticiones, tipo, columna }
   if (tipo === 'libre') return { ...base, acordes: leerAcordes(datos.acordes) }
   if (tipo !== 'compases' || !Array.isArray(datos.compases) || !datos.compases.length ||
-      datos.compases.length > MAX_COMPASES) throw new Error('Compases de bloque inválidos')
+      datos.compases.length > MAX_COMPASES) throw new Error(tr('Compases de bloque inválidos'))
   return { ...base, compases: datos.compases.map(leerAcordes) }
 }
 

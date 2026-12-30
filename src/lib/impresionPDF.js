@@ -1,3 +1,5 @@
+import { cifrado } from './notacion.js'
+import { idioma, region, tr } from '../i18n/index.js'
 import { caracteresConPosicion, distribuirCarriles, versosConPosicion } from './anclasEstructura.js'
 import { nombreAcordeBloque, ordenarBloques, seccionesBloque } from './bloquesPizarra.js'
 import { acordesSueltos } from './bloquesRepertorio.js'
@@ -19,7 +21,7 @@ import { ventanaAcorde } from './ventanaAcorde.js'
 
 const entidades = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const texto = valor => String(valor ?? '').replace(/[&<>"']/g, caracter => entidades[caracter])
-const fechaEvento = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const fechaEvento = () => new Intl.DateTimeFormat(region(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 const estilos = `
   * { box-sizing: border-box }
@@ -103,15 +105,15 @@ function documento(titulo, subtitulos, cuerpo, orientacion, tipo) {
   const datos = subtitulos.filter(Boolean).map(dato => `<p class="dato">${texto(dato)}</p>`).join('')
   const cabecera = tipo === 'pizarra' && !titulo ? '' :
     `<header class="cabecera cabecera-${tipo}">${marca}<h1>${texto(titulo)}</h1>${datos}</header>`
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${texto(titulo)}</title>
+  return `<!doctype html><html lang="${idioma()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${texto(titulo)}</title>
     <style>@page { size: A4 ${apaisado ? 'landscape' : 'portrait'}; margin: 12mm; ${margenSuperior} }${estilos}</style></head>
-    <body class="${apaisado ? 'apaisado' : 'vertical'}"><div class="barra"><button type="button" onclick="window.print()">Imprimir / Guardar como PDF</button></div>
+    <body class="${apaisado ? 'apaisado' : 'vertical'}"><div class="barra"><button type="button" onclick="window.print()">${tr('Imprimir / Guardar como PDF')}</button></div>
     <main class="hoja">${cabecera}${cuerpo}</main></body></html>`
 }
 
 export function abrirImpresionPDF(html) {
   const vista = window.open('about:blank', '_blank')
-  if (!vista) throw new Error('El navegador bloqueó la vista de impresión. Permití las ventanas emergentes para YDALE e intentá de nuevo.')
+  if (!vista) throw new Error(tr('El navegador bloqueó la vista de impresión. Permití las ventanas emergentes para YDALE e intentá de nuevo.'))
   vista.opener = null
   vista.document.open()
   vista.document.write(html)
@@ -122,18 +124,21 @@ export function imprimirSetlist(setlist) {
   const fecha = setlist.date && new Date(`${setlist.date}T12:00:00Z`)
   const items = setlist.items ?? []
   const fichas = items.map((tema, i) => `<li class="ficha"><span class="numero">${i + 1}.</span><div><p><strong>${texto(tema.nombre)}</strong></p>${tema.artista ? `<p class="dato">${texto(tema.artista)}</p>` : ''}</div></li>`).join('')
-  return documento(setlist.title, [fecha && Number.isFinite(+fecha) ? fechaEvento.format(fecha) : '', setlist.place, `${items.length} ${items.length === 1 ? 'tema' : 'temas'}`],
-    items.length ? `<ol class="${items.length > 12 ? 'columnas' : ''}">${fichas}</ol>` : '<p>Sin temas.</p>', 'vertical', 'setlist')
+  return documento(setlist.title, [fecha && Number.isFinite(+fecha) ? fechaEvento().format(fecha) : '', setlist.place, tr('cantidadTemas', { count: items.length })],
+    items.length ? `<ol class="${items.length > 12 ? 'columnas' : ''}">${fichas}</ol>` : '<p>' + tr('Sin temas.') + '</p>', 'vertical', 'setlist')
 }
 
 const linea = (x1, y1, x2, y2, grosor = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#808080" stroke-width="${grosor}"/>`
-const rotulo = (x, y, valor, clase = '') => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="${clase}">${texto(valor)}</text>`
+const rotulo = (x, y, valor, clase = '') => {
+  const ajuste = !clase && valor.length > 2 ? ' textLength="15" lengthAdjust="spacingAndGlyphs"' : ''
+  return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" class="${clase}"${ajuste}>${texto(valor)}</text>`
+}
 
 function marcador(x, y, { nota, etiquetaIntervalo, gradoDestacado, esTonica, esOpcional, esNotaBlues, esAtenuada, esBajo, esReferencia }) {
   if (esReferencia) {
     return `<circle class="nota-referencia" cx="${x}" cy="${y}" r="6.7" fill="#fff" stroke="#666" stroke-width="1.1"/>`
   }
-  const etiqueta = etiquetaIntervalo ?? nota
+  const etiqueta = etiquetaIntervalo ?? cifrado(nota)
   const radio = etiqueta ? 9 : 4
   const clase = ['nota', esTonica && 'nota-tonica', esNotaBlues && 'nota-blues', esOpcional && 'nota-opcional', esAtenuada && 'tenue'].filter(Boolean).join(' ')
   const exterior = esTonica ? `<circle class="nota-anillo" cx="${x}" cy="${y}" r="${radio + 2.5}"/>` : ''
@@ -153,21 +158,21 @@ function diagramaEscala(escala, vista) {
   const grafico = vistaGraficoActual(`${escala.tonica}:${escala.tipo}`, vista?.grafico)
   const patrones = patronesCagedEscala(escala.tonica, escala.tipo, TRASTES_DIAPASON_COMPLETO)
   const posiciones = unionPatronesCaged(patrones, grafico.patronesDestacados)
-  return diagramaDiapason(tituloEscala(visible), crearMarcadorDiapason(notas, grafico, posiciones), acorde ? `Acorde destacado: ${acorde}` : '')
+  return diagramaDiapason(tituloEscala(visible), crearMarcadorDiapason(notas, grafico, posiciones), acorde ? tr('Acorde destacado: {{v0}}', { v0: cifrado(acorde) }) : '')
 }
 
 function diagramaArpegio(datos, vista, preferencias) {
   const arpegio = datosConGrafia(datos, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresArpegio(arpegio)
   const grafico = vistaGraficoActual(`${datos.tonica}:${datos.calidad}`, vista?.grafico)
-  const composicion = [...notas.values()].map(marca => grafico.modo === 'Grados' ? marca.intervalo : marca.nota).join(' · ')
+  const composicion = [...notas.values()].map(marca => grafico.modo === 'Grados' ? marca.intervalo : cifrado(marca.nota)).join(' · ')
   const referenciaActiva = vista?.referenciaActiva && arpegio.escalaReferencia
   const seleccion = arpegio.escalaReferencia ? vista?.patrones ?? [] : grafico.patronesDestacados
   const patrones = patronesCagedArpegio(datos, TRASTES_DIAPASON_COMPLETO, preferencias)
   const posiciones = unionPatronesCaged(patrones, seleccion)
   const capaReferencia = referenciaActiva ? crearCapaReferencia(arpegio, notas, seleccion, TRASTES_DIAPASON_COMPLETO, preferencias) : undefined
   const referencia = referenciaActiva ? nombreEscalaReferencia(arpegio.escalaReferencia) : ''
-  return diagramaDiapason(tituloArpegio(arpegio), crearMarcadorDiapason(notas, grafico, posiciones, capaReferencia), `Composición: ${composicion}`, referencia)
+  return diagramaDiapason(tituloArpegio(arpegio), crearMarcadorDiapason(notas, grafico, posiciones, capaReferencia), tr('Composición: {{v0}}', { v0: composicion }), referencia)
 }
 
 function diagramaDiapason(titulo, obtenerMarcador, referencia, escalaReferencia) {
@@ -190,11 +195,11 @@ function diagramaDiapason(titulo, obtenerMarcador, referencia, escalaReferencia)
   const puntos = TRASTES_DE_REFERENCIA.flatMap(traste => PUNTOS_DE_TRASTE[traste].map(cuerda =>
     `<circle class="punto-traste" cx="${x(traste)}" cy="${(y(cuerda) + y(cuerda + 1)) / 2}" r="2.5" fill="#aaa"/>`,
   ))
-  return `<figure class="diagrama diagrama-escala"><h3>${texto(titulo)}</h3><svg viewBox="${inicio - margen} 0 ${fin - inicio + 2 * margen} 143" role="img" aria-label="${texto(titulo)}">${trastes.join('')}${numeros.join('')}${puntos.join('')}${cuerdas.join('')}</svg>${referencia ? `<p class="referencia">${texto(referencia)}</p>` : ''}${escalaReferencia ? `<p class="referencia">Escala de referencia: ${texto(escalaReferencia)}</p>` : ''}</figure>`
+  return `<figure class="diagrama diagrama-escala"><h3>${texto(titulo)}</h3><svg viewBox="${inicio - margen} 0 ${fin - inicio + 2 * margen} 143" role="img" aria-label="${texto(titulo)}">${trastes.join('')}${numeros.join('')}${puntos.join('')}${cuerdas.join('')}</svg>${referencia ? `<p class="referencia">${texto(referencia)}</p>` : ''}${escalaReferencia ? `<p class="referencia">${tr('Escala de referencia')}: ${texto(escalaReferencia)}</p>` : ''}</figure>`
 }
 
 function diagramaAcorde(acorde) {
-  const titulo = acorde.nombre || 'Acorde sin nombre'
+  const titulo = cifrado(acorde.nombre) || tr('Acorde sin nombre')
   const vista = ventanaAcorde(acorde)
   const x = indice => 49 + indice * 43
   const y = cuerda => 29 + cuerda * 21
@@ -222,10 +227,10 @@ function diagramaAcorde(acorde) {
 
 function grupoAcordes(acordes, orientacion) {
   const referencias = [
-    acordes.some(a => a.tonica) && 'Doble círculo: tónica',
-    acordes.some(a => a.opcional) && 'Círculo discontinuo: nota opcional',
-    acordes.some(a => a.bajo) && 'B: bajo',
-    acordes.some(a => a.posiciones.some(fila => fila.includes('muteada'))) && '×: cuerda muteada',
+    acordes.some(a => a.tonica) && tr('Doble círculo: tónica'),
+    acordes.some(a => a.opcional) && tr('Círculo discontinuo: nota opcional'),
+    acordes.some(a => a.bajo) && tr('B: bajo'),
+    acordes.some(a => a.posiciones.some(fila => fila.includes('muteada'))) && tr('×: cuerda muteada'),
   ].filter(Boolean)
   const columnas = orientacion === 'apaisado' ? 3 : 2
   const filas = []
@@ -239,12 +244,12 @@ export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vis
   const diagramas = pizarra.elementos.filter(({ tipo }) => TIPOS_DIAPASON_PIZARRA.includes(tipo))
   const hayArpegios = diagramas.some(({ tipo }) => tipo === 'arpegio')
   const hayEscalas = diagramas.some(({ tipo }) => tipo === 'escala')
-  const tituloDiagramas = hayArpegios ? (hayEscalas ? 'Escalas y arpegios' : 'Arpegios') : 'Escalas'
+  const tituloDiagramas = hayArpegios ? (hayEscalas ? tr('Escalas y arpegios') : tr('Arpegios')) : tr('Escalas')
   const acordes = pizarra.elementos.filter(e => e.tipo === 'acorde').map(e => e.datos)
   const bloques = ordenarBloques(pizarra.elementos.filter(e => e.tipo === 'bloque').map(e => e.datos))
   const secciones = [
-    bloques.length ? `<section><h2>Bloques musicales</h2>${bloques.map(imprimirBloquePizarra).join('')}</section>` : '',
-    acordes.length ? `<section><h2>Acordes</h2>${grupoAcordes(acordes, orientacion)}</section>` : '',
+    bloques.length ? `<section><h2>${tr('Bloques musicales')}</h2>${bloques.map(imprimirBloquePizarra).join('')}</section>` : '',
+    acordes.length ? `<section><h2>${tr('Acordes')}</h2>${grupoAcordes(acordes, orientacion)}</section>` : '',
     diagramas.length ? `<section><h2>${tituloDiagramas}</h2>${diagramas.map(({ tipo, datos }) => {
       const vista = vistasDiapasones?.get(datos.id)
       return tipo === 'arpegio' ? diagramaArpegio(datos, vista, preferencias) : diagramaEscala(datos, vista)
@@ -256,11 +261,11 @@ export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vis
 function imprimirBloquePizarra(bloque) {
   const libre = bloque.tipo === 'libre'
   const partes = seccionesBloque(bloque)
-  const orden = acordes => acordes.map(entrada => texto(nombreAcordeBloque(entrada))).join(' · ')
+  const orden = acordes => acordes.map(entrada => texto(cifrado(nombreAcordeBloque(entrada)))).join(' · ')
   const contenido = libre ? `<p>${orden(partes[0])}</p>` : `<ol class="compases">${partes.map((acordes, i) =>
     `<li class="compas"><span class="dato">${i + 1}</span><p>${orden(acordes)}</p></li>`,
   ).join('')}</ol>`
-  return `<article class="progresion"><h3><span>${texto(bloque.titulo || (libre ? 'Libre' : 'Bloque musical'))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${contenido}</article>`
+  return `<article class="progresion"><h3><span>${texto(bloque.titulo || (libre ? tr('Libre') : tr('Bloque musical')))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${contenido}</article>`
 }
 
 export function contenidoTemaPDF(tema, escalas = []) {
@@ -279,12 +284,12 @@ function diagramasTema(contenido, orientacion) {
     const libre = bloque.tipo === 'libre'
     const partes = seccionesBloque(bloque).map((lista, i) => {
       const diagramas = grupoAcordes(lista.map(a => porId.get(a.id)).filter(Boolean), orientacion)
-      return libre ? diagramas : `<div><h3>Compás ${i + 1}</h3>${diagramas}</div>`
+      return libre ? diagramas : `<div><h3>${tr('Compás')} ${i + 1}</h3>${diagramas}</div>`
     }).join('')
-    return `<article class="progresion"><h3><span>${texto(bloque.titulo || (libre ? 'Libre' : 'Bloque de acordes'))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${partes}</article>`
+    return `<article class="progresion"><h3><span>${texto(bloque.titulo || (libre ? tr('Libre') : tr('Bloque de acordes')))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${partes}</article>`
   }).join('')
   const sueltos = acordesSueltos(contenido)
-  return `${bloques}${sueltos.length ? `<h3>Acordes sueltos</h3>${grupoAcordes(sueltos, orientacion)}` : ''}`
+  return `${bloques}${sueltos.length ? `<h3>${tr('Acordes sueltos')}</h3>${grupoAcordes(sueltos, orientacion)}` : ''}`
 }
 
 export const SECCIONES_PDF = [
@@ -337,12 +342,12 @@ function versoAnclado(verso, anclas, ancho) {
 }
 
 function letraAnclada(letra, anclas, ancho) {
-  const rotulos = (anclas ?? []).filter(ancla => ancla.nombre)
+  const rotulos = (anclas ?? []).filter(ancla => ancla.nombre).map(a => ({ ...a, nombre: cifrado(a.nombre) }))
   return rotulos.length ? `<div class="letra">${versosConPosicion(letra).map(verso => versoAnclado(verso, rotulos, ancho)).join('')}</div>` : `<p class="letra pre">${texto(letra)}</p>`
 }
 
 function cabeEnColumna(bloque) {
-  const margen = (bloque.anclas ?? []).reduce((max, a) => Math.max(max, Math.min(a.nombre?.length ?? 0, 24)), 0)
+  const margen = (bloque.anclas ?? []).reduce((max, a) => Math.max(max, Math.min(cifrado(a.nombre)?.length ?? 0, 24)), 0)
   return bloque.letra.split('\n').every(linea => linea.length + margen <= 54)
 }
 
@@ -373,7 +378,7 @@ export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vis
       diagramasTema(contenido, orientacion),
   }
   const cuerpo = SECCIONES_PDF.filter(([clave]) => disponibles[clave] && seleccion.includes(clave))
-    .map(([clave, nombre]) => `<section><h2>${nombre}</h2>${secciones[clave]()}</section>`).join('')
-  if (!cuerpo) throw new Error('Seleccioná al menos una sección con contenido.')
+    .map(([clave, nombre]) => `<section><h2>${tr(nombre)}</h2>${secciones[clave]()}</section>`).join('')
+  if (!cuerpo) throw new Error(tr('Seleccioná al menos una sección con contenido.'))
   return documento(tema.nombre, [tema.artista], cuerpo, orientacion, 'tema')
 }

@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useEffect, useState } from 'react'
 import { useCuenta } from '../context/cuenta'
 import { CLAVE_PIZARRA, normalizarPizarra } from '../lib/pizarra'
@@ -48,14 +49,14 @@ export default function RecuperarPizarra() {
         p_original: borrador.original,
         p_contenido: contenido,
       })
-      if (error || !data?.id) throw new Error('Recuperación sin confirmar')
+      if (error || !data?.id) throw new Error(tr('Recuperación sin confirmar'))
       accederSesion()
       try { localStorage.setItem(marca, borrador.huella) } catch { /* El servidor reconoce el mismo borrador. */ }
       setBorrador(null)
-      setEstado(data.pizarra_id ? 'Encontrá tu borrador como Pizarra recuperada en la biblioteca.'
-        : 'Se guardó el archivo original en tu cuenta. Su formato o tamaño impide abrirlo en la biblioteca.')
+      setEstado(data.pizarra_id ? tr('Encontrá tu borrador como Pizarra recuperada en la biblioteca.')
+        : tr('Se guardó el archivo original en tu cuenta. Su formato o tamaño impide abrirlo en la biblioteca.'))
     } catch {
-      setEstado('No se pudo recuperar el borrador. Revisá la conexión o descargá una copia.')
+      setEstado(tr('No se pudo recuperar el borrador. Revisá la conexión o descargá una copia.'))
     } finally {
       setOcupado(false)
     }
@@ -64,12 +65,12 @@ export default function RecuperarPizarra() {
   if (!borrador && !estado) return null
   return <div className="rounded-lg border border-borde p-3 text-sm text-butter-muted">
     {borrador && <>
-      <p>Hay un borrador de la versión anterior en este dispositivo.</p>
+      <p>{tr('Hay un borrador de la versión anterior en este dispositivo.')}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" className={botonPizarra} disabled={ocupado} onClick={recuperar}>
-          {ocupado ? 'Recuperando…' : 'Recuperar borrador'}
+          {ocupado ? tr('Recuperando…') : tr('Recuperar borrador')}
         </button>
-        <button type="button" className={botonPizarra} onClick={descargar}>Descargar copia</button>
+        <button type="button" className={botonPizarra} onClick={descargar}>{tr('Descargar copia')}</button>
       </div>
     </>}
     {estado && <p role="status">{estado}</p>}

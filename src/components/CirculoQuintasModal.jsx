@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import CirculoQuintas from './CirculoQuintas'
@@ -34,13 +36,13 @@ export default function CirculoQuintasModal({ onCerrar }) {
       className="circulo-modal fixed inset-0 m-auto overflow-y-auto superficie-modal"
     >
       <header className="circulo-modal-cabecera">
-        <h2 id={`${id}-titulo`} className="text-lg modal-titulo">Círculo de quintas</h2>
-        <button ref={cerrar} type="button" onClick={onCerrar} aria-label="Cerrar círculo de quintas" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-butter-muted hover:bg-fondo hover:text-butter focus-visible:outline-2 focus-visible:outline-butter"><X size={20} /></button>
+        <h2 id={`${id}-titulo`} className="text-lg modal-titulo">{tr('Círculo de quintas')}</h2>
+        <button ref={cerrar} type="button" onClick={onCerrar} aria-label={tr('Cerrar círculo de quintas')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-butter-muted hover:bg-fondo hover:text-butter focus-visible:outline-2 focus-visible:outline-butter"><X size={20} /></button>
       </header>
       <CirculoQuintas tonalidad={tonalidad} onSeleccionar={setSeleccion} />
       {tieneEquivalente && <footer className="circulo-modal-pie">
         <button type="button" onClick={() => setSeleccion({ ...seleccion, tonica: equivalente })} className="min-h-11 rounded-lg border border-borde px-3 text-xs text-butter-muted hover:bg-fondo hover:text-butter">
-          Misma tonalidad · Ver como {nombreAcorde(equivalente, seleccion.modo)}
+          {tr('Misma tonalidad · Ver como')} {cifrado(nombreAcorde(equivalente, seleccion.modo))}
         </button>
       </footer>}
     </dialog>

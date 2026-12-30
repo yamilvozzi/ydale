@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { actualizarTema } from './actualizarTema.js'
 import { tituloEscala } from './escalas.js'
 import { normalizarLetraConAnclas } from './anclasEstructura.js'
@@ -31,10 +32,10 @@ export function separarParrafos(letra) {
 export const bloquesDesdeLetra = letra => separarParrafos(letra).map(crearBloque)
 
 export function normalizarEstructura(estructura) {
-  if (!Array.isArray(estructura?.bloques)) throw new Error('Formato de estructura inválido.')
+  if (!Array.isArray(estructura?.bloques)) throw new Error(tr('Formato de estructura inválido.'))
   const ids = new Set()
   return { version: 1, bloques: estructura.bloques.map(bloque => {
-    if (!bloque || typeof bloque !== 'object' || Array.isArray(bloque)) throw new Error('Bloque de estructura inválido.')
+    if (!bloque || typeof bloque !== 'object' || Array.isArray(bloque)) throw new Error(tr('Bloque de estructura inválido.'))
     const id = typeof bloque.id === 'string' && bloque.id && !ids.has(bloque.id) ? bloque.id : globalThis.crypto.randomUUID()
     ids.add(id)
     const repeticiones = Number(bloque.repeticiones)
@@ -77,14 +78,14 @@ export function leerEstructura(valor, acordes = []) {
   let documento
   try { documento = JSON.parse(valor) } catch { /* El formato anterior era texto libre. */ }
   if (documento && typeof documento === 'object') {
-    if (documento.version !== 1) throw new Error('Versión de estructura no compatible.')
+    if (documento.version !== 1) throw new Error(tr('Versión de estructura no compatible.'))
     return fijarCifrados(normalizarEstructura(documento), acordes)
   }
   return { version: 1, bloques: bloquesDesdeLetra(valor) }
 }
 
 export const guardarEstructura = estructura => JSON.stringify(normalizarEstructura(estructura))
-export const nombreBloque = bloque => bloque.nombre || TIPOS_BLOQUE.find(tipo => tipo.valor === bloque.tipo)?.etiqueta || 'OTRO'
+export const nombreBloque = bloque => bloque.nombre || tr(TIPOS_BLOQUE.find(tipo => tipo.valor === bloque.tipo)?.etiqueta || 'OTRO')
 
 /** Sólo presentación de datos musicales existentes; nada se duplica en JSON. */
 export function referenciaEstructura(escalas = []) {
@@ -119,7 +120,7 @@ export async function guardarNotasTema(cliente, tema, notas) {
     const { data, error } = await cliente.from('temas').select('notas,estructura,updated_at').eq('id', tema.id).single()
     if (error) throw error
     if (!data?.updated_at || data.notas !== tema.notas) {
-      throw new Error('Los acordes cambiaron en otra sesión. Volvé a abrir la canción.')
+      throw new Error(tr('Los acordes cambiaron en otra sesión. Volvé a abrir la canción.'))
     }
     actualizadoEn = data.updated_at
     const estructura = recuperarCifrados(data.estructura)

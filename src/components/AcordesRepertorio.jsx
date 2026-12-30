@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import { useState } from 'react'
 import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, pointerWithin, TouchSensor, useDndContext, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
@@ -54,18 +56,18 @@ function detectarDestino(args) {
 }
 
 function AcordesSueltos({ items, disabled, onEditar, onEliminar, onMover }) {
-  const nombre = 'Acordes sueltos'
+  const nombre = tr('Acordes sueltos')
   const data = { tipo: 'zona-acordes', nombre, compas: 0, vacio: !items.length }
   const { setNodeRef, isOver } = useDroppable({ id: 'zona:sueltos:0', data, disabled })
   return <div ref={setNodeRef} role="group" aria-label={nombre} data-destino={isOver || undefined} className="repertorio-sueltos">
     {items.length > 0 ? <ListaTarjetasOrdenables tipo="acorde" items={items} disabled={disabled} arrastreDesdeDiagrama
       contextoArrastre={{ compas: 0 }} onEditar={onEditar} onEliminar={onEliminar} onMover={onMover} /> :
-      <p className="text-sm text-butter-muted">Soltá el acorde acá para dejarlo suelto.</p>}
+      <p className="text-sm text-butter-muted">{tr('Soltá el acorde acá para dejarlo suelto.')}</p>}
   </div>
 }
 
 function BloqueRepertorio({ bloque, porId, disabled, onConsultar, onAccion, subir, bajar, cambiarColumna, otraColumna }) {
-  const nombre = bloque.titulo || 'bloque de acordes'
+  const nombre = bloque.titulo || tr('bloque de acordes')
   const data = { tipo: 'bloque', nombre, bloqueId: bloque.id, columna: columnaBloque(bloque) }
   const id = `bloque:${bloque.id}`
   const arrastre = useDraggable({ id, data, disabled })
@@ -76,13 +78,13 @@ function BloqueRepertorio({ bloque, porId, disabled, onConsultar, onAccion, subi
   const libre = bloque.tipo === 'libre'
   const partes = seccionesBloque(bloque)
   const acciones = [
-    { texto: 'Editar bloque', ejecutar: () => onAccion('editar', bloque) },
-    { texto: 'Duplicar bloque', ejecutar: () => onAccion('duplicar', bloque) },
-    { texto: 'Mover arriba', disabled: !subir, ejecutar: subir },
-    { texto: 'Mover abajo', disabled: !bajar, ejecutar: bajar },
-    { texto: `Mover a la ${otraColumna}`, ejecutar: cambiarColumna },
-    { texto: 'Vaciar bloque', disabled: partes.every(lista => !lista.length), ejecutar: () => onAccion('vaciar', bloque) },
-    { texto: 'Eliminar bloque', ejecutar: () => onAccion('eliminar', bloque) },
+    { texto: tr('Editar bloque'), ejecutar: () => onAccion('editar', bloque) },
+    { texto: tr('Duplicar bloque'), ejecutar: () => onAccion('duplicar', bloque) },
+    { texto: tr('Mover arriba'), disabled: !subir, ejecutar: subir },
+    { texto: tr('Mover abajo'), disabled: !bajar, ejecutar: bajar },
+    { texto: tr('Mover a la {{v0}}', { v0: tr(otraColumna) }), ejecutar: cambiarColumna },
+    { texto: tr('Vaciar bloque'), disabled: partes.every(lista => !lista.length), ejecutar: () => onAccion('vaciar', bloque) },
+    { texto: tr('Eliminar bloque'), ejecutar: () => onAccion('eliminar', bloque) },
   ]
   return <article ref={ref} className="tarjeta-musical tarjeta-bloque" data-arrastrando={isDragging || undefined}
     data-insercion={destino.isOver && !isDragging ? collisions?.[0]?.data?.despues ? 'despues' : 'antes' : undefined}>
@@ -98,7 +100,7 @@ function BloqueRepertorio({ bloque, porId, disabled, onConsultar, onAccion, subi
 function ColumnaRepertorio({ columna, bloques, disabled, onMover, ...props }) {
   const { setNodeRef, isOver, active } = useDroppable({ id: `columna:${columna}`, data: { tipo: 'columna', columna, vacio: !bloques.length }, disabled })
   const otra = columna === 'izquierda' ? 'derecha' : 'izquierda'
-  return <div ref={setNodeRef} role="group" aria-label={`Columna ${columna}`} className="pizarra-columna"
+  return <div ref={setNodeRef} role="group" aria-label={tr('Columna {{v0}}', { v0: tr(columna) })} className="pizarra-columna"
     data-vacia={!bloques.length || undefined} data-arrastrando={active?.data.current.tipo === 'bloque' || undefined} data-destino={isOver || undefined}>
     {bloques.map((bloque, i) => <BloqueRepertorio key={bloque.id} {...props} bloque={bloque} disabled={disabled} otraColumna={otra}
       subir={i ? () => onMover(bloque.id, { columna, referencia: bloques[i - 1].id }) : undefined}
@@ -116,32 +118,32 @@ function MoverAcordeModal({ acorde, notas, disabled, error, onGuardar, onCerrar 
   const lista = (bloque ? seccionesBloque(bloque)[compas] ?? [] : acordesSueltos(notas)).filter(a => a.id !== acorde.id)
   const porId = new Map(notas.acordes.map(a => [a.id, a]))
   const campo = 'min-h-11 w-full rounded-lg border border-borde bg-fondo px-3 text-base text-butter'
-  return <DialogoPizarra titulo={`Mover ${acorde.nombre || 'acorde'}`} tituloMusical onCerrar={onCerrar} ocupado={disabled}>
+  return <DialogoPizarra titulo={tr('Mover {{v0}}', { v0: cifrado(acorde.nombre) || tr('acorde') })} tituloMusical onCerrar={onCerrar} ocupado={disabled}>
     <form className="grid gap-4" onSubmit={async e => {
       e.preventDefault()
       if (await onGuardar(colocarAcordeRepertorio(notas, acorde.id, { bloqueId: bloqueId || undefined, compas, referencia: posicion === 'final' ? undefined : posicion }))) onCerrar()
     }}>
-      <label className="grid gap-1 text-sm">Destino
+      <label className="grid gap-1 text-sm">{tr('Destino')}
         <select className={campo} disabled={disabled} value={bloqueId} onChange={e => { setBloqueId(e.target.value); setCompas(0); setPosicion('final') }}>
-          <option value="">Acordes sueltos</option>
-          {notas.bloquesAcordes.map((b, i) => <option key={b.id} value={b.id}>{b.titulo || `Bloque ${i + 1}`} ({columnaBloque(b)})</option>)}
+          <option value="">{tr('Acordes sueltos')}</option>
+          {notas.bloquesAcordes.map((b, i) => <option key={b.id} value={b.id}>{b.titulo || tr('Bloque {{v0}}', { v0: i + 1 })} ({columnaBloque(b)})</option>)}
         </select>
       </label>
-      {bloque?.tipo === 'compases' && <label className="grid gap-1 text-sm">Compás
+      {bloque?.tipo === 'compases' && <label className="grid gap-1 text-sm">{tr('Compás')}
         <select className={campo} disabled={disabled} value={compas} onChange={e => { setCompas(Number(e.target.value)); setPosicion('final') }}>
-          {bloque.compases.map((_, i) => <option key={i} value={i}>Compás {i + 1}</option>)}
+          {bloque.compases.map((_, i) => <option key={i} value={i}>{tr('Compás')} {i + 1}</option>)}
         </select>
       </label>}
-      <label className="grid gap-1 text-sm">Posición
+      <label className="grid gap-1 text-sm">{tr('Posición')}
         <select className={campo} disabled={disabled} value={posicion} onChange={e => setPosicion(e.target.value)}>
-          <option value="final">Al final</option>
-          {lista.map((a, i) => <option key={a.id} value={a.id}>Antes de {i + 1}. {porId.get(a.id)?.nombre || 'Sin nombre'}</option>)}
+          <option value="final">{tr('Al final')}</option>
+          {lista.map((a, i) => <option key={a.id} value={a.id}>{tr('Antes de')} {i + 1}. {cifrado(porId.get(a.id)?.nombre) || tr('Sin nombre')}</option>)}
         </select>
       </label>
       {error && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" disabled={disabled} onClick={onCerrar} className={botonPizarra}>Cancelar</button>
-        <button type="submit" disabled={disabled} className={botonPrincipalPizarra}>Mover acorde</button>
+        <button type="button" disabled={disabled} onClick={onCerrar} className={botonPizarra}>{tr('Cancelar')}</button>
+        <button type="submit" disabled={disabled} className={botonPrincipalPizarra}>{tr('Mover acorde')}</button>
       </div>
     </form>
   </DialogoPizarra>
@@ -173,24 +175,24 @@ export default function AcordesRepertorio({ notas, disabled, error, onGuardar, o
   return <>
     <DndContext sensors={sensores} collisionDetection={detectarDestino} onDragEnd={soltar}
       onDragStart={({ active }) => setArrastre(active.data.current)} onDragCancel={() => setArrastre(null)}
-      accessibility={{ screenReaderInstructions: { draggable: 'Presioná espacio para arrastrar, flechas para elegir destino, espacio para soltar y Escape para cancelar. También podés activar Mover para elegir destino en un diálogo.' },
+      accessibility={{ screenReaderInstructions: { draggable: tr('Presioná espacio para arrastrar, flechas para elegir destino, espacio para soltar y Escape para cancelar. También podés activar Mover para elegir destino en un diálogo.') },
         announcements: {
-          onDragStart: ({ active }) => `Moviendo ${active.data.current.nombre}.`,
-          onDragOver: ({ over }) => over ? `Destino: ${over.data.current.nombre ?? over.data.current.columna}.` : 'Fuera de un destino válido.',
-          onDragEnd: ({ over }) => over ? 'Movimiento terminado.' : 'Movimiento cancelado.',
-          onDragCancel: () => 'Movimiento cancelado.',
+          onDragStart: ({ active }) => tr('Moviendo {{v0}}.', { v0: active.data.current.nombre }),
+          onDragOver: ({ over }) => over ? tr('Destino: {{v0}}.', { v0: over.data.current.nombre ?? over.data.current.columna }) : tr('Fuera de un destino válido.'),
+          onDragEnd: ({ over }) => over ? tr('Movimiento terminado.') : tr('Movimiento cancelado.'),
+          onDragCancel: () => tr('Movimiento cancelado.'),
         } }}>
-      {bloques.length > 0 && <div role="group" aria-label="Bloques de acordes" className="pizarra-bloques">
+      {bloques.length > 0 && <div role="group" aria-label={tr('Bloques de acordes')} className="pizarra-bloques">
         {COLUMNAS_BLOQUES.map(columna => <ColumnaRepertorio key={columna} columna={columna} bloques={bloques.filter(b => columnaBloque(b) === columna)}
           porId={porId} disabled={disabled} onMover={moverBloque} onAccion={accion}
           onConsultar={id => setModal({ tipo: 'consultar', id })} />)}
       </div>}
       {bloques.length > 0 ? <div className="mt-6">
-        <h3 className="mb-3 text-sm text-butter-muted">ACORDES SUELTOS</h3>
+        <h3 className="mb-3 text-sm text-butter-muted">{tr('ACORDES SUELTOS')}</h3>
         <AcordesSueltos items={sueltos} disabled={disabled} onEditar={onEditar} onEliminar={onEliminar} onMover={abrirMover} />
       </div> : notas.acordes.length > 0 ? <TarjetasOrdenables tipo="acorde" items={notas.acordes} disabled={disabled}
         onReordenar={acordes => onGuardar({ ...notas, acordes })} onEditar={onEditar} onEliminar={onEliminar} /> :
-        <p className="text-sm italic text-butter-muted">Todavía no hay diagramas cargados.</p>}
+        <p className="text-sm italic text-butter-muted">{tr('Todavía no hay diagramas cargados.')}</p>}
       <DragOverlay dropAnimation={null} className="pointer-events-none">
         {arrastre && <div className="pizarra-arrastre" aria-hidden="true">{arrastre.nombre}</div>}
       </DragOverlay>
@@ -204,15 +206,15 @@ export default function AcordesRepertorio({ notas, disabled, error, onGuardar, o
     {modal?.tipo === 'mover-acorde' && <MoverAcordeModal acorde={modal.acorde} notas={notas} disabled={disabled} error={error} onGuardar={onGuardar} onCerrar={() => setModal(null)} />}
     {consultado && <ModalAcordeBloque entrada={{ digitacion: consultado }} acordes={[consultado]} onCerrar={cerrar}>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => abrirMover(consultado)} className={botonPizarra}>Mover acorde</button>
-        <button type="button" onClick={() => { cerrar(); onEditar(consultado) }} className={botonPizarra}>Editar acorde</button>
-        <button type="button" onClick={() => { cerrar(); onEliminar(consultado) }} className={botonPizarra}>Eliminar acorde</button>
+        <button type="button" onClick={() => abrirMover(consultado)} className={botonPizarra}>{tr('Mover acorde')}</button>
+        <button type="button" onClick={() => { cerrar(); onEditar(consultado) }} className={botonPizarra}>{tr('Editar acorde')}</button>
+        <button type="button" onClick={() => { cerrar(); onEliminar(consultado) }} className={botonPizarra}>{tr('Eliminar acorde')}</button>
       </div>
     </ModalAcordeBloque>}
     {(modal?.tipo === 'vaciar' || modal?.tipo === 'eliminar') && <ConfirmarEliminacionModal
-      titulo={modal.tipo === 'vaciar' ? '¿Vaciar bloque?' : '¿Eliminar bloque?'}
-      mensaje="Los acordes no se borran: vuelven a quedar sueltos."
-      etiquetaConfirmar={modal.tipo === 'vaciar' ? 'VACIAR' : 'ELIMINAR'}
+      titulo={modal.tipo === 'vaciar' ? tr('¿Vaciar bloque?') : tr('¿Eliminar bloque?')}
+      mensaje={tr('Los acordes no se borran: vuelven a quedar sueltos.')}
+      etiquetaConfirmar={modal.tipo === 'vaciar' ? tr('VACIAR') : tr('ELIMINAR')}
       onCancelar={() => setModal(null)} onConfirmar={() => onGuardar(vaciarBloqueRepertorio(notas, modal.bloque.id, modal.tipo === 'eliminar'))} />}
   </>
 }

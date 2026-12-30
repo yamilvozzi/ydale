@@ -1,6 +1,9 @@
+import { cifrado } from '../lib/notacion.js'
+
 /** El círculo y su texto comparten centro y escala en todos los diapasones. */
 export default function MarcadorNota({ nota, esTonica = false, esNotaBlues = false, esOpcional = false, esAtenuada = false,
   esReferencia = false, gradoDestacado }) {
+  const rotulo = cifrado(nota)
   if (esReferencia) {
     return <svg aria-hidden="true" viewBox="0 0 24 24" className="diagrama-marcador diagrama-nota diagrama-nota-referencia">
       <circle cx="12" cy="12" r="8.8" />
@@ -17,8 +20,8 @@ export default function MarcadorNota({ nota, esTonica = false, esNotaBlues = fal
     >
       <circle cx="12" cy="12" r="11.5" />
       {nota && (
-        <text x="12" y="12" textAnchor="middle" dominantBaseline="central">
-          {nota}
+        <text style={rotulo.length > 2 ? { fontSize: 24 / rotulo.length } : undefined} x="12" y="12" textAnchor="middle" dominantBaseline="central">
+          {rotulo}
         </text>
       )}
     </svg>

@@ -1,0 +1,296 @@
+# Evolución de YDALE hacia una aplicación multiinstrumento
+
+**Estado al 30 de diciembre de 2026.** Etapas 1A, 1B y 2A implementadas en la rama `desarrollo-perfil`, con pruebas aisladas. La auditoría técnica describe la revisión inicial `716c596`. La etapa 2B queda pendiente para portugués, italiano y francés.
+
+## Cómo usar este plan
+
+Al iniciar una etapa, comprobar el último cambio registrado, revisar las dependencias y marcarla en curso. Al cerrarla, actualizar la tabla, los riesgos y las decisiones afectadas. Agregar al historial la fecha, la revisión, las pruebas, los límites conocidos y cómo volver atrás. Conservar la razón de las decisiones reemplazadas. No incluir credenciales ni datos de músicos.
+
+- **Verificado** indica evidencia en el código, las pruebas locales o una lectura pública identificada. Las migraciones describen el esquema del repositorio.
+- **Documentado** indica antecedentes operativos del equipo sin una nueva inspección del servicio privado.
+- **Decidido** recoge el alcance pedido por producto. **Propuesto** requiere aprobación antes de desarrollarse. **Abierto** requiere resolver una alternativa o validar una necesidad.
+
+Accesos directos a [auditoría](#auditoría-técnica), [arquitectura](#arquitectura-propuesta), [identidad](#identidad-e-infraestructura), [colaboración](#proyectos-y-colaboración), [desarrollo](#flujo-de-desarrollo-y-pruebas), [pruebas](#pruebas-y-riesgos) y [seguimiento](#registro-de-decisiones).
+
+## Hoja de ruta propuesta
+
+Complejidad relativa según cantidad de capas afectadas, riesgo para los datos y validación necesaria. Baja implica un cambio localizado, media atraviesa varias vistas, alta exige compatibilidad entre capas y muy alta cambia los límites de acceso o propiedad. Son estimaciones de alcance, sin fechas comprometidas.
+
+| Etapa y estado | Depende de | Complejidad | Trabajo pendiente y condición de cierre |
+|---|---|---|---|
+| 0 · Auditoría completada | Revisión indicada | Media | Mapa de dependencias, evidencia pública y límites de verificación registrados aquí. |
+| 1A · Implementada | 0 | Media | Perfil opcional por cuenta, registro de instrumentos, catálogos y demo con datos ficticios. Pendiente comprobar la sincronización entre dispositivos con Supabase de pruebas. |
+| 1B · Implementada | 1A | Media | Inicio con proyecto, nombre, engranaje, tres accesos y cierre de sesión. Solo guitarra y afinación estándar disponibles. |
+| 2A · Implementada | 1A, 1B | Alta | Español e inglés con i18next y react-i18next. Se probaron ambos idiomas y ambos sistemas de notación, incluidos los tres formatos de impresión. Pendiente revisión lingüística con músicos. |
+| 2B · Pendiente | 2A | Media | Completar portugués, italiano y francés sobre el sistema validado. Revisar terminología musical y recorridos completos en cada idioma. |
+| 3A · Pendiente | 1A | Alta | Extraer teoría detrás de las funciones actuales. Comparar automáticamente resultados antiguos y nuevos de guitarra antes de cambiar consumidores. |
+| 3B · Pendiente | 3A | Alta | Separar representación, digitación y formatos. Fijar instrumento y afinación en el contenido que los use y aplicar las preferencias al crear contenido nuevo. Demostrar paridad en pantalla, edición, almacenamiento e impresión y ensayar lectores antiguos. |
+| 4A · Pendiente | 3B, terminología inicial de 2A | Alta | Bajo de cuatro cuerdas. Validar registro, posiciones, patrones, selector y PDF con bajistas. |
+| 4B · Pendiente | 4A | Media | Bajo de cinco. Validar quinta cuerda, configuraciones alternativas y coexistencia de ambas variantes sin mezclar preferencias. |
+| 5 · Pendiente | 3B, investigación con músicos | Alta | Prototipo de trompeta en Si♭ sujeto a validación. Cerrar solo con lectura escrita y de concierto verificadas por músicos en pantalla y PDF. |
+| 6A · Diferida | Nombre aprobado, inventario de 0 y alternativa de bienvenida elegida | Media | Evaluar la renovación de marca en el origen vigente y la bienvenida pública con accesos para iniciar sesión y registrarse. Comprobar accesos, instalación y actualización. |
+| 6B · Opcional | 6A, continuidad de datos locales ensayada | Alta | Cambiar el dominio solo si aporta valor. Verificar ambos orígenes y ensayar reversión. |
+| 7A · Diferida | 3B, modelo de propiedad aprobado | Alta | Separar espacios personales, proyectos y arreglos. Probar que todo el legado siga siendo privado. |
+| 7B · Diferida | 7A, permisos y revocación validados | Muy alta | Invitaciones, lectura y edición, versiones, avisos y adjuntos por etapas. Cerrar con pruebas de aislamiento y concurrencia. |
+
+Preparar las claves de traducción antes de añadir Configuración evita volver a escribirla. Validar español e inglés primero permite ajustar los catálogos antes de ampliarlos. La extracción musical puede avanzar mientras se revisan traducciones. Conviene entrevistar a instrumentistas de viento desde 1A para contrastar el modelo de 3A con un instrumento sin cuerdas. El bajo permite probar primero cuánto se comparte entre instrumentos con trastes. Definir hoy qué pertenece a cada persona reduce el costo de incorporar proyectos después. La colaboración y el cambio de dominio tienen riesgos independientes y merecen ventanas separadas.
+
+## Auditoría técnica
+
+### Aplicación y recorridos verificados
+
+La [configuración del paquete](../package.json) describe una SPA React 19, Vite 8, React Router 7 y Tailwind 4, con Lucide, dnd-kit y el cliente de Supabase. [main.jsx](../src/main.jsx) registra la PWA y monta el enrutador, Acceso y el proveedor de digitaciones antes de [App.jsx](../src/App.jsx). Las páginas combinan componentes, hooks y funciones de `src/lib`. Hay consultas directas desde la interfaz además de repositorios. Conviene aislar esas consultas a medida que cambie cada flujo.
+
+| Área | Qué funciona independientemente del instrumento | Acoplamiento y punto de cambio |
+|---|---|---|
+| [Inicio](../src/pages/Inicio.jsx) | Tres enlaces y cierre de sesión | Logo fijo e icono de guitarra para Repertorio. Sin perfil configurable en esta pantalla. |
+| [Repertorio](../src/pages/Repertorio.jsx) y [Tema](../src/pages/Tema.jsx) | Listado, autoría artística, navegación, letra, estructura, texto de percusión | La pestaña Acordes mantiene la ruta histórica `notas`. Escala y Acordes usan gráficos de guitarra. Conservar rutas y enlaces desde setlists. |
+| [Estructura](../src/lib/estructura.js) y [anclas](../src/lib/anclasEstructura.js) | Bloques, repeticiones, posiciones en la letra y cifrados literales. El selector permite insertar sin diagrama | `tema.letra` y la letra dentro de los bloques pueden diferir. Conservar ambas. Las anclas antiguas con `acordeId` se resuelven si existe su diagrama. No deducir nombres perdidos. |
+| [Pizarra](../src/pages/Pizarra.jsx) y [modelo](../src/lib/pizarra.js) | Biblioteca, borrador, orden, bloques y desplazamiento de tonalidad | Escala, arpegio, acorde y bloque pasan por normalizadores específicos. [Importar desde Repertorio](../src/lib/musicaRepertorio.js) copia escalas, arpegios y acordes con nuevos ID, sin sincronización posterior ni copia de la estructura. |
+| [Setlists](../src/lib/setlists.js) y [navegación](../src/lib/navegacionTema.js) | Evento, fecha, lugar, orden y acceso a temas por ID | La pertenencia al mismo usuario está en SQL. Mantener una sola secuencia de temas al cambiar de instrumento. |
+| [Tap Tempo](../src/lib/tapTempo.js) | Estima BPM por pulsaciones desde Pizarra y Percusión | No se encontró reproducción, sintetizador, muestras ni salida MIDI en el código revisado. Los números MIDI del generador ordenan alturas. El esquema base carece de BPM estructurado. |
+
+**Antecedente aportado por el usuario.** YDALE tuvo reproducción musical y se retiró deliberadamente por su baja calidad sonora. La reproducción queda fuera de la hoja de ruta actual.
+
+### Motor musical verificado
+
+| Archivos de partida | Parte reutilizable | Dependencia que conviene separar |
+|---|---|---|
+| [escalas.js](../src/lib/escalas.js), [circuloQuintas.js](../src/lib/circuloQuintas.js) | Clases de altura, diez tipos de escala, intervalos, grados, grafía diatónica y tonalidades | El mismo módulo de escalas define afinación de primera a sexta E–B–G–D–A–E, 15 trastes, vista completa de 22, puntos y etiquetas en español. Las claves cromáticas del mapa y los nombres mostrados pueden diferir. |
+| [formulasAcordes.js](../src/lib/formulasAcordes.js), [generadorAcordes.js](../src/lib/generadorAcordes.js), [catalogoAcordes.js](../src/lib/catalogoAcordes.js) | Fórmulas, análisis de raíz, calidad y bajo, grafía, catálogo y búsqueda | `interpretarAcorde` vive junto a la búsqueda por grupos de cuerdas, zonas, extensión, dedos, inversiones y voces opcionales. Separar la composición completa de la selección de voces tocables. |
+| [arpegios.js](../src/lib/arpegios.js), [referenciaArpegio.js](../src/lib/referenciaArpegio.js), [resaltadoEscala.js](../src/lib/resaltadoEscala.js) | Cuatro tríadas, cinco calidades de séptima, grados y escala de referencia | El arpegio importa el analizador del generador. Devolver primero notas y funciones armónicas. Calcular después marcadores y ventanas. |
+| [caged.js](../src/lib/caged.js), [escalas CAGED](../src/lib/cagedEscalas.js), [arpegios CAGED](../src/lib/cagedArpegios.js), [digitaciones](../src/lib/digitacionesArpegio.js) | Selección de una o varias formas, alternativas y preferencias, como conceptos | Las plantillas de seis filas en Do, los anclajes y las repeticiones por octava son de guitarra. Las filas van de grave a aguda, al revés del orden visual. La validación compara alturas concretas de la forma original. |
+| [transposicion.js](../src/lib/transposicion.js), [grafiasTransposicion.js](../src/lib/grafiasTransposicion.js) | Desplazamiento de notas, raíz y bajo, conservación de sufijos libres y grafías | `transponerDiagrama` mantiene cuerdas y puede desplazar una octava para no cruzar la cejuela. No sirve como conversión de altura escrita a sonora. |
+| [Diapason](../src/components/Diapason.jsx), [AcordeDiagrama](../src/components/AcordeDiagrama.jsx), [editor de arpegios](../src/components/DiapasonEditableArpegio.jsx) | Interacción, selección y orden de tarjetas | La afinación, las coordenadas, las marcas de aire y silencio y el dibujo manual requieren un adaptador de cuerdas. Revisar también editores, miniaturas y ventanas de trastes. |
+
+**Dos dependencias menos visibles.** Las listas de notas naturales y el cálculo de alteraciones se repiten en escalas y generador. Además, `arpegios → generadorAcordes → notasConAcordes → arpegios` forma un ciclo de importación. Extraer primero el analizador y sus fórmulas permite cortarlo conservando las firmas públicas. Verificar el origen de los grados, que en las fórmulas empieza en cero y en los marcadores visibles empieza en uno.
+
+### Impresión verificada
+
+[impresionPDF.js](../src/lib/impresionPDF.js) abre HTML en una ventana nueva y delega al navegador la impresión A4. Setlists genera una lista con marca. Pizarra imprime el título si existe. Repertorio conserva título, artista y [selector de secciones](../src/components/ModalExportarPDF.jsx). [useVistasDiapasones](../src/hooks/useVistasDiapasones.js) mantiene estados por ID en memoria. [vistaGraficoDiapason.js](../src/lib/vistaGraficoDiapason.js) comparte la decisión de qué nota destacar, pero el SVG de impresión vuelve a calcular geometría con `AFINACION`, `y(5)` y alturas fijas.
+
+**Propuesta.** Mantener la impresión nativa. Al exportar, capturar la vista de cada elemento con su instrumento, afinación, grafía, patrones, notas/grados, intervalos, referencia y digitación. Usar los mismos datos musicales y posiciones en pantalla y PDF, con estilos separados. Derivar dimensiones del adaptador. Conservar centrado, proporciones, tonos pastel, aureola, contornos y numeración del navegador. Evitar que un cambio de instrumento reutilice la vista de otro con el mismo ID.
+
+### Datos, acceso y persistencia verificados en el repositorio
+
+Leer las [cinco migraciones](../supabase/migrations) cronológicamente. Las políticas públicas de la base inicial fueron reemplazadas por [multiusuario](../supabase/migrations/202612220002_multiusuario.sql). Hoy el modelo del repositorio separa propietarios mediante `usuario_id`, `auth.uid()`, permisos, RLS y claves foráneas compuestas. Hay varias cuentas privadas, sin membresías de banda.
+
+| Datos | Formato y garantía actual | Consecuencia para la evolución |
+|---|---|---|
+| [temas, escalas e imágenes](../supabase/migrations/202610260001_esquema_base.sql) | UUID, campos de texto y `updated_at` por disparador. Escalas ordenadas con tipos acotados y tónicas naturales o sostenidos. Imágenes históricas por ruta en el bucket privado `escalas`, con escrituras restringidas por la migración final. | La interfaz admite grafías con bemoles que la columna de tónica no admite literalmente. Separar grafía y clave persistida. No reutilizar ese bucket para fotos o partituras. |
+| [notasConAcordes.js](../src/lib/notasConAcordes.js) y [estructura.js](../src/lib/estructura.js) | Texto histórico o JSON dentro de texto. Notas v1 agrupa texto, diagramas, arpegios y bloques de acordes por referencia. Estructura v1 contiene sus propios bloques y anclas. | El lector de notas reconoce la forma sin exigir versión y reconstruye seis filas. Puede descartar campos futuros. Estructura rechaza versiones incompatibles. Diferenciar los bloques de diagramas de los bloques de letra. |
+| [Pizarras](../supabase/migrations/202611110001_pizarras.sql) y [repositorio](../src/lib/proyectosPizarra.js) | JSONB v1 con elementos, máximo 1 MiB, revisión entera y escrituras por RPC. El borrador local puede incluir la base y la revisión de una pizarra guardada. | Tanto SQL como el lector exigen v1. Una nueva versión requiere compatibilidad explícita. Revisar también duplicación, importación y recuperación de borradores. |
+| [Setlists](../supabase/migrations/202610270001_setlists.sql) | `setlists` y `setlist_songs` con posición única por lista, revisión y RPC. El esquema final enlaza lista y canción por propietario. Borrar un tema elimina sus entradas por cascada. | Cambiar solo las políticas de lectura resulta insuficiente para compartir. Revisar las bajas y el orden antes de permitir editores. |
+| [Digitaciones de arpegio](../supabase/migrations/202612220001_digitaciones_arpegios.sql) | Clave usuario, calidad y patrón 1–5. Revisión UUID. SQL valida seis filas, alturas al aire 40/45/50/55/59/64, intervalos y límites. | Una preferencia de bajo colisionaría con la clave actual y fallaría la validación. Mantener intacta esa vía de guitarra durante la transición. |
+
+[actualizarTema.js](../src/lib/actualizarTema.js) admite comparar `updated_at` de manera opcional. `guardarNotasTema` lo usa al fijar referencias históricas afectadas por cambios de diagramas. El guardado habitual de estructura no exige revisión. [ordenTarjetas.js](../src/lib/ordenTarjetas.js) reenvía tónica y tipo al reordenar escalas. Dos ediciones concurrentes pueden pisarse incluso dentro de una misma cuenta.
+
+[Acceso](../src/components/Acceso.jsx), [accesoCorreo.js](../src/lib/accesoCorreo.js) y [supabaseClient.js](../src/lib/supabaseClient.js) separan autenticación y cliente de datos. Google usa PKCE. El callback procesa código o `token_hash` con tipo admitido para correo y recuperación. La URL se deriva del origen. La cuenta activa delimita el cliente y las copias locales.
+
+| Capa local | Evidencia y límites |
+|---|---|
+| Aplicación instalada | [vite.config.js](../vite.config.js) usa Workbox, precaché estática y actualización automática. `main.jsx` comprueba actualizaciones al recuperar visibilidad. [sw-cuentas.js](../public/sw-cuentas.js) responde a una comprobación de compatibilidad. |
+| Sesión y navegación | `localStorage` usa `ydale:auth:v1:` más URL de Supabase, con estado de recuperación. `sessionStorage` guarda el regreso tras el acceso. El cambio de cuenta debe desmontar preferencias y vistas anteriores. |
+| Lectura sin red | [cacheCuenta.js](../src/lib/cacheCuenta.js) usa CacheStorage por URL y usuario para cuatro tablas y dos RPC de lectura, hasta 100 entradas por caché. Recurre a copias ante problemas de red. No hay una cola general de escrituras pendientes. |
+| Trabajo personal | [usePizarra.js](../src/hooks/usePizarra.js) aplica el espacio de cuenta a `ydaaaale_pizarra_v1`. [RecuperarPizarra](../src/components/RecuperarPizarra.jsx) contempla el original sin prefijo para el titular histórico. [PreferenciasDigitacionesProvider](../src/context/PreferenciasDigitacionesProvider.jsx) lee también la clave anterior de digitaciones. Una copia local puede ser la única versión reciente. |
+
+## Arquitectura propuesta
+
+### Separar las decisiones musicales de su representación
+
+Mantener la aplicación y los módulos actuales como punto de entrada. Extraer funciones puras dentro del mismo repositorio, sin introducir servicios ni paquetes independientes por anticipado. El flujo propuesto es **contenido musical → contexto de interpretación → representación del instrumento → pantalla o impresión**.
+
+| Responsabilidad | Contrato propuesto | Qué queda fuera |
+|---|---|---|
+| Teoría | Nota con clase cromática y grafía diatónica, altura con octava cuando se conoce, intervalo con grado y semitonos, escala, fórmula, cifrado con bajo opcional y transposición. | React, idioma, trastes, válvulas, preferencias y acceso a datos. |
+| Interpretación | Resolver el instrumento y la afinación del contenido guardado, junto con registro, tonalidad efectiva y lectura escrita o de concierto. Para contenido nuevo, tomar las preferencias del perfil como punto de partida. Identificar las indicaciones libres. | Cambiar la tonalidad guardada por activar otro instrumento. |
+| Instrumento | Declarar capacidades y generar posiciones, alternativas y restricciones propias. Informar si un recurso queda fuera del registro o carece de representación. | Imponer CAGED, polifonía o un diapasón a todos. |
+| Presentación | Obtener etiquetas con idioma y notación. Elegir componentes, geometría, controles y salida PDF según las capacidades. | Guardar etiquetas traducidas como identificadores de dominio. |
+| Persistencia | Leer versiones conocidas, conservar originales y controlar revisiones por recurso. Separar preferencias privadas de contenido compartible. | Inferir el instrumento de un dibujo histórico a partir del perfil activo. |
+
+**Ejemplo de aceptación.** Una armonía de concierto B♭maj7 conserva raíz, tercera, quinta y séptima. Guitarra puede ofrecer inversiones, bajo puede mostrar posiciones para cada grado y la vista escrita para trompeta en Si♭ puede mostrar Cmaj7 como referencia armónica. Alternar vistas no crea un arreglo, no exige que la trompeta ejecute el acorde simultáneamente y no cambia el texto original ni las anclas.
+
+**Tres operaciones distintas.** Transponer una canción o pizarra cambia el contenido por petición expresa. Elegir grafía o cifrado afecta la lectura. Convertir entre escrito y concierto aplica el intervalo del instrumento una sola vez. Para trompeta en Si♭, Do4 escrito suena Si♭3 y Do4 de concierto se escribe Re4. Conservar dirección, grado diatónico y octava, incluso al cruzar Do. [Referencia de transposición de Texas A&M](https://odp.library.tamu.edu/stepstomusictheory/chapter/transposing-instruments/). En guitarra y bajo distinguir también octava escrita de altura real cuando se incorpore lectura con registro. No añadir octava inventada a una raíz de acorde.
+
+### Instrumentos y afinaciones
+
+| Instrumento | Primera propuesta de alcance | Validación necesaria |
+|---|---|---|
+| Guitarra | Adaptador que reproduce afinación y orden actuales, CAGED, grupos de cuerdas, inversiones, bajos, notas opcionales, ventanas manuales y digitaciones personalizadas. | Comparación con los resultados actuales en todas las calidades. Mantener dibujos libres aunque no se puedan analizar. |
+| Bajo de cuatro | Perfil inicial Mi1–La1–Re2–Sol2 de grave a aguda. Compartir cálculo de altura por cuerda y traste. Priorizar raíces, intervalos, escalas y arpegios. | Probar posiciones cómodas, cambios de mano, saltos y patrones con bajistas. Acordar si hacen falta acordes simultáneos. |
+| Bajo de cinco | Probar Si0–Mi1–La1–Re2–Sol2. Admitir otra configuración explícita como variante con cuerda aguda. | Verificar extremos, orden de filas, registro, diagramas, editor y PDF. No asumir que toda quinta cuerda es grave. |
+| Trompeta | Hipótesis inicial en Si♭, con vista melódica, registro, combinaciones de pistones y alternativas por altura. La armonía sirve de referencia. | Entrevistar antes de construir. Validar tonalidad escrita, registro cómodo, digitaciones alternativas, articulación, respiración y utilidad real de un pentagrama frente a otros apoyos. |
+| Próximos instrumentos | Registrar un nuevo perfil con capacidades y representaciones opcionales. | Probar que teoría, canción y setlist se puedan usar sin implementar posiciones de cuerda. |
+
+**Investigación de viento pendiente.** Invitar a músicos con distintos niveles y contextos de ensayo. Observar cómo leen una misma canción, cómo reciben una tonalidad del grupo y qué anotan para tocar. Comparar ejemplos de lectura de concierto y transpuesta en papel y móvil. Registrar errores, tareas logradas y vocabulario. Acordar con ellos los requisitos mínimos antes de implementar herramientas. Validar luego el prototipo con material propio o autorizado. La documentación teórica no reemplaza esta prueba.
+
+**Instrumento principal.** Determina qué herramientas y representaciones se ofrecen por defecto. Los instrumentos secundarios amplían las opciones disponibles. El modelo debe admitir en el futuro varios instrumentos en una misma canción o pizarra, con instrumento explícito por arreglo o elemento cuando corresponda. La elección del perfil se usa para iniciar el trabajo. Al abrir contenido guardado, su instrumento determina cómo se muestra y edita.
+
+**Afinación predeterminada por instrumento.** En Repertorio y Pizarra, al crear contenido musical con afinación, una elección explícita tiene prioridad. Si el elemento se crea dentro de una canción o arreglo con afinación propia para ese instrumento, usarla como valor inicial. En los demás casos, usar la preferencia de ese instrumento o su configuración de fábrica. Cada canción, arreglo o elemento puede tener su propia afinación.
+
+Guardar la afinación efectiva con el contenido que la usa. Cambiar la preferencia del instrumento se aplica únicamente a nuevas creaciones. En importaciones y duplicaciones, conservar la afinación del original. Cambiar explícitamente la de un elemento existente puede requerir revisar el diagrama u ofrecer un recálculo en una copia. Mostrar únicamente los patrones válidos para esa afinación, incluido CAGED cuando corresponda.
+
+### Compatibilidad y transición
+
+1. Capturar ejemplos sintéticos de cada formato antes de extraer teoría. Mantener las exportaciones actuales como delegados y comparar los resultados para las doce clases, alteraciones, acordes con bajo y sufijos libres. Separar el analizador antes del generador.
+2. Interpretar los dibujos históricos sin instrumento ni afinación explícitos con la guitarra y la afinación histórica, con independencia del perfil actual. La letra, los cifrados literales y las fórmulas pueden seguir siendo comunes. Conservar las notas libres con su alcance original.
+3. Construir lectores por versión con pruebas de lectura, edición y relectura. Una versión desconocida debe conservar su original y bloquear la escritura incompatible. Evitar reserializar al abrir, cambiar idioma, imprimir o cambiar de instrumento. Comparar ID, orden, referencias, instrumento, afinación, grafía, trastes, anclas, repeticiones y desplazamiento.
+4. Antes de escribir un formato nuevo, elegir entre datos separados de arreglo y documentos versionados. Preferir guardar los nuevos arreglos por separado del campo de notas que clientes anteriores reescriben. Para pizarras revisar el límite y la restricción v1 en SQL. No esconder campos imprescindibles en v1. Conservar las digitaciones actuales y diseñar una clave futura por cuenta, instrumento, afinación, versión de patrón y variante.
+5. Ensayar en copia aislada los clientes antiguos, incluidos dispositivos sin red. Habilitar primero lectura compatible y protección de escritura en servidor. Después habilitar creación en un grupo de prueba. Una actualización automática de la PWA no garantiza que desaparezcan los clientes antiguos.
+6. Antes de cualquier futura migración autorizada, verificar restauración de base, archivos privados y borradores locales por separado. Comparar inventarios y vínculos antes y después. Si falla, detener nuevas escrituras del formato afectado, conservar las posteriores al corte y volver a una versión capaz de leerlas. Probar la recuperación antes de retirar el lector anterior.
+
+## Inicio, acceso, preferencias e idiomas
+
+**Decidido.** Conservar Repertorio, Pizarra Musical y Setlists. Retirar progresivamente la identidad fija de la banda. Contemplar un engranaje para Configuración, sin definir aún distribución, colores ni diseño final.
+
+La configuración inicial prioriza el nombre del usuario, el nombre del proyecto musical, el instrumento principal y los secundarios, el idioma y el sistema de notación. La foto personal y el tema visual quedan para más adelante.
+
+**Propuesta de propiedad.**
+
+| Alcance | Preferencias o datos | Comportamiento inicial |
+|---|---|---|
+| Persona | Nombre visible, idioma, notación, instrumento principal e instrumentos secundarios | Perfil opcional por UUID con acceso privado. Usar español, americano y guitarra para cuentas sin configuración. El instrumento principal orienta las herramientas y representaciones iniciales. |
+| Espacio personal o proyecto | Nombre de banda o proyecto y logo opcional | Mostrar el nombre y el logo si existen. Distinguir el logo de proyecto de la marca de la aplicación. Empezar con un único espacio implícito. |
+| Sesión | Instrumento activo y vista escrita o de concierto | Evaluar un selector rápido cuando haya dos instrumentos utilizables. Ocultarlo si solo hay uno. Respetar el instrumento de cada elemento guardado. |
+| Instrumento | Afinación predeterminada por instrumento y preferencias de digitación y patrones | Usar la afinación predeterminada para iniciar nuevas creaciones en Repertorio y Pizarra. |
+| Canción, arreglo o elemento | Afinación propia y, cuando corresponda, instrumento, digitaciones y patrones | Conservar la configuración guardada aunque cambien las preferencias del perfil. Avisar antes de abandonar un borrador incompatible. |
+
+Las preferencias se guardan con `auth.updateUser` en `user_metadata.perfilMusical` de Supabase Auth. El cliente lee la sesión de la cuenta y actualiza el perfil al recibir cambios de usuario. Son datos de presentación que el usuario puede editar. Las decisiones de acceso siguen dependiendo de la identidad autenticada y RLS. Se preservan los demás metadatos del usuario. El guardado requiere conexión y mantiene el formulario abierto ante un error. Esta etapa utiliza el esquema existente. [Perfil](../src/lib/perfil.js) · [Configuración](../src/components/Configuracion.jsx) · [Acceso](../src/components/Acceso.jsx).
+
+El nombre del proyecto reemplaza al logo en Inicio cuando se completa. El nombre personal es opcional. El modelo incluye instrumentos secundarios y afinaciones por instrumento. Con un único instrumento compatible se ocultan los secundarios y se muestra la guitarra con su afinación estándar en modo de lectura. Las afinaciones alternativas requieren el trabajo de representación y persistencia de 3B.
+
+### Bienvenida pública
+
+Contemplar una bienvenida con la futura identidad de la aplicación y accesos directos para **Iniciar sesión** y **Registrarse**. Queda abierto si conviene una pantalla independiente o integrar la bienvenida con la autenticación. Comparar ambas opciones en escritorio y teléfono según la facilidad para encontrar esas dos acciones y la cantidad de pasos para completarlas. Los retornos de autenticación, la confirmación de correo y la recuperación deben seguir llegando al flujo correspondiente. Con sesión activa, el acceso habitual lleva al espacio personal.
+
+### Internacionalización
+
+Se implementó español como idioma inicial y de respaldo e inglés como segunda opción. El último idioma de acceso se recuerda en el dispositivo para mostrar la autenticación antes de conocer la cuenta. Tras iniciar sesión prevalece el idioma del perfil, con español para cuentas sin preferencias. Los catálogos JSON se agrupan por idioma y módulo en [src/i18n](../src/i18n). Para incorporar otro idioma, agregar sus catálogos y registrarlo en [la configuración central](../src/i18n/index.js). Validar con músicos la terminología y elegir la variante regional de portugués.
+
+- Inventariar navegación, botones, modales, ayudas, nombres accesibles, validaciones, mensajes de red, autenticación y errores de RPC. Traducir códigos conocidos en los límites de la aplicación. Revisar aparte los correos de Supabase.
+- Extraer etiquetas de escalas, bloques y arpegios. [musicaRepertorio.js](../src/lib/musicaRepertorio.js) también compara etiquetas españolas para interpretar referencias históricas. Mantener esos alias al traducir. Sustituir comparaciones internas como `modo === 'Grados'` por valores estables mediante una capa compatible.
+- Separar idioma, sistema de notas y elección ♭/♯. Por ejemplo, una interfaz en francés puede mostrar C♯m/G♯ y una inglesa Do♯m/Sol♯. Convertir raíz y bajo reconocidos, conservar calidad y grafía original. No reemplazar letras dentro de palabras, letras de canciones, nombres de usuario o anotaciones libres. Validar entradas latinas además de la presentación.
+- Mantener un glosario revisado por músicos de cada idioma. Distinguir bajo como instrumento, voz grave y nota tras la barra. Revisar equivalencias de B/Si, sostenido, bemol, grado, inversión, digitación y nombres modales. Acordar qué sufijos permanecen convencionales.
+- Revisar `lang` de HTML, fechas `es-AR`, búsquedas, segmentación por grafemas y ancho de anclas. Probar etiquetas largas, plurales y cortes en los tres PDF. Las preferencias de lectura no deben traducir el contenido escrito por los usuarios.
+
+La [capa de notación](../src/lib/notacion.js) reconoce raíces y bajos en ambos sistemas en campos musicales. Los identificadores de escala, modo, patrón, ruta y estructura conservan los valores históricos. La vista y el PDF convierten los símbolos reconocidos, incluidas inversiones y alteraciones. Las anotaciones libres y los cifrados que no se reconocen se conservan literalmente. Las nuevas entradas musicales reconocidas se normalizan al formato americano compatible con el motor actual.
+
+## Proyectos y colaboración
+
+**Propuesta conceptual diferida.** Un usuario puede tener un espacio personal y pertenecer a varios proyectos. Una pizarra guardada denominada «proyecto» en el código actual sigue siendo un documento. Evitar usar su ID como identidad de banda.
+
+| Entidad futura | Datos y visibilidad |
+|---|---|
+| Espacio y membresía | Tipo personal o compartido, nombre, logo, usuario, rol y estado. Cada espacio personal nace privado. |
+| Canción y setlist | Letra, estructura, armonía, tonalidad de concierto, tempo opcional, orden y datos del evento. Referencias acotadas al mismo espacio. |
+| Arreglo | Canción, versión, instrumento, afinación, digitaciones, diagramas y anotaciones de una parte. Puede haber dos partes distintas del mismo instrumento. |
+| Capa personal | Preferencias, vista activa, anotaciones y material privado del músico. Mostrar por defecto la parte elegida y permitir consultar otras autorizadas. |
+| Adjuntos | Partitura PDF o imagen, autor, versión, canción o arreglo, ruta privada, tamaño y permisos. Evaluar MusicXML como archivo intercambiable si hay demanda. Un visor y descarga pueden bastar. |
+
+**Ejemplo.** El grupo modifica la forma de una canción una sola vez. El guitarrista ve sus inversiones, el bajista sus posiciones y la trompetista su parte escrita. Si cambia la tonalidad común, marcar las partes que requieren revisión. Conservar la versión anterior y evitar regenerar automáticamente las digitaciones manuales.
+
+1. **Acceso.** Proponer propietario que gestiona miembros y bajas, editor que modifica material autorizado y lector sin escritura. Invitaciones de uso único, con vencimiento, aceptación autenticada y revocación. Definir transferencia del último propietario. Una cuenta nueva o una invitación pendiente no hereda repertorios.
+2. **Aislamiento.** Evaluar membresía vigente y rol en cada operación de base y Storage, incluidas funciones RPC, búsquedas, copias y exportaciones. Mantener claves compuestas por espacio y revisar funciones con privilegios elevados. Los filtros de interfaz solo organizan la vista. [RLS de Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security) y [acceso a archivos](https://supabase.com/docs/guides/storage/security/access-control).
+3. **Edición.** Extender el control de revisión a canción, estructura y arreglo. Guardar cambio, autor autenticado, fecha y versión previa en una operación atómica. Ante conflicto, conservar borrador y ofrecer comparar, recargar o duplicar. No fusionar por posición dos cambios de letra y anclas sin revisión. Restaurar creando una versión nueva.
+4. **Avisos.** Empezar con historial y avisos internos optativos por proyecto después de confirmar la escritura. Excluir contenido privado. Evaluar actualización en vivo solo si los ensayos la justifican.
+5. **Revocación.** Separar cachés por usuario y espacio. Revalidar permisos al reconectar y retirar copias al salir del proyecto. Resolver antes del piloto si se admite acceso compartido sin red y por cuánto tiempo. Las copias descargadas o impresas no pueden retirarse a distancia.
+6. **Adjuntos.** Validar tipo, tamaño, cuota, permiso de distribución, conservación de versiones y borrado. Usar acceso autenticado o enlaces temporales según el caso. Excluir inicialmente edición de partituras, reconocimiento óptico y sincronización automática de partes.
+
+**Transición futura.** Ensayar asignar a cada titular un espacio personal sin cambiar los ID de temas ni de setlists. Mantener privados los documentos ambiguos. Compartir o copiar solo mediante una acción explícita que indique qué partes se incluyen. Definir antes qué ocurre con arreglos, versiones y adjuntos al abandonar o eliminar un proyecto.
+
+## Identidad e infraestructura
+
+**Decidido.** Conservar el repositorio, el proyecto de Vercel, el proyecto de Supabase, las cuentas y los identificadores internos. La identidad pública y la conveniencia de un dominio propio se evaluarán más adelante. La propuesta para esa etapa es ensayar primero la renovación de marca en el origen actual y evaluar un dominio propio sobre el mismo alojamiento.
+
+### Inventario y evidencia
+
+El 30 de diciembre de 2026 se consultaron únicamente recursos web públicos, sin iniciar sesión. [Inicio publicado](https://ydale.vercel.app/) y [ruta de retorno](https://ydale.vercel.app/auth/callback) respondieron HTTP 200, servidor Vercel y título «Y daaaale!». El [manifest público](https://ydale.vercel.app/manifest.webmanifest) respondió 200 con nombre YDALE. El JavaScript enlazado por Inicio, `/assets/index-CW_Qe8em.js`, contenía la referencia de Supabase documentada y el prefijo de caché por cuenta. Esto verifica un origen operativo y la configuración incluida en ese cliente. No acredita la revisión exacta desplegada, el éxito de un login ni el estado remoto de las políticas.
+
+| Capa | Situación al corte | Acción propuesta |
+|---|---|---|
+| Nombre público | [index.html](../index.html), [Logo](../src/components/Logo.jsx), Acceso, PantallaAcceso, ejemplo de NuevoTemaModal, descarga de RecuperarPizarra, errores e impresión de Setlists | Centralizar marca y revisar textos accesibles, títulos, mensajes y archivos descargados. Mantener independiente el nombre del proyecto musical. |
+| Identidad gráfica | `public/logo.png` y `public/icon.png` son originales distintos. [generate-icons.mjs](../scripts/generate-icons.mjs) deriva los iconos desde el segundo. | Conservar originales recuperables, regenerar favicon, Apple, normales y adaptables. Revisar tamaños y recortes. [Identidad visual](identidad-visual.md) menciona el antiguo PIN y debe interpretarse como antecedente. |
+| PWA | Manifest en Vite con nombre y nombre corto YDALE, descripción de banda, idioma es, `id`, `scope` y `start_url` en `/`. Metadatos Apple en HTML. | Mantener ID y ámbito al renovar marca en el mismo origen. Verificar actualización real de iconos y nombre en instalaciones antiguas. [Identificador del manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/id). |
+| Dominio y hosting | `ydale.vercel.app` operativo. [vercel.json](../vercel.json) reescribe rutas de SPA a HTML. | Confirmar en Vercel nombre interno, equipo, dominio principal, alias, rama, variables y despliegue automático. El subdominio por sí solo no prueba el nombre del proyecto. Conservar el proyecto. |
+| GitHub y paquete | Remoto Git local `origin` apunta a [yamilvozzi/ydale](https://github.com/yamilvozzi/ydale). El paquete se llama `ydaaaale`. La integración privada de GitHub con Vercel quedó pendiente de verificación. | Conservar ambos. Al preparar las pruebas de rama, verificar la integración y la rama que publica a producción. |
+| Supabase | Proyecto remoto identificado como `utpxfeaxdjshjfefemix` en cliente publicado y [publicación](publicacion.md). [config.jsonc](../supabase/config.jsonc) usa `YDALE` para desarrollo local. [.env.example](../.env.example) describe variables de cliente. | Mantener proyecto, URL, usuarios, UUID, Storage y RPC. El registro de publicación documenta corte del 22/12/2026, cinco migraciones y bucket privado. No volver a ejecutar ese procedimiento para cambiar de marca. |
+| Google OAuth | Flujo del cliente y callback documentado hacia `https://utpxfeaxdjshjfefemix.supabase.co/auth/v1/callback`. | Conservar cliente y callback de Google a Supabase mientras ese servicio no cambie. Revisar marca, soporte, dominios y orígenes autorizados del cliente en Google. [Google y Supabase](https://supabase.com/docs/guides/auth/social-login/auth-google). |
+| Confirmación y recuperación | Supabase vuelve a `/auth/callback` de la aplicación. [Acceso por correo](acceso-por-correo.md) describe confirmación, reenvío, SMTP y plantillas. La configuración local tiene confirmación desactivada. | Verificar ajustes reales de producción, remitente, enlaces y plantillas. Registrar cada URL exacta de retorno en Supabase y comprobar Site URL. [Redirecciones de Auth](https://supabase.com/docs/guides/auth/redirect-urls). |
+| Claves y cachés | Prefijos internos `ydale:`, `ydale-digitaciones:`, `ydaaaale_pizarra_v1`, mensaje del worker, rutas sintéticas de caché y RPC `ydale_*`. | Excluir del cambio visual. No hacer reemplazo global. [El almacenamiento local depende del origen](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). |
+
+### Cambio reversible propuesto
+
+1. **Antes de publicar.** Confirmar en los paneles privados los puntos no verificados de la tabla. Registrar configuración y versión recuperable fuera del repositorio, sin secretos en este plan. Inventariar dispositivos, instalaciones y borradores. Preparar un ensayo con cuentas descartables y datos sintéticos.
+2. **Marca en el mismo dominio.** Cambiar textos y recursos públicos por una única versión reversible. Probar actualización de PWA, arranque sin red, acceso, cierre y PDF. Si falla, restaurar la compilación anterior compatible con cuentas y comprobar la renovación del worker.
+3. **Antes de cambiar de origen.** Garantizar que cada borrador pueda guardarse o exportarse y recuperarse en el nuevo origen, incluidas copias divergentes. Verificar digitaciones sincronizadas. Evitar copiar tokens o sesiones. No pedir desinstalación ni limpieza de caché mientras quede trabajo local sin recuperar.
+4. **Convivencia limitada.** Añadir el dominio al mismo proyecto, verificar DNS, HTTPS y rutas profundas. Mantener ambos retornos exactos durante la transición. Probar Google, correo y recuperación desde el origen que inició cada flujo. Elegir el origen canónico antes de iniciar PKCE y evitar redirigir un intercambio a mitad de camino. Probar también enlaces enviados antes del cambio.
+5. **Corte y reversión.** Ajustar Site URL y enlaces públicos tras las pruebas. Prever nuevo inicio de sesión y posible reinstalación con el nuevo origen. Conservar temporalmente una vía de acceso al origen anterior para rescatar trabajo. Ante errores de acceso, falta de datos o pérdida de borradores, restituir origen y configuración previos, manteniendo la misma base. Retirar retornos y alias antiguos solo después de comprobar recuperación y vencimiento de enlaces.
+
+## Flujo de desarrollo y pruebas
+
+La rama local de trabajo es `desarrollo-perfil`. La demo se inicia desde la raíz con `npm run demo`. El comando compila la versión actual, muestra las direcciones de acceso y sirve únicamente los archivos generados. Para incorporar cambios posteriores, detener con Ctrl+C y volver a ejecutar el comando.
+
+Abrir `http://localhost:4175/` en la PC o la dirección Network que imprime Vite en un teléfono conectado a la misma red. Mantener la PC encendida. La IP depende de la red. El teléfono necesita conectividad al puerto 4175. Para cambios rápidos con un entorno real de pruebas sigue disponible `npm run dev` con las variables de ese entorno.
+
+La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) almacenados en cada navegador. Incluye la canción Ensayo y un setlist. Tras cerrar sesión, usar el botón de acceso Demo. Usar solo información ficticia. La demo sirve para revisar la interfaz, las preferencias, la notación y la impresión. El intercambio real de credenciales, las políticas remotas y la sincronización entre equipos requieren un entorno aislado de Supabase. Para verificar Google y la PWA en el teléfono, queda pendiente disponer de una URL HTTPS estable de vista previa en Vercel con sus propios callbacks y variables de prueba.
+
+## Pruebas y riesgos
+
+**Verificación de esta auditoría.** De 34 archivos de pruebas en `src/lib`, se ejecutaron los 30 que no son `*Database.test.js` mediante Node. Pasaron 203 pruebas, sin fallos ni omisiones dentro de esa selección. Las cuatro suites de PGlite que ejecutan migraciones se revisaron sin correrlas. No se generó una compilación, no se probaron cuentas reales ni se hicieron cambios en servicios. La comprobación pública fue de lectura. Los casos siguientes son criterios para entregas futuras.
+
+| Prioridad y riesgo | Prueba de aceptación y señal para detener la etapa |
+|---|---|
+| Crítica · pérdida de datos al guardar | Abrir texto plano, notas v1, estructura con anclas viejas y nuevas, pizarra v1, bloques, referencias faltantes y una versión desconocida. Editar un solo campo y comparar el resto. Detener si desaparecen campos, cambian ID o se escribe sobre una versión incompatible. |
+| Crítica · acceso cruzado | En entorno aislado y autorizado, probar dos cuentas, anónimo, invitado pendiente, lector, editor y miembro revocado. Cubrir consultas, RPC, Storage, caché, exportación, pestañas y cambio de cuenta. Cualquier filtración bloquea la entrega. |
+| Alta · regresión musical | Comparar las doce tónicas, modos, tríadas, séptimas, extensiones, inversiones, bajos, notas al aire, opcionales, CAGED simple y múltiple y digitaciones editadas. Probar transposición y retorno, grafías, octavas y extremos de rango. Verificar que no se invierta el orden de filas. |
+| Alta · cambios retroactivos de perfil | Crear contenido en Repertorio y Pizarra y cambiar la afinación predeterminada de un instrumento. Verificar que la nueva preferencia afecte solo a los elementos nuevos y que los existentes conserven la representación y afinación al editar, duplicar, importar e imprimir. Cambiar el instrumento principal y comprobar que cambia el acceso inicial a herramientas, mientras los arreglos o elementos guardados conservan su instrumento. |
+| Alta · pérdida de trabajo local o de acceso | Ensayar actualización y reversión de PWA en escritorio, Android e iOS. Simular falta de conexión, sesión vencida, retorno desde Google, reenvío, recuperación y cambio de dominio con borrador sin sincronizar. No retirar el origen anterior si queda trabajo inaccesible. |
+| Alta · edición simultánea | Dos sesiones editan estructura, escalas, arreglos y orden de setlist desde la misma revisión. La segunda debe conservar su borrador y conocer el conflicto. Comprobar también borrado de un tema incluido en varias listas. |
+| Alta · instrumento inadecuado | Probar bajo de cuatro y cinco con muestras revisadas por bajistas. Para trompeta, validar transposición de ida y vuelta, alternativas y registro con músicos reales. No publicar por mera equivalencia matemática. |
+| Media · legibilidad y traducción | Probar primero español e inglés con ambas notaciones. Repetir al incorporar portugués, italiano y francés. Cubrir teclado, móvil, nombres largos, acentos y selección de una sílaba. Verificar que guardar después de cambiar idioma preserve los identificadores y textos originales. |
+| Media · pasos innecesarios en el acceso | Comparar bienvenida independiente e integrada. En escritorio y teléfono, comprobar el inicio de sesión, el registro, la confirmación, la recuperación y el acceso con sesión activa. |
+| Media · PDF divergente | Comparar pantalla y salida impresa con dos gráficos configurados de forma distinta, varias páginas, orientaciones admitidas, Pizarra con y sin nombre, secciones de Repertorio y setlist largo. Revisar cortes, contraste en grises, centrado y etiquetas. |
+
+**Base de pruebas existente.** Partir de [escalas](../src/lib/escalas.test.js), [generador](../src/lib/generadorAcordes.test.js), [digitaciones](../src/lib/digitacionesArpegio.test.js), [transposición](../src/lib/transposicion.test.js), [anclas](../src/lib/anclasEstructura.test.js), [PDF](../src/lib/impresionPDF.test.js), [caché](../src/lib/cacheCuenta.test.js) y [multiusuario](../src/lib/multiusuarioDatabase.test.js). Complementar pruebas de funciones y HTML con recorridos de navegador y capturas de impresión. En futuras entregas autorizadas, ejecutar lint, pruebas completas y compilación en un entorno aislado. Registrar resultados por versión.
+
+## Registro de decisiones
+
+| ID | Estado al 30/12/2026 | Decisión o alternativa y motivo |
+|---|---|---|
+| D01 | Decidido | Conservar los tres accesos y las funciones actuales de guitarra. El inicio podrá identificar al músico y a su proyecto. |
+| D02 | Decidido | Compartir la teoría musical y modelar las particularidades de cada instrumento. La afinación predeterminada de cada instrumento inicializa nuevos elementos de Repertorio y Pizarra. Cada canción, arreglo o elemento puede fijar una propia y conservarla ante cambios del perfil. |
+| D03 | Decidido | Separar idioma y notación. Validar primero español e inglés y después completar portugués, italiano y francés. Validar viento con músicos antes de construir sus herramientas. |
+| D04 | Decidido | Preservar cuentas, datos e integraciones. Colaboración diferida. |
+| D05 | Decidido | Mantener la reproducción musical fuera del plan actual. Se eliminó deliberadamente por su baja calidad sonora. |
+| D06 | Decidido | El instrumento principal determina las herramientas y representaciones predeterminadas. El modelo debe admitir en el futuro varios instrumentos en una misma canción o pizarra, al margen del instrumento principal del usuario. |
+| D07 | Decidido | Priorizar nombre del usuario y del proyecto, instrumento principal y secundarios, idioma y notación. Postergar foto personal y tema visual. |
+| D08 | Decidido | Contemplar bienvenida pública con la futura identidad y accesos para iniciar sesión y registrarse. La ubicación de la bienvenida sigue abierta. |
+| D09 | Decidido | Conservar repositorio, proyecto de Vercel, proyecto de Supabase e identificadores internos. Evaluar identidad pública y dominio más adelante. |
+| D10 | Decidido | Trabajar preferentemente en una rama independiente de `main` y disponer de un modo estable de probar en escritorio y teléfono fuera de producción. |
+| D11 | Implementado | Perfil opcional en metadatos de Supabase Auth. El acceso conserva los mecanismos existentes y la bienvenida pública queda diferida. |
+| D12 | Implementado | Catálogos español e inglés con i18next y react-i18next, fechas por región y notación independiente de la interfaz. |
+| P01 | Propuesto | Extraer análisis musical y pruebas de paridad antes de modificar la representación. Reduce la cantidad de cambios simultáneos. |
+| P02 | Propuesto | Mantener privados los datos históricos y separar arreglos nuevos de los documentos v1 expuestos a clientes anteriores. |
+| P03 | Propuesto | Renovar primero la marca en la infraestructura actual. Evaluar dominio por separado para conservar la recuperación local. |
+
+### Pendientes de decisión
+
+- [ ] **1A · Desarrollo** Verificar la integración privada de Vercel y la rama de producción antes de habilitar una vista previa HTTPS. Comprobar el acceso desde un teléfono físico.
+- [ ] **1A–1B · Perfil** Verificar el mismo perfil en dos dispositivos y el aislamiento entre dos cuentas en Supabase de pruebas. Evaluar el logo de proyecto más adelante. Activar el selector rápido cuando exista un segundo instrumento compatible.
+- [ ] **2A** Revisar terminología y traducciones con músicos, especialmente cifrados libres y abreviaturas. Validar correos y callbacks en el entorno de pruebas.
+- [ ] **2B** Definir variantes regionales y completar el glosario y los recorridos en portugués, italiano y francés.
+- [ ] **3** Acordar qué documento es la fuente de letra cuando difieren Letra y Estructura. Resolver cómo guardar instrumento y afinación por canción, arreglo o elemento, y cómo separar armonía, texto y arreglos sin reescribir el legado.
+- [ ] **4–5** Validar configuraciones de bajo, patrones y alcance de acordes. Documentar entrevistas con músicos de viento y decidir primera variante de trompeta, lectura y registro.
+- [ ] **6A** Elegir entre bienvenida pública independiente e integrada con autenticación. Definir el nombre y la imagen públicos y revisar inicio de sesión, registro, confirmación y recuperación en el flujo elegido.
+- [ ] **6B** Evaluar la necesidad de un dominio propio. Si se aprueba, definir la ventana de coexistencia y confirmar la configuración de Vercel, Supabase y Google antes del cambio.
+- [ ] **7** Decidir propiedad y salida de miembros, archivo o eliminación, tiempo de conservación, trabajo sin red, alcance de los avisos y permisos para adjuntos.
+
+### Historial de seguimiento
+
+| Fecha | Etapa y revisión | Resultado y evidencia | Próximo paso |
+|---|---|---|---|
+| 2026-12-30 | 0 · `716c596` | Auditoría inicial, 203 pruebas locales y comprobación de recursos públicos. Único cambio documental. Sin cambios operativos que revertir. | Revisar 1A y preparar ejemplos de compatibilidad antes de implementar. |
+| 2026-12-30 | Planificación · actualización de producto | Se registraron las decisiones sobre audio, afinaciones, instrumentos, perfil, idiomas, bienvenida, infraestructura y desarrollo. | Resolver los pendientes de 1A y usar las decisiones registradas como base para las próximas etapas. |
+| 2026-12-30 | 1A, 1B y 2A · `desarrollo-perfil` | 215 pruebas superadas, lint y compilación correctos. Chromium en escritorio y tamaño móvil, demo aislada, cuatro combinaciones de idioma y notación, impresión real de Repertorio a PDF y comprobaciones del HTML de los tres exportadores. Vite advierte sobre el tamaño del paquete principal. | Validar sincronización y acceso en un entorno remoto de prueba, probar un teléfono físico y revisar terminología antes de ampliar los idiomas. |
+
+**Documentación relacionada.** [Estructura](estructura.md) · [Pizarra](pizarra.md) · [Setlists](setlists.md) · [Digitaciones](digitaciones-arpegios.md) · [Multiusuario](multiusuario.md) · [Publicación](publicacion.md).

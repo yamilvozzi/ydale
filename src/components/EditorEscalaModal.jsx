@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { X } from 'lucide-react'
 import { useState } from 'react'
 import EscalaDiagrama from './EscalaDiagrama'
@@ -21,11 +22,11 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
         className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-y-auto superficie-modal p-4 sm:max-h-[calc(100dvh-3rem)] sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between gap-4">
-          <h2 className="text-lg modal-titulo">{escala ? 'Editar escala' : 'Nueva escala'}</h2>
+          <h2 className="text-lg modal-titulo">{escala ? tr('Editar escala') : tr('Nueva escala')}</h2>
           <button
             type="button"
             onClick={onCerrar}
-            aria-label="Cerrar editor de escala"
+            aria-label={tr('Cerrar editor de escala')}
             className="rounded-lg p-2 text-butter-muted hover:bg-fondo hover:text-butter"
           >
             <X size={20} />
@@ -33,7 +34,7 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
         </div>
 
         <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_2fr]">
-          <SelectorTonica titulo="Tónica" tonica={borrador.tonica}
+          <SelectorTonica titulo={tr('Tónica')} tonica={borrador.tonica}
             onChange={tonica => setBorrador({ ...borrador, tonica })} />
 
           <SelectorTipoEscala tipo={borrador.tipo} onChange={tipo => setBorrador({ ...borrador, tipo })} />

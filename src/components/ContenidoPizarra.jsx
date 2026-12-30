@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useState } from 'react'
 import {
   closestCenter, DndContext, DragOverlay, KeyboardSensor, MouseSensor, pointerWithin, TouchSensor,
@@ -72,7 +73,7 @@ function detectarDestino(args) {
 function ColumnaBloques({ columna, bloques, onMover, onGuardar, onEliminar, acordes, error }) {
   const { setNodeRef, isOver, active } = useDroppable({ id: `columna:${columna}`, data: { tipo: 'columna', columna, vacia: !bloques.length } })
   const otra = columna === 'izquierda' ? 'derecha' : 'izquierda'
-  return <div ref={setNodeRef} role="group" aria-label={`Columna ${columna}`} className="pizarra-columna"
+  return <div ref={setNodeRef} role="group" aria-label={tr('Columna {{v0}}', { v0: tr(columna) })} className="pizarra-columna"
     data-vacia={!bloques.length || undefined} data-arrastrando={active?.data.current.tipo === 'bloque' || undefined} data-destino={isOver || undefined}>
     {bloques.map((bloque, indice) => <BloqueMusical key={bloque.id} bloque={bloque} acordes={acordes} error={error}
       onGuardar={onGuardar} onEliminar={() => onEliminar(bloque.id)}
@@ -122,15 +123,15 @@ export default function ContenidoPizarra({ pizarra, bloques, acordes, onEditar, 
     <DndContext sensors={sensores} collisionDetection={detectarDestino} onDragEnd={alSoltar}
       onDragStart={({ active }) => setArrastre(active.data.current)} onDragCancel={() => setArrastre(null)}
       accessibility={{
-        screenReaderInstructions: { draggable: 'Presioná espacio para arrastrar. Usá las flechas para elegir el destino, espacio para soltar o Escape para cancelar.' },
+        screenReaderInstructions: { draggable: tr('Presioná espacio para arrastrar. Usá las flechas para elegir el destino, espacio para soltar o Escape para cancelar.') },
         announcements: {
-          onDragStart: ({ active }) => `Moviendo ${active.data.current.nombre}.`,
-          onDragOver: ({ over }) => over ? `Destino: ${over.data.current.nombre ?? over.data.current.columna}.` : 'Fuera de un destino válido.',
-          onDragEnd: ({ over }) => over ? 'Arrastre terminado.' : 'Movimiento cancelado.',
-          onDragCancel: () => 'Movimiento cancelado.',
+          onDragStart: ({ active }) => tr('Moviendo {{v0}}.', { v0: active.data.current.nombre }),
+          onDragOver: ({ over }) => over ? tr('Destino: {{v0}}.', { v0: over.data.current.nombre ?? over.data.current.columna }) : tr('Fuera de un destino válido.'),
+          onDragEnd: ({ over }) => over ? tr('Arrastre terminado.') : tr('Movimiento cancelado.'),
+          onDragCancel: () => tr('Movimiento cancelado.'),
         },
       }}>
-      {bloques.length > 0 && <div role="group" aria-label="Bloques musicales" className="pizarra-bloques">
+      {bloques.length > 0 && <div role="group" aria-label={tr('Bloques musicales')} className="pizarra-bloques">
         {COLUMNAS_BLOQUES.map(columna => <ColumnaBloques key={columna} columna={columna} acordes={acordes} error={error}
           bloques={bloques.filter(bloque => columnaBloque(bloque) === columna)}
           onMover={mover} onGuardar={datos => guardar('bloque', datos)} onEliminar={eliminar} />)}

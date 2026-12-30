@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useEffect, useState } from 'react'
 import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPizarra'
 import { useCuenta } from '../context/cuenta'
@@ -22,18 +23,18 @@ export default function ModalExportarPDF({ tipo, datos, onCerrar, vistasDiapason
       try {
         if (tipo === 'setlist') {
           const setlist = await setlistsDB.leer(datos.id)
-          if (!setlist) throw new Error('Setlist no encontrado')
+          if (!setlist) throw new Error(tr('Setlist no encontrado'))
           if (vigente) setCarga({ cargando: false, escalas: [], setlist, error: '' })
           return
         }
         const { data, error } = await supabase.from('escalas').select('id,tonica,tipo,orden').eq('tema_id', datos.id)
           .order('orden', { ascending: true }).order('created_at', { ascending: true })
-        if (error || !Array.isArray(data)) throw new Error('Escalas no disponibles')
+        if (error || !Array.isArray(data)) throw new Error(tr('Escalas no disponibles'))
         const escalas = prepararMusicaTema(datos, data).escalas
         if (vigente) setCarga({ cargando: false, escalas, setlist: null, error: '' })
       } catch {
         if (vigente) setCarga({ cargando: false, escalas: [], setlist: null,
-          error: tipo === 'tema' ? 'No se pudo cargar la escala. Podés exportar las demás secciones.' : 'No se pudieron cargar todos los temas del setlist.' })
+          error: tipo === 'tema' ? tr('No se pudo cargar la escala. Podés exportar las demás secciones.') : tr('No se pudieron cargar todos los temas del setlist.') })
       }
     }
     cargar()
@@ -57,36 +58,36 @@ export default function ModalExportarPDF({ tipo, datos, onCerrar, vistasDiapason
       abrirImpresionPDF(html)
       onCerrar()
     } catch (error) {
-      setError(error.message || 'No se pudo abrir la vista de impresión.')
+      setError(error.message || tr('No se pudo abrir la vista de impresión.'))
     }
   }
 
-  return <DialogoPizarra titulo="Exportar PDF" onCerrar={onCerrar}>
+  return <DialogoPizarra titulo={tr('Exportar PDF')} onCerrar={onCerrar}>
     <form onSubmit={abrir} className="space-y-4">
       {contenido && <fieldset className="min-w-0 space-y-1">
-        <legend className="mb-2 text-sm font-semibold">Contenido</legend>
+        <legend className="mb-2 text-sm font-semibold">{tr('Contenido')}</legend>
         {SECCIONES_PDF.map(([clave, nombre]) => <label key={clave} className="flex min-h-9 items-center gap-2 text-sm has-disabled:text-butter-muted">
           <input type="checkbox" checked={disponibles[clave] && marcadas.includes(clave)} disabled={!disponibles[clave]}
             onChange={e => setSeleccion(e.target.checked ? [...marcadas, clave] : marcadas.filter(opcion => opcion !== clave))} className="size-4 shrink-0 accent-teal" />
-          <span>{clave === 'letra' ? 'Letra' : nombre}{!disponibles[clave] && <small className="ml-2">{' '}{clave === 'escala' && carga.cargando ? 'Cargando…' : clave === 'estructura' && contenido.estructuraIncompatible ? 'Formato incompatible' : clave === 'escala' && carga.error ? 'No disponible' : 'Sin contenido'}</small>}</span>
+          <span>{clave === 'letra' ? tr('Letra') : tr(nombre)}{!disponibles[clave] && <small className="ml-2">{' '}{clave === 'escala' && carga.cargando ? tr('Cargando…') : clave === 'estructura' && contenido.estructuraIncompatible ? tr('Formato incompatible') : clave === 'escala' && carga.error ? tr('No disponible') : tr('Sin contenido')}</small>}</span>
         </label>)}
       </fieldset>}
       {tipo !== 'setlist' && <fieldset className="flex flex-wrap gap-x-4 gap-y-1">
-        <legend className="mb-2 text-sm font-semibold">Orientación</legend>
+        <legend className="mb-2 text-sm font-semibold">{tr('Orientación')}</legend>
         {['vertical', 'apaisado'].map(valor => <label key={valor} className="flex min-h-9 items-center gap-2 text-sm">
           <input type="radio" name="orientacion-pdf" value={valor} checked={orientacion === valor} onChange={() => setOrientacion(valor)} className="size-4 accent-teal" />
-          A4 {valor}
+          A4 {tr(valor)}
         </label>)}
       </fieldset>}
-      {tipo === 'setlist' && carga.cargando && <p role="status" className="text-sm text-butter-muted">Cargando temas…</p>}
+      {tipo === 'setlist' && carga.cargando && <p role="status" className="text-sm text-butter-muted">{tr('Cargando temas…')}</p>}
       {carga.error && <div role="alert" className="space-y-2 text-sm text-butter-muted"><p>{carga.error}</p>
-        <button type="button" className={botonPizarra} onClick={() => { setCarga(actual => ({ ...actual, cargando: true, error: '' })); setIntento(actual => actual + 1) }}>Reintentar</button>
+        <button type="button" className={botonPizarra} onClick={() => { setCarga(actual => ({ ...actual, cargando: true, error: '' })); setIntento(actual => actual + 1) }}>{tr('Reintentar')}</button>
       </div>}
       {error && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
-      <p className="text-sm text-butter-muted">En la próxima pantalla podés imprimir o guardar como PDF.</p>
+      <p className="text-sm text-butter-muted">{tr('En la próxima pantalla podés imprimir o guardar como PDF.')}</p>
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={onCerrar} className={botonPizarra}>Cancelar</button>
-        <button type="submit" disabled={!listo} className={botonPrincipalPizarra}>Abrir vista de impresión</button>
+        <button type="button" onClick={onCerrar} className={botonPizarra}>{tr('Cancelar')}</button>
+        <button type="submit" disabled={!listo} className={botonPrincipalPizarra}>{tr('Abrir vista de impresión')}</button>
       </div>
     </form>
   </DialogoPizarra>

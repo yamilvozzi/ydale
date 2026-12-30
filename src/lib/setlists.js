@@ -1,20 +1,22 @@
+import { region, tr } from '../i18n/index.js'
 export function fechaSetlist(fecha) {
-  const [anio, mes, dia] = fecha.split('-')
-  return `${dia}/${mes}/${anio}`
+  return new Intl.DateTimeFormat(region(), {
+    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(fecha + 'T12:00:00Z'))
 }
 
 export function mensajeErrorSetlists(error) {
-  if (error?.code === '40001') return 'Este setlist cambió en otra sesión. Recargalo antes de seguir editando.'
+  if (error?.code === '40001') return tr('Este setlist cambió en otra sesión. Recargalo antes de seguir editando.')
   if (['42P01', '42883', 'PGRST200', 'PGRST202', 'PGRST205'].includes(error?.code)) {
-    return 'Falta instalar Setlists en la base de datos. Ejecutá el SQL indicado en docs/setlists.md.'
+    return tr('Falta instalar Setlists en la base de datos. Ejecutá el SQL indicado en docs/setlists.md.')
   }
-  if (error?.code === '23503') return 'Un tema ya no está en el repertorio. Recargá el setlist para actualizarlo.'
-  return 'No se pudo completar la operación. Revisá la conexión y volvé a intentar.'
+  if (error?.code === '23503') return tr('Un tema ya no está en el repertorio. Recargá el setlist para actualizarlo.')
+  return tr('No se pudo completar la operación. Revisá la conexión y volvé a intentar.')
 }
 
 function comprobar(data, error) {
   if (error) throw error
-  if (!data) throw new Error('La base de datos no confirmó la operación.')
+  if (!data) throw new Error(tr('La base de datos no confirmó la operación.'))
   return data
 }
 
@@ -42,13 +44,13 @@ export function repositorioSetlists(cliente) {
         p_items: items.map(({ id, song_id }) => ({ id, song_id })),
       })
       const guardado = comprobar(data, error)
-      if (guardado.id !== setlist.id || !Number.isInteger(guardado.revision)) throw new Error('Respuesta de guardado inválida.')
+      if (guardado.id !== setlist.id || !Number.isInteger(guardado.revision)) throw new Error(tr('Respuesta de guardado inválida.'))
       return { ...guardado, items }
     },
     async duplicar(id, evento) {
       // Una sola lectura obtiene metadatos y referencias en la misma instantánea.
       const original = await this.leer(id)
-      if (!original) throw new Error('No se encontró el setlist original.')
+      if (!original) throw new Error(tr('No se encontró el setlist original.'))
       return this.guardar({ ...evento, id: crypto.randomUUID(), revision: null },
         original.items.map(({ song_id }) => ({ id: crypto.randomUUID(), song_id })))
     },
@@ -57,13 +59,13 @@ export function repositorioSetlists(cliente) {
       // un setlist vacío. La revisión protege también la edición de otro usuario.
       const actual = await this.leer(setlist.id)
       if (!actual || actual.revision !== setlist.revision) {
-        throw Object.assign(new Error('El setlist cambió; recargar antes de editar.'), { code: '40001' })
+        throw Object.assign(new Error(tr('El setlist cambió; recargar antes de editar.')), { code: '40001' })
       }
       return this.guardar({ ...actual, title: evento.title, date: evento.date, place: evento.place }, actual.items)
     },
     async eliminar(setlist) {
       const { data, error } = await cliente.rpc('ydale_delete_setlist', { p_id: setlist.id, p_revision: setlist.revision })
-      if (comprobar(data, error) !== setlist.id) throw new Error('No se confirmó la eliminación.')
+      if (comprobar(data, error) !== setlist.id) throw new Error(tr('No se confirmó la eliminación.'))
     },
   }
 }

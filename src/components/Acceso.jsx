@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { leerPerfil } from '../lib/perfil.js'
+import { elegirNotacion } from '../lib/notacion.js'
+import { elegirIdioma, tr } from '../i18n/index.js'
+import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CuentaContext } from '../context/cuenta'
 import { idSesionAcceso, leerEnlaceAcceso } from '../lib/accesoCorreo'
@@ -14,7 +17,7 @@ let intercambio
 let secuencia = 0
 
 function finalizarAcceso(codigo) {
-  if (!codigo) return Promise.reject(new Error('Enlace inválido'))
+  if (!codigo) return Promise.reject(new Error(tr('Enlace inválido')))
   intercambio ??= autenticacion.exchangeCodeForSession(codigo).then(({ error }) => {
     if (error) throw error
   }).finally(() => { intercambio = undefined })
@@ -42,7 +45,23 @@ function estadoDeSesion(sesion, anterior) {
   return { alcance, sesion }
 }
 
-function ComprobarCuenta({ cuenta, children }) {
+function ComprobarCuenta({ cuenta, usuario, children }) {
+  const perfil = leerPerfil(usuario)
+  const [preferencias, aplicar] = useState(null)
+  useLayoutEffect(() => {
+    elegirNotacion(perfil.notacion)
+    elegirIdioma(perfil.idioma)
+    aplicar(perfil.idioma + perfil.notacion)
+  }, [perfil.idioma, perfil.notacion])
+
+  async function guardarPerfil(cambios) {
+    const actual = cuenta.accederSesion().user
+    const anterior = actual.user_metadata?.perfilMusical
+    const perfilMusical = { ...anterior, ...cambios, nombre: cambios.nombre.trim(), proyecto: cambios.proyecto.trim() }
+    const { data, error } = await autenticacion.updateUser({ data: { perfilMusical } })
+    if (error || data.user?.id !== actual.id) throw error ?? new Error(tr('La sesión cambió'))
+  }
+
   const [resultado, setResultado] = useState(null)
   const [intento, setIntento] = useState(0)
   const [errorSalida, setErrorSalida] = useState('')
@@ -61,34 +80,35 @@ function ComprobarCuenta({ cuenta, children }) {
     return () => control.abort()
   }, [cuenta, intento])
 
+  if (!preferencias) return null
   if (typeof resultado === 'boolean') {
-    return <CuentaContext.Provider value={{ ...cuenta, propietarioLegado: resultado }}>{children}</CuentaContext.Provider>
+    return <CuentaContext.Provider value={{ ...cuenta, perfil, guardarPerfil, propietarioLegado: resultado }}>{children}</CuentaContext.Provider>
   }
   return <PantallaAcceso><div className="grid gap-3">
     {resultado === 'error' ? <>
-      <p role="alert" className="text-sm text-butter-muted">No se pudo comprobar el acceso a tus datos. Revisá la conexión e intentá de nuevo.</p>
-      <button type="button" className={botonAcceso} onClick={() => { setResultado(null); setIntento(valor => valor + 1) }}>Reintentar</button>
+      <p role="alert" className="text-sm text-butter-muted">{tr('No se pudo comprobar el acceso a tus datos. Revisá la conexión e intentá de nuevo.')}</p>
+      <button type="button" className={botonAcceso} onClick={() => { setResultado(null); setIntento(valor => valor + 1) }}>{tr('Reintentar')}</button>
       <button type="button" className="min-h-11 text-sm text-butter-muted underline"
-        onClick={() => cuenta.cerrarSesion().catch(problema => setErrorSalida(problema.message))}>Cerrar sesión</button>
+        onClick={() => cuenta.cerrarSesion().catch(problema => setErrorSalida(problema.message))}>{tr('Cerrar sesión')}</button>
       {errorSalida && <p role="alert" className="text-sm text-butter-muted">{errorSalida}</p>}
-    </> : <p role="status" className="text-sm text-butter-muted">Abriendo YDALE…</p>}
+    </> : <p role="status" className="text-sm text-butter-muted">{tr('Abriendo YDALE…')}</p>}
   </div></PantallaAcceso>
 }
 
 function errorAcceso(error, modo) {
   switch (error?.code) {
-    case 'invalid_credentials': return { error: true, mensaje: 'Revisá el correo y la contraseña.' }
-    case 'email_not_confirmed': return { error: true, reenviar: true, mensaje: 'Confirmá tu correo antes de entrar.' }
-    case 'weak_password': return { error: true, mensaje: 'Elegí una contraseña más larga o difícil de adivinar.' }
-    case 'same_password': return { error: true, mensaje: 'La contraseña nueva debe ser distinta de la anterior.' }
+    case 'invalid_credentials': return { error: true, mensaje: tr('Revisá el correo y la contraseña.') }
+    case 'email_not_confirmed': return { error: true, reenviar: true, mensaje: tr('Confirmá tu correo antes de entrar.') }
+    case 'weak_password': return { error: true, mensaje: tr('Elegí una contraseña más larga o difícil de adivinar.') }
+    case 'same_password': return { error: true, mensaje: tr('La contraseña nueva debe ser distinta de la anterior.') }
     case 'over_email_send_rate_limit':
-    case 'over_request_rate_limit': return { error: true, mensaje: 'Hubo demasiados intentos. Esperá un momento y probá de nuevo.' }
+    case 'over_request_rate_limit': return { error: true, mensaje: tr('Hubo demasiados intentos. Esperá un momento y probá de nuevo.') }
     case 'signup_disabled':
-    case 'email_provider_disabled': return { error: true, mensaje: 'El acceso por correo no está disponible en este momento.' }
-    case 'session_not_found': return { error: true, mensaje: 'La sesión venció. Pedí otro enlace desde el acceso.' }
+    case 'email_provider_disabled': return { error: true, mensaje: tr('El acceso por correo no está disponible en este momento.') }
+    case 'session_not_found': return { error: true, mensaje: tr('La sesión venció. Pedí otro enlace desde el acceso.') }
     default: return { error: true, mensaje: modo === 'nueva'
-      ? 'No se pudo guardar la contraseña. Probá de nuevo.'
-      : 'No se pudo completar la solicitud. Revisá la conexión e intentá de nuevo.' }
+      ? tr('No se pudo guardar la contraseña. Probá de nuevo.')
+      : tr('No se pudo completar la solicitud. Revisá la conexión e intentá de nuevo.') }
   }
 }
 
@@ -185,8 +205,8 @@ export default function Acceso({ children }) {
     let montado = true
     finalizarAcceso(codigo).catch(() => {
       if (montado) setAviso({ error: true, mensaje: codigo
-        ? 'No se pudo completar el acceso. Si usaste un enlace por correo, abrilo en el mismo navegador o pedí otro.'
-        : 'El enlace ya no es válido o se canceló el acceso. Probá de nuevo.' })
+        ? tr('No se pudo completar el acceso. Si usaste un enlace por correo, abrilo en el mismo navegador o pedí otro.')
+        : tr('El enlace ya no es válido o se canceló el acceso. Probá de nuevo.') })
     }).finally(() => {
       if (montado) regresar()
     })
@@ -207,7 +227,7 @@ export default function Acceso({ children }) {
     const accederSesion = () => {
       const actual = vigente.current
       if (actual?.alcance !== alcance || !sesionVigente(actual.sesion)) {
-        throw new DOMException('La sesión cambió', 'AbortError')
+        throw new DOMException(tr('La sesión cambió'), 'AbortError')
       }
       return actual.sesion
     }
@@ -221,7 +241,7 @@ export default function Acceso({ children }) {
         if (navigator.onLine !== false) {
           const { error } = await autenticacion.signOut({ scope: 'local' })
           if (!error || vigente.current?.alcance !== alcance) return
-          if (navigator.onLine !== false) throw new Error('No se pudo cerrar la sesión. Probá de nuevo.')
+          if (navigator.onLine !== false) throw new Error(tr('No se pudo cerrar la sesión. Probá de nuevo.'))
         }
         // Sin red no se puede revocar el token en Supabase. Sacar la sesión
         // del almacenamiento evita una renovación antes del cierre local.
@@ -239,7 +259,7 @@ export default function Acceso({ children }) {
   async function entrar() {
     if (ocupado) return
     if (navigator.onLine === false) {
-      setAviso({ error: true, mensaje: 'Conectate para continuar con Google.' })
+      setAviso({ error: true, mensaje: tr('Conectate para continuar con Google.') })
       return
     }
     setOcupado('google')
@@ -253,25 +273,25 @@ export default function Acceso({ children }) {
       if (error) throw error
     } catch {
       setOcupado('')
-      setAviso({ error: true, mensaje: 'No se pudo abrir el acceso con Google. Revisá la conexión e intentá de nuevo.' })
+      setAviso({ error: true, mensaje: tr('No se pudo abrir el acceso con Google. Revisá la conexión e intentá de nuevo.') })
     }
   }
 
   async function confirmarCorreo() {
     if (ocupado) return
     if (navigator.onLine === false) {
-      setAviso({ error: true, mensaje: 'Conectate para usar el enlace.' })
+      setAviso({ error: true, mensaje: tr('Conectate para usar el enlace.') })
       return
     }
     setOcupado('enlace')
     try {
       const { data, error } = await autenticacion.verifyOtp({ token_hash: enlace.tokenHash, type: enlace.tipo })
       if (error) throw error
-      if (!data.session) setAviso({ mensaje: 'Correo confirmado. Ya podés iniciar sesión.' })
+      if (!data.session) setAviso({ mensaje: tr('Correo confirmado. Ya podés iniciar sesión.') })
     } catch (error) {
       setAviso({ error: true, mensaje: error?.code === 'otp_expired'
-        ? 'El enlace venció o ya se usó. Podés pedir otro desde el acceso.'
-        : 'No se pudo verificar el enlace. Pedí uno nuevo desde el acceso.' })
+        ? tr('El enlace venció o ya se usó. Podés pedir otro desde el acceso.')
+        : tr('No se pudo verificar el enlace. Pedí uno nuevo desde el acceso.') })
     } finally {
       setOcupado('')
       regresar()
@@ -286,7 +306,7 @@ export default function Acceso({ children }) {
   async function enviarCorreo(datos) {
     if (ocupado) return
     if (navigator.onLine === false) {
-      setAviso({ error: true, mensaje: 'Conectate para continuar.' })
+      setAviso({ error: true, mensaje: tr('Conectate para continuar.') })
       return
     }
     const accion = recuperando ? 'nueva' : modo
@@ -313,8 +333,8 @@ export default function Acceso({ children }) {
             : await autenticacion.resetPasswordForEmail(datos.email, { redirectTo: callback })
         if (error && !['user_already_exists', 'email_exists', 'user_not_found'].includes(error.code)) throw error
         setAviso({ mensaje: accion === 'recuperar'
-          ? 'Si el correo está registrado, vas a recibir un enlace para cambiar tu contraseña. Revisá también el correo no deseado.'
-          : 'Revisá tu correo para confirmar la cuenta. Si ya la confirmaste, podés iniciar sesión.' })
+          ? tr('Si el correo está registrado, vas a recibir un enlace para cambiar tu contraseña. Revisá también el correo no deseado.')
+          : tr('Revisá tu correo para confirmar la cuenta. Si ya la confirmaste, podés iniciar sesión.') })
       }
     } catch (error) {
       setAviso(errorAcceso(error, accion))
@@ -337,20 +357,20 @@ export default function Acceso({ children }) {
     finally { setOcupado('') }
   }
 
-  if (cuenta && !enCallback && !recuperando) return <ComprobarCuenta key={cuenta.clave} cuenta={cuenta}>{children}</ComprobarCuenta>
+  if (cuenta && !enCallback && !recuperando) return <ComprobarCuenta key={cuenta.clave} cuenta={cuenta} usuario={estado.sesion.user}>{children}</ComprobarCuenta>
   return <PantallaAcceso>
-    {!autenticacion ? <MensajeAcceso aviso={{ error: true, mensaje: 'Falta configurar la conexión de YDALE.' }} />
+    {!autenticacion ? <MensajeAcceso aviso={{ error: true, mensaje: tr('Falta configurar la conexión de YDALE.') }} />
       : confirmacionCorreo ? <div className="grid gap-4">
-        <h1 className="text-2xl">{enlace.tipo === 'recovery' ? 'Recuperar contraseña' : 'Confirmar correo'}</h1>
+        <h1 className="text-2xl">{enlace.tipo === 'recovery' ? tr('Recuperar contraseña') : tr('Confirmar correo')}</h1>
         <MensajeAcceso aviso={aviso} />
         <button type="button" className={botonAcceso} disabled={Boolean(ocupado)} onClick={confirmarCorreo}>
-          {ocupado ? 'Verificando…' : enlace.tipo === 'recovery' ? 'Continuar' : 'Confirmar correo'}
+          {ocupado ? tr('Verificando…') : enlace.tipo === 'recovery' ? tr('Continuar') : tr('Confirmar correo')}
         </button>
       </div>
-        : (enCallback || estado === undefined) ? <p role="status" className="text-sm text-butter-muted">Comprobando la sesión…</p>
+        : (enCallback || estado === undefined) ? <p role="status" className="text-sm text-butter-muted">{tr('Comprobando la sesión…')}</p>
           : recuperando && contrasenaGuardada === sesionId ? <div className="grid gap-4">
-            <h1 className="text-2xl">Contraseña actualizada</h1>
-            <button type="button" className={botonAcceso} onClick={completarRecuperacion}>Entrar a YDALE</button>
+            <h1 className="text-2xl">{tr('Contraseña actualizada')}</h1>
+            <button type="button" className={botonAcceso} onClick={completarRecuperacion}>{tr('Entrar a YDALE')}</button>
           </div>
             : <FormularioAcceso key={recuperando ? sesionId : 'acceso'} modo={recuperando ? 'nueva' : modo}
               cambiarModo={cambiarModo} enviar={enviarCorreo} google={entrar} ocupado={ocupado} aviso={aviso} cancelar={cancelarRecuperacion} />}

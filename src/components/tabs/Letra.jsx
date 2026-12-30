@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.js'
 import { useOutletContext } from 'react-router-dom'
 import SeccionTextoEditable from '../SeccionTextoEditable'
 
@@ -13,7 +14,7 @@ export default function Letra() {
       textoGrande
       editorGrande
       claseLectura="mx-auto w-full max-w-2xl break-words text-left lg:max-w-5xl lg:columns-2 lg:gap-8"
-      placeholder="Todavía no hay letra. Tocá el lápiz para agregarla."
+      placeholder={tr('Todavía no hay letra. Tocá el lápiz para agregarla.')}
     />
   )
 }

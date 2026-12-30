@@ -1,3 +1,5 @@
+import { tr } from '../i18n/index.js'
+import { cifrado, entradaMusical } from '../lib/notacion.js'
 import { Check, CircleDot, Minus, Plus, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import AcordeDiagrama from './AcordeDiagrama'
@@ -9,7 +11,9 @@ import {
 const botonTrastes = 'boton-funcion boton-funcion-compacto grid w-11 place-items-center rounded-lg'
 
 export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardando = false, errorGuardado = '' }) {
-  const [borrador, setBorrador] = useState(() => normalizarAcorde(acorde ?? { ...crearAcorde(), ventanaManual: true }))
+  const [borrador, setBorrador] = useState(() => acorde
+    ? { ...normalizarAcorde(acorde), nombre: cifrado(acorde.nombre ?? '') }
+    : normalizarAcorde({ ...crearAcorde(), ventanaManual: true }))
   const [seleccionandoTonica, setSeleccionandoTonica] = useState(false)
   const dialogo = useRef(null)
   const nombre = useRef(null)
@@ -31,7 +35,8 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
 
   function enviar(e) {
     e.preventDefault()
-    onGuardar({ ...borrador, nombre: borrador.nombre.trim() })
+    const original = acorde?.nombre
+    onGuardar({ ...borrador, nombre: borrador.nombre === cifrado(original) ? original : entradaMusical(borrador.nombre.trim()) })
   }
 
   return (
@@ -46,12 +51,12 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
         className="flex flex-col"
       >
         <div className="mb-5 flex items-center justify-between gap-4">
-          <h2 id={tituloId} className="text-lg modal-titulo">{acorde && !acorde.esNuevo ? 'Editar acorde' : 'Nuevo acorde'}</h2>
+          <h2 id={tituloId} className="text-lg modal-titulo">{acorde && !acorde.esNuevo ? tr('Editar acorde') : tr('Nuevo acorde')}</h2>
           <button
             type="button"
             onClick={onCerrar}
             disabled={guardando}
-            aria-label="Cerrar editor de acorde"
+            aria-label={tr('Cerrar editor de acorde')}
             className="rounded-lg p-2 text-butter-muted hover:bg-fondo hover:text-butter"
           >
             <X size={20} />
@@ -60,7 +65,7 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
 
         <fieldset disabled={guardando} className="min-w-0">
         <label className="mb-5 flex flex-col gap-1">
-          <span className="text-xs uppercase tracking-wide text-butter-muted">Nombre del acorde</span>
+          <span className="text-xs uppercase tracking-wide text-butter-muted">{tr('Nombre del acorde')}</span>
           <input
             ref={nombre}
             value={borrador.nombre}
@@ -72,7 +77,7 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
 
         <div className="rounded-lg border border-borde bg-fondo/40 p-3 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs uppercase tracking-wide text-butter-muted">Diapasón</p>
+            <p className="text-xs uppercase tracking-wide text-butter-muted">{tr('Diapasón')}</p>
             <button
               type="button"
               aria-pressed={seleccionandoTonica}
@@ -80,18 +85,18 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
               className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${seleccionandoTonica ? 'border-butter bg-butter text-fondo' : 'border-borde text-butter-muted hover:border-teal hover:text-butter'}`}
             >
               <CircleDot size={16} />
-              Marcar tónica
+              {tr('Marcar tónica')}
             </button>
           </div>
-          <div role="group" aria-label="Cantidad de trastes" className="flex items-center justify-center gap-1">
-            <button type="button" aria-label="Quitar un traste" className={botonTrastes}
+          <div role="group" aria-label={tr('Cantidad de trastes')} className="flex items-center justify-center gap-1">
+            <button type="button" aria-label={tr('Quitar un traste')} className={botonTrastes}
               disabled={cantidad <= TRASTES_MANUALES_MIN || reduccionBloqueada}
               aria-describedby={reduccionBloqueada ? `${tituloId}-trastes` : undefined}
               onClick={() => setBorrador(actual => redimensionarAcorde(actual, -1))}>
               <Minus size={16} aria-hidden="true" />
             </button>
-            <output className="min-w-16 text-center text-xs tabular-nums" aria-live="polite">{cantidad} trastes</output>
-            <button type="button" aria-label="Agregar un traste" className={botonTrastes}
+            <output className="min-w-16 text-center text-xs tabular-nums" aria-live="polite">{cantidad} {tr('trastes')}</output>
+            <button type="button" aria-label={tr('Agregar un traste')} className={botonTrastes}
               disabled={cantidad >= TRASTES_MANUALES_MAX}
               onClick={() => setBorrador(actual => redimensionarAcorde(actual, 1))}>
               <Plus size={16} aria-hidden="true" />
@@ -99,7 +104,7 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
           </div>
           {reduccionBloqueada && (
             <p id={`${tituloId}-trastes`} className="mb-2 text-center text-xs text-butter-muted">
-              Quitá o mové las marcas de la última columna para reducir el diapasón.
+              {tr('Quitá o mové las marcas de la última columna para reducir el diapasón.')}
             </p>
           )}
           <div className="overflow-x-auto px-1 pb-2 pt-2">
@@ -122,7 +127,7 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
             disabled={guardando}
             className="boton-secundario px-4 py-2"
           >
-            Cancelar
+            {tr('Cancelar')}
           </button>
           <button
             type="submit"
@@ -130,7 +135,7 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
             className="flex items-center gap-2 rounded-lg bg-teal px-4 py-2 text-butter transition-colors hover:bg-green disabled:opacity-50"
           >
             <Check size={18} />
-            Guardar
+            {tr('Guardar')}
           </button>
         </div>
       </form>

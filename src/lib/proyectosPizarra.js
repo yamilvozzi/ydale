@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { CLAVE_PIZARRA, guardarPizarra, normalizarPizarra, pizarraVacia } from './pizarra.js'
 
 const CAMPOS = 'id,titulo,fecha,created_at,updated_at,revision'
@@ -35,11 +36,11 @@ export function fechaLocal(hoy = new Date()) {
 }
 
 export function mensajeProyectoPizarra(error) {
-  if (error?.code === '40001') return 'Esta pizarra cambió o se eliminó en otra sesión. Abrí la versión actual o guardá tu trabajo como una pizarra nueva.'
-  if (['PGRST202', 'PGRST205', '42P01'].includes(error?.code)) return 'Falta instalar la biblioteca de pizarras en Supabase.'
-  if (error?.code === '23514') return 'La pizarra supera el tamaño admitido o sus datos son inválidos.'
+  if (error?.code === '40001') return tr('Esta pizarra cambió o se eliminó en otra sesión. Abrí la versión actual o guardá tu trabajo como una pizarra nueva.')
+  if (['PGRST202', 'PGRST205', '42P01'].includes(error?.code)) return tr('Falta instalar la biblioteca de pizarras en Supabase.')
+  if (error?.code === '23514') return tr('La pizarra supera el tamaño admitido o sus datos son inválidos.')
   if (error instanceof Error) return error.message
-  return 'No se pudo completar la operación. Revisá la conexión e intentá de nuevo.'
+  return tr('No se pudo completar la operación. Revisá la conexión e intentá de nuevo.')
 }
 
 function comprobar({ data, error }) {
@@ -49,14 +50,14 @@ function comprobar({ data, error }) {
 
 function confirmarFila(resultado, id) {
   const fila = comprobar(resultado)
-  if (fila?.id !== id || !Number.isInteger(fila.revision)) throw new Error('No se pudo confirmar la pizarra en Supabase. Probá de nuevo.')
+  if (fila?.id !== id || !Number.isInteger(fila.revision)) throw new Error(tr('No se pudo confirmar la pizarra en Supabase. Probá de nuevo.'))
   return fila
 }
 
 export function repositorioPizarras(cliente) {
   async function leer(id) {
     const resultado = await cliente.from('pizarras').select(`${CAMPOS},contenido`).eq('id', id).maybeSingle()
-    if (!resultado.error && !resultado.data) throw new Error('La pizarra ya no está en la biblioteca. Actualizá la lista.')
+    if (!resultado.error && !resultado.data) throw new Error(tr('La pizarra ya no está en la biblioteca. Actualizá la lista.'))
     const { contenido, ...proyecto } = confirmarFila(resultado, id)
     return { ...proyecto, contenido: normalizarPizarra(contenido) }
   }
@@ -80,7 +81,7 @@ export function repositorioPizarras(cliente) {
       for (let desde = 0; ; desde += pagina) {
         const lote = comprobar(await cliente.from('pizarras').select(CAMPOS)
           .order('updated_at', { ascending: false }).order('id', { ascending: true }).range(desde, desde + pagina - 1))
-        if (!Array.isArray(lote)) throw new Error('No se pudo leer la biblioteca de pizarras.')
+        if (!Array.isArray(lote)) throw new Error(tr('No se pudo leer la biblioteca de pizarras.'))
         filas.push(...lote)
         if (lote.length < pagina) return filas
       }
@@ -96,7 +97,7 @@ export function repositorioPizarras(cliente) {
     },
     async eliminar(proyecto) {
       const id = comprobar(await cliente.rpc('ydale_eliminar_pizarra', { p_id: proyecto.id, p_revision: proyecto.revision }))
-      if (id !== proyecto.id) throw new Error('No se pudo confirmar la eliminación.')
+      if (id !== proyecto.id) throw new Error(tr('No se pudo confirmar la eliminación.'))
     },
   }
 }

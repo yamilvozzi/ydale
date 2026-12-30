@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import { useLayoutEffect, useRef } from 'react'
 import LineasDiapason from './LineasDiapason'
 import MarcadorNota from './MarcadorNota'
@@ -18,7 +20,7 @@ export default function DiapasonEditableArpegio({ notas, inicio, activos, origen
   const equivalentes = new Set(alternativas.map(clave))
 
   return <div ref={desplazable} className="overflow-x-auto rounded-lg" role="region" tabIndex={0}
-    aria-label={`Diapasón editable, trastes ${inicio} a ${trastes.at(-1)}`}>
+    aria-label={tr('Diapasón editable, trastes {{v0}} a {{v1}}', { v0: inicio, v1: trastes.at(-1) })}>
     <div className="digitacion-diapason" style={{ '--digitacion-columnas': trastes.length }}>
       <div className="digitacion-celdas mb-5">
         {trastes.map(traste => <span key={traste} className="text-center text-sm font-bold text-butter">
@@ -37,7 +39,7 @@ export default function DiapasonEditableArpegio({ notas, inicio, activos, origen
             {PUNTOS_DE_TRASTE[traste]?.includes(cuerda) && <span aria-hidden="true" className="diagrama-punto-traste" />}
             {nota && <MarcadorNota nota={nota.nota} esTonica={nota.esTonica} esAtenuada={!estado} />}
             {estado && <button type="button" className="digitacion-nota-pulsable" data-estado={estado}
-              aria-label={`${textoEstado[estado]} ${nota.nota}, cuerda ${cuerda + 1}, traste ${traste}`}
+              aria-label={tr('{{v0}} {{v1}}, cuerda {{v2}}, traste {{v3}}', { v0: tr(textoEstado[estado]), v1: cifrado(nota.nota), v2: cuerda + 1, v3: traste })}
               aria-pressed={estado === 'alternativa' ? undefined : estado === 'origen'}
               onClick={() => onSeleccionar(punto)} />}
           </div>

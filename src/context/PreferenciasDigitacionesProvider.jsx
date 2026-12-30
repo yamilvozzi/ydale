@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { claveDigitacion } from '../lib/cagedArpegios'
 import { ConflictoDigitacion, preferenciasValidas, repositorioDigitaciones } from '../lib/preferenciasDigitacion'
@@ -76,7 +77,7 @@ export default function PreferenciasDigitacionesProvider({ children }) {
 
   async function escribir(calidad, patron, revision, digitacion) {
     if (estado !== 'listo' || escritura.current || !navigator.onLine) {
-      throw new Error('Necesitás conexión y una copia sincronizada para guardar cambios.')
+      throw new Error(tr('Necesitás conexión y una copia sincronizada para guardar cambios.'))
     }
     accederSesion()
     escritura.current = true

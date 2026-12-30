@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import { useContext, useRef, useState } from 'react'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -17,7 +19,7 @@ const sinPatronesActivos = []
 function nombreTarjeta(tipo, datos) {
   if (tipo === 'escala') return tituloEscala(datos)
   if (tipo === 'arpegio') return tituloArpegio(datos)
-  return datos.nombre || 'Sin nombre'
+  return cifrado(datos.nombre) || tr('Sin nombre')
 }
 
 function SignoEnarmonico({ bemol }) {
@@ -42,12 +44,12 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
     useSortable({ id: datos.id, disabled, data: { tipo, nombre, ...contextoArrastre } })
   const mover = <button
     type="button" ref={setActivatorNodeRef} {...attributes} {...listeners}
-    disabled={disabled} aria-label={`Mover ${nombre}`} title={`Mover ${nombre}`}
+    disabled={disabled} aria-label={tr('Mover {{v0}}', { v0: nombre })} title={tr('Mover {{v0}}', { v0: nombre })}
     onClick={onMover ? () => onMover(datos) : undefined} aria-haspopup={onMover ? 'dialog' : undefined}
     className="tarjeta-control tarjeta-mover"
   ><GripVertical aria-hidden="true" /></button>
-  const editar = <button type="button" disabled={disabled} onClick={() => onEditar(datos)} aria-label={`Editar ${nombre}`} title="Editar" className="tarjeta-control"><Pencil aria-hidden="true" /></button>
-  const eliminar = <button type="button" disabled={disabled} onClick={() => onEliminar(datos)} aria-label={`Eliminar ${nombre}`} title="Eliminar" className="tarjeta-control tarjeta-eliminar"><Trash2 aria-hidden="true" /></button>
+  const editar = <button type="button" disabled={disabled} onClick={() => onEditar(datos)} aria-label={tr('Editar {{v0}}', { v0: nombre })} title={tr('Editar')} className="tarjeta-control"><Pencil aria-hidden="true" /></button>
+  const eliminar = <button type="button" disabled={disabled} onClick={() => onEliminar(datos)} aria-label={tr('Eliminar {{v0}}', { v0: nombre })} title={tr('Eliminar')} className="tarjeta-control tarjeta-eliminar"><Trash2 aria-hidden="true" /></button>
 
   return <article
     ref={setNodeRef}
@@ -61,7 +63,7 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
         {mover}
         {tonicaAlternativa && (
           <button type="button" disabled={disabled} className="tarjeta-control"
-            aria-label={`Mostrar como ${tonicaAlternativa}`} title={`Mostrar como ${tonicaAlternativa}`}
+            aria-label={tr('Mostrar como {{v0}}', { v0: cifrado(tonicaAlternativa) })} title={tr('Mostrar como {{v0}}', { v0: cifrado(tonicaAlternativa) })}
             onClick={() => cambiarVista({ preferenciaEnarmonica: visibles.tonica === datos.tonica ? tonicaAlternativa.at(-1) : null })}>
             <SignoEnarmonico bemol={tonicaAlternativa.endsWith('b')} />
           </button>
@@ -92,7 +94,7 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
 
 export function ListaTarjetasOrdenables({ tipo, items, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, ocupada, contextoArrastre, onMover }) {
   return <SortableContext items={items} strategy={tipo === 'acorde' ? rectSortingStrategy : verticalListSortingStrategy}>
-    <div role="group" aria-label={grupos[tipo]} aria-busy={ocupada} className={tipo === 'acorde' ? 'flex min-w-0 flex-wrap items-start gap-3' : 'flex min-w-0 flex-col gap-4'}>
+    <div role="group" aria-label={tr(grupos[tipo])} aria-busy={ocupada} className={tipo === 'acorde' ? 'flex min-w-0 flex-wrap items-start gap-3' : 'flex min-w-0 flex-col gap-4'}>
       {items.map(datos => <Tarjeta key={datos.id} tipo={tipo === 'diapason' ? datos.tipoElemento : tipo} datos={datos} disabled={disabled}
         onEditar={onEditar} onEliminar={onEliminar} onResaltado={onResaltado} arrastreDesdeDiagrama={arrastreDesdeDiagrama}
         contextoArrastre={contextoArrastre} onMover={onMover}
@@ -119,9 +121,9 @@ export default function TarjetasOrdenables({ tipo, items, onReordenar, onEditar,
     setPendientes(nuevos)
     setError('')
     try {
-      if (await onReordenar(nuevos) === false) throw new Error('Guardado rechazado')
+      if (await onReordenar(nuevos) === false) throw new Error(tr('Guardado rechazado'))
     } catch {
-      setError('No se pudo guardar el orden. Revisá la conexión o el almacenamiento e intentá de nuevo.')
+      setError(tr('No se pudo guardar el orden. Revisá la conexión o el almacenamiento e intentá de nuevo.'))
     } finally {
       guardando.current = false
       setPendientes(null)
@@ -141,12 +143,12 @@ export default function TarjetasOrdenables({ tipo, items, onReordenar, onEditar,
     {error && <p role="alert" className="mb-3 text-sm text-butter-muted">{error}</p>}
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={alSoltar}
       accessibility={{
-        screenReaderInstructions: { draggable: 'Para mover, presioná espacio. Usá las flechas para elegir la posición, espacio para soltar y Escape para cancelar.' },
+        screenReaderInstructions: { draggable: tr('Para mover, presioná espacio. Usá las flechas para elegir la posición, espacio para soltar y Escape para cancelar.') },
         announcements: {
-          onDragStart: ({ active }) => `Moviendo ${nombre(active.id)}, posición ${posicion(active.id)} de ${visibles.length}.`,
-          onDragOver: ({ over }) => over ? `Posición ${posicion(over.id)} de ${visibles.length}.` : 'Fuera de la lista.',
-          onDragEnd: ({ over }) => over ? `Soltado en la posición ${posicion(over.id)}.` : 'Movimiento cancelado.',
-          onDragCancel: () => 'Movimiento cancelado. Se conserva el orden anterior.',
+          onDragStart: ({ active }) => tr('Moviendo {{v0}}, posición {{v1}} de {{v2}}.', { v0: nombre(active.id), v1: posicion(active.id), v2: visibles.length }),
+          onDragOver: ({ over }) => over ? tr('Posición {{v0}} de {{v1}}.', { v0: posicion(over.id), v1: visibles.length }) : tr('Fuera de la lista.'),
+          onDragEnd: ({ over }) => over ? tr('Soltado en la posición {{v0}}.', { v0: posicion(over.id) }) : tr('Movimiento cancelado.'),
+          onDragCancel: () => tr('Movimiento cancelado. Se conserva el orden anterior.'),
         },
       }}
     >

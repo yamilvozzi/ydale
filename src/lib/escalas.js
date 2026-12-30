@@ -1,3 +1,5 @@
+import { cifrado } from './notacion.js'
+import { tr } from '../i18n/index.js'
 import { claseDeNota } from './circuloQuintas.js'
 
 export const NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
@@ -60,7 +62,7 @@ export function etiquetaTipo(tipo) {
 
 /** Identificación compacta obtenida de la misma escala que genera el gráfico. */
 export function tituloEscala(escala) {
-  return `${escala.tonica}${escala.tipo === 'menor' ? 'm' : ''} · ${etiquetaTipo(escala.tipo).split('(')[0].trim()}`
+  return `${cifrado(escala.tonica)}${escala.tipo === 'menor' ? 'm' : ''} · ${tr(etiquetaTipo(escala.tipo)).split('(')[0].trim()}`
 }
 
 const NATURALES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }

@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useCallback, useEffect, useState } from 'react'
 import { normalizarEscala } from '../lib/escalas'
 import { useCuenta } from '../context/cuenta'
@@ -42,12 +43,12 @@ export function useEscalas(temaId) {
       const consulta = datos.id ? tabla.update(campos).eq('id', datos.id).eq('tema_id', temaId) :
         tabla.insert({ ...campos, tema_id: temaId, orden: siguienteOrden })
       const { data, error: errorGuardado } = await consulta.select('id, tonica, tipo, orden').single()
-      if (errorGuardado || !data?.id || (datos.id && data.id !== datos.id)) throw new Error('Guardado sin confirmar')
+      if (errorGuardado || !data?.id || (datos.id && data.id !== datos.id)) throw new Error(tr('Guardado sin confirmar'))
       const guardada = normalizarEscala(data)
       setEscalas(actual => datos.id ? actual.map(escala => escala.id === datos.id ? guardada : escala) : [...actual, guardada])
       return true
     } catch {
-      alert('No se pudo guardar la escala. Revisá la conexión e intentá de nuevo.')
+      alert(tr('No se pudo guardar la escala. Revisá la conexión e intentá de nuevo.'))
       return false
     } finally {
       setGuardando(false)

@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useState } from 'react'
 import Diapason from './Diapason'
 import { FORMAS_CAGED, unionPatronesCaged } from '../lib/caged'
@@ -23,7 +24,7 @@ export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualiz
   const accionGrafico = onQuitarAcorde ? {
     role: 'button',
     tabIndex: 0,
-    'aria-label': posicionesDestacadas ? 'Quitar el resaltado de acorde' : 'Mostrar todas las notas de la escala',
+    'aria-label': posicionesDestacadas ? tr('Quitar el resaltado de acorde') : tr('Mostrar todas las notas de la escala'),
     'aria-pressed': !acordeActivo,
     onClick: onQuitarAcorde,
     onKeyDown: evento => {
@@ -46,9 +47,9 @@ export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualiz
       </div>
       <div className={`mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-borde pt-3${patrones ? ' escala-controles-caged' : ''}`}>
         {children(enGrados)}
-        {patrones && <div role="group" aria-label="Patrones CAGED" className="escala-patrones flex items-center gap-1">
+        {patrones && <div role="group" aria-label={tr('Patrones CAGED')} className="escala-patrones flex items-center gap-1">
           {FORMAS_CAGED.map(({ numero, forma }) => {
-            const nombre = `Patrón ${numero} · Forma ${forma}`
+            const nombre = tr('Patrón {{v0}} · Forma {{v1}}', { v0: numero, v1: forma })
             return (
               <button key={numero} type="button" aria-pressed={seleccion.includes(numero)}
                 aria-label={nombre} title={nombre}
@@ -61,10 +62,10 @@ export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualiz
         </div>}
         <div role="group" aria-label={etiquetaVisualizacion} className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-[22rem]:gap-x-0.5">
           {['Notas', 'Grados'].map(modo => (
-            <button key={modo} type="button" aria-pressed={vista.modo === modo}
+            <button key={tr(modo)} type="button" aria-pressed={vista.modo === modo}
               onClick={() => cambiarVista({ modo })}
               className="boton-funcion boton-funcion-compacto escala-control min-w-11 rounded-lg px-2.5 text-xs max-[22rem]:px-1.25">
-              {modo}
+              {tr(modo)}
             </button>
           ))}
           {gradosResaltables.map(grado => (

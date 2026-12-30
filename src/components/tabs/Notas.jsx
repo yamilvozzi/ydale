@@ -1,3 +1,5 @@
+import { cifrado } from '../../lib/notacion.js'
+import { tr } from '../../i18n/index.js'
 import { Plus, WandSparkles } from 'lucide-react'
 import { useContext, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
@@ -32,7 +34,7 @@ export default function Notas() {
   const envio = useRef(false)
   const ocupado = guardandoAcorde || guardandoTexto
 
-  async function persistirNotas(datos, mostrarError = true, mensaje = 'No se pudo guardar la organización de acordes.') {
+  async function persistirNotas(datos, mostrarError = true, mensaje = tr('No se pudo guardar la organización de acordes.')) {
     if (ocupado || envio.current) return false
     envio.current = true
     setGuardandoAcorde(true)
@@ -43,8 +45,8 @@ export default function Notas() {
       if (campos.estructura) actualizarCampoLocal('estructura', campos.estructura)
       return true
     } catch {
-      setError(`${mensaje} Revisá la conexión e intentá de nuevo.`)
-      if (mostrarError) alert('No se pudo guardar el acorde. Revisá la conexión e intentá de nuevo.')
+      setError(tr('{{v0}} Revisá la conexión e intentá de nuevo.', { v0: mensaje }))
+      if (mostrarError) alert(tr('No se pudo guardar el acorde. Revisá la conexión e intentá de nuevo.'))
       return false
     } finally {
       envio.current = false
@@ -71,14 +73,14 @@ export default function Notas() {
   async function guardarArpegio(datos) {
     const arpegio = normalizarArpegio({ ...datos, id: datos.id ?? globalThis.crypto.randomUUID() })
     const actualizados = datos.id ? arpegios.map(actual => actual.id === datos.id ? arpegio : actual) : [...arpegios, arpegio]
-    if (await persistirArpegios(actualizados, 'No se pudo guardar el arpegio.')) {
+    if (await persistirArpegios(actualizados, tr('No se pudo guardar el arpegio.'))) {
       if (datos.id) limpiarVista(datos.id)
       setEditorArpegio(null)
     }
   }
 
   async function eliminarArpegio(arpegio) {
-    const resultado = await persistirArpegios(arpegios.filter(actual => actual.id !== arpegio.id), 'No se pudo eliminar el arpegio.')
+    const resultado = await persistirArpegios(arpegios.filter(actual => actual.id !== arpegio.id), tr('No se pudo eliminar el arpegio.'))
     if (resultado) limpiarVista(arpegio.id)
     return resultado
   }
@@ -86,14 +88,14 @@ export default function Notas() {
   return (
     <div className="flex flex-col gap-6">
       <section>
-        <div role="group" aria-label="Herramientas de acordes" className="columna-encabezado mb-3 flex flex-wrap justify-center gap-2">
+        <div role="group" aria-label={tr('Herramientas de acordes')} className="columna-encabezado mb-3 flex flex-wrap justify-center gap-2">
           <button type="button" onClick={() => { setError(''); setEditorArpegio({}) }} disabled={ocupado}
-            aria-label="+ Arpegio" className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
-            <Plus size={17} /> Arpegio
+            aria-label={tr('+ Arpegio')} className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
+            <Plus size={17} /> {tr('Arpegio')}
           </button>
           <button type="button" onClick={() => setModalBloque({ tipo: 'crear' })} disabled={ocupado}
             className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
-            <Plus size={17} /> Bloque
+            <Plus size={17} /> {tr('Bloque')}
           </button>
           <button
             type="button"
@@ -102,7 +104,7 @@ export default function Notas() {
             className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
           >
             <WandSparkles size={17} />
-            Generador
+            {tr('Generador')}
           </button>
           <button
             type="button"
@@ -111,14 +113,14 @@ export default function Notas() {
             className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
           >
             <Plus size={17} />
-            Acorde
+            {tr('Acorde')}
           </button>
         </div>
 
         {error && <p role="alert" className="mb-3 text-sm text-butter-muted">{error}</p>}
         {arpegios.length > 0 && <div className="mb-4">
           <TarjetasOrdenables tipo="arpegio" items={arpegios} disabled={ocupado}
-            onReordenar={ordenados => persistirArpegios(ordenados, 'No se pudo guardar el orden de los arpegios.')}
+            onReordenar={ordenados => persistirArpegios(ordenados, tr('No se pudo guardar el orden de los arpegios.'))}
             onEditar={arpegio => { setError(''); setEditorArpegio(arpegio) }} onEliminar={setArpegioAEliminar} />
         </div>}
         <AcordesRepertorio notas={notas} disabled={ocupado} error={error}
@@ -135,21 +137,21 @@ export default function Notas() {
           serializarAlGuardar={(texto) => guardarNotas({ ...notas, texto })}
           bloqueado={guardandoAcorde}
           onGuardandoChange={setGuardandoTexto}
-          titulo="Notas"
+          titulo={tr('Notas')}
           editorGrande
           columnas
-          placeholder="Entradas, finales, cambios, lo que vaya surgiendo en el ensayo."
+          placeholder={tr('Entradas, finales, cambios, lo que vaya surgiendo en el ensayo.')}
         />
       </div>
 
       {acordeAEliminar && <ConfirmarEliminacionModal
-        mensaje={`¿Eliminar el acorde ${acordeAEliminar.nombre || 'sin nombre'}?`}
+        mensaje={tr('¿Eliminar el acorde {{v0}}?', { v0: cifrado(acordeAEliminar.nombre) || tr('sin nombre') })}
         onCancelar={() => setAcordeAEliminar(null)}
         onConfirmar={() => eliminarAcorde(acordeAEliminar)}
       />}
 
       {arpegioAEliminar && <ConfirmarEliminacionModal
-        titulo="¿Eliminar arpegio?" mensaje={cifradoArpegio(arpegioAEliminar)}
+        titulo={tr('¿Eliminar arpegio?')} mensaje={cifradoArpegio(arpegioAEliminar)}
         onCancelar={() => setArpegioAEliminar(null)} onConfirmar={() => eliminarArpegio(arpegioAEliminar)} />}
 
       {editorArpegio && <EditorArpegioModal key={editorArpegio.id ?? 'nuevo'} arpegio={editorArpegio}

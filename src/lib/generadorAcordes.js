@@ -1,3 +1,4 @@
+import { entradaMusical } from './notacion.js'
 import { AFINACION, CANTIDAD_TRASTES, NOTAS, notaEnTraste } from './escalas.js'
 import { crearAcorde } from './notasConAcordes.js'
 import { FORMULAS_ACORDES } from './formulasAcordes.js'
@@ -17,7 +18,7 @@ function interpretarNota(texto) {
 
 export function interpretarAcorde(texto) {
   if (typeof texto !== 'string') return null
-  const partes = texto.trim().replaceAll('♯', '#').replaceAll('♭', 'b')
+  const partes = entradaMusical(texto.trim()).replaceAll('♯', '#').replaceAll('♭', 'b')
     .match(/^([A-Ga-g][#b]?)([^/]*)(?:\/([A-Ga-g][#b]?))?$/)
   if (!partes) return null
   const raiz = interpretarNota(partes[1])

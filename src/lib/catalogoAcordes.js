@@ -1,3 +1,4 @@
+import { entradaMusical } from './notacion.js'
 import { SUFIJOS_ACORDES } from './formulasAcordes.js'
 export { SUFIJOS_ACORDES } from './formulasAcordes.js'
 
@@ -10,7 +11,7 @@ export const CATALOGO_ACORDES = RAICES_ACORDES.flatMap((raiz) => [
 ])
 
 export function filtrarAcordes(consulta) {
-  const texto = consulta.trim().replaceAll('♯', '#').replaceAll('♭', 'b').toLowerCase()
+  const texto = entradaMusical(consulta.trim()).replaceAll('♯', '#').replaceAll('♭', 'b').toLowerCase()
   if (!texto) return CATALOGO_ACORDES
   const raiz = texto.match(/^[a-g][#b]?/)?.[0]
   if (!raiz) return []

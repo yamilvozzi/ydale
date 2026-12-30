@@ -1,3 +1,5 @@
+import { cifrado } from './notacion.js'
+import { tr } from '../i18n/index.js'
 import { etiquetaIntervalo, INTERVALOS_ESCALA, normalizarTonica, NOTAS } from './escalas.js'
 import { interpretarAcorde } from './generadorAcordes.js'
 
@@ -27,8 +29,8 @@ export function normalizarArpegio({ id, tonica, calidad, escalaReferencia } = {}
   }
 }
 
-export const cifradoArpegio = ({ tonica, calidad }) => tonica + calidad.replace('b5', '♭5')
-export const tituloArpegio = arpegio => `Arpegio · ${cifradoArpegio(arpegio)}`
+export const cifradoArpegio = ({ tonica, calidad }) => cifrado(tonica) + calidad.replace('b5', '♭5')
+export const tituloArpegio = arpegio => tr('Arpegio · {{v0}}', { v0: cifradoArpegio(arpegio) })
 
 /** Mapa cromático para el diapasón. La grafía y el grado vienen del acorde. */
 export function obtenerMarcadoresArpegio(arpegio) {

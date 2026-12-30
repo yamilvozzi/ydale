@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useEffect, useRef, useState } from 'react'
 import { pizarraVacia, ponerElemento, transponerPizarra, desplazamientoPizarra, reiniciarTransposicionPizarra } from '../lib/pizarra'
 import { cambiosPizarra, guardarTrabajoPizarra, leerTrabajoPizarra } from '../lib/proyectosPizarra'
@@ -17,7 +18,7 @@ export function usePizarra() {
     try {
       return { ...leerTrabajoPizarra(storage), error: '', lecturaFallida: false }
     } catch {
-      return { datos: pizarraVacia(), proyecto: null, error: 'No se pudo abrir el borrador guardado en este dispositivo.', lecturaFallida: true }
+      return { datos: pizarraVacia(), proyecto: null, error: tr('No se pudo abrir el borrador guardado en este dispositivo.'), lecturaFallida: true }
     }
   })
 
@@ -36,10 +37,10 @@ export function usePizarra() {
       return true
     } catch {
       if (cambioEnBiblioteca) {
-        setEstado({ datos, proyecto, lecturaFallida: false, error: 'Se actualizó la biblioteca, pero no se pudo actualizar el borrador local de este dispositivo.' })
+        setEstado({ datos, proyecto, lecturaFallida: false, error: tr('Se actualizó la biblioteca, pero no se pudo actualizar el borrador local de este dispositivo.') })
         return true
       }
-      setEstado(actual => ({ ...actual, error: 'No se pudo guardar el borrador en este dispositivo. Probá de nuevo.' }))
+      setEstado(actual => ({ ...actual, error: tr('No se pudo guardar el borrador en este dispositivo. Probá de nuevo.') }))
       return false
     }
   }

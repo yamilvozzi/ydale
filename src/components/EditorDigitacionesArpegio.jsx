@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { useEffect, useImperativeHandle, useState } from 'react'
 import { ChevronLeft, ChevronRight, RotateCcw, Undo2 } from 'lucide-react'
 import DiapasonEditableArpegio from './DiapasonEditableArpegio'
@@ -39,7 +40,7 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
   const revision = guardada?.revision ?? null
   const desactualizada = hayCambios && edicion.revision !== revision
   const puedeGuardar = estado === 'listo' && !ocupado && !desactualizada
-  const alcance = `El cambio se aplicará al patrón ${patron} de todos los arpegios de tipo ${tipo.toLowerCase()}, en cualquier tonalidad, tanto en Pizarra como en Repertorio.`
+  const alcance = tr('El cambio se aplicará al patrón {{v0}} de todos los arpegios de tipo {{v1}}, en cualquier tonalidad, tanto en Pizarra como en Repertorio.', { v0: patron, v1: tipo.toLowerCase() })
 
   useEffect(() => { actualizar() }, [actualizar])
 
@@ -105,10 +106,10 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
       await escribir(calidad, patron, confirmacion.revision, restaurar ? undefined : digitacion)
       limpiarEdicion()
       setConfirmacion(null)
-      setMensaje(restaurar ? 'Se recuperó la digitación original.' : 'Digitación guardada y sincronizada.')
+      setMensaje(restaurar ? tr('Se recuperó la digitación original.') : tr('Digitación guardada y sincronizada.'))
     } catch (problema) {
       setError(problema instanceof ConflictoDigitacion
-        ? hayCambios ? '' : 'El patrón cambió en otro dispositivo. Revisá la versión guardada.'
+        ? hayCambios ? '' : tr('El patrón cambió en otro dispositivo. Revisá la versión guardada.')
         : problema.message)
       setConfirmacion(null)
     }
@@ -122,11 +123,11 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
   return <div className="grid gap-3">
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
     <p className="text-sm text-butter-muted"><strong className="text-butter">{cifradoArpegio(arpegio)}</strong> · {tipo}</p>
-    <div role="group" aria-label="Patrón para editar" className="flex flex-wrap gap-1.5">
+    <div role="group" data-patron-editor aria-label={tr('Patrón para editar')} className="flex flex-wrap gap-1.5">
       {FORMAS_CAGED.map(({ numero, forma }) => {
         const personalizada = preferencias.has(claveDigitacion(calidad, numero))
         return <button key={numero} type="button" aria-pressed={patron === numero} disabled={ocupado}
-          aria-label={`Patrón ${numero} · Forma ${forma}${personalizada ? ' · Personalizado' : ''}`}
+          aria-label={tr('Patrón {{v0}} · Forma {{v1}}{{v2}}', { v0: numero, v1: forma, v2: personalizada ? tr(' · Personalizado') : '' })}
           className="boton-funcion boton-funcion-compacto escala-control relative min-h-11 w-11 rounded-lg text-xs"
           onClick={() => cambiarPatron(numero)}>
           {numero}
@@ -139,62 +140,62 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
       <DiapasonEditableArpegio notas={obtenerMarcadoresArpegio(arpegio)} inicio={inicio} activos={activos}
         origen={origen} alternativas={alternativas} onSeleccionar={elegir} />
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-borde py-2">
-        <button type="button" className={botonPizarra} aria-label="Mostrar trastes más graves" disabled={inicio === 0}
+        <button type="button" className={botonPizarra} aria-label={tr('Mostrar trastes más graves')} disabled={inicio === 0}
           onClick={() => setVentana(acotarVentana(inicio - 4))}><ChevronLeft size={16} aria-hidden="true" /></button>
-        <span className="text-sm tabular-nums text-butter-muted">Trastes {inicio}–{inicio + longitudVentana - 1}</span>
-        <button type="button" className={botonPizarra} aria-label="Mostrar trastes más agudos" disabled={acotarVentana(inicio + 1) === inicio}
+        <span className="text-sm tabular-nums text-butter-muted">{tr('Trastes')} {inicio}–{inicio + longitudVentana - 1}</span>
+        <button type="button" className={botonPizarra} aria-label={tr('Mostrar trastes más agudos')} disabled={acotarVentana(inicio + 1) === inicio}
           onClick={() => setVentana(acotarVentana(inicio + 4))}><ChevronRight size={16} aria-hidden="true" /></button>
       </div>
     </div>
     <div className="grid gap-1 text-sm text-butter-muted">
       <p aria-live="polite">{origen ? alternativas.length
-        ? 'Elegí una posición con contorno claro. La nota conserva su altura y octava.'
-        : 'Esta nota no tiene otra posición disponible en esta digitación.'
-        : 'Seleccioná una nota para buscarla en otra cuerda.'}</p>
+        ? tr('Elegí una posición con contorno claro. La nota conserva su altura y octava.')
+        : tr('Esta nota no tiene otra posición disponible en esta digitación.')
+        : tr('Seleccioná una nota para buscarla en otra cuerda.')}</p>
       {fuera && <button type="button" className={`${botonPizarra} justify-self-start`}
-        onClick={() => setVentana(acotarVentana(fuera.traste - 4))}>Ver alternativa en el traste {fuera.traste}</button>}
-      {recorridoSaltaCuerdas(digitacion) && <p>El recorrido ascendente vuelve a una cuerda más grave. Probá el cambio de cuerda antes de guardar.</p>}
+        onClick={() => setVentana(acotarVentana(fuera.traste - 4))}>{tr('Ver alternativa en el traste')} {fuera.traste}</button>}
+      {recorridoSaltaCuerdas(digitacion) && <p>{tr('El recorrido ascendente vuelve a una cuerda más grave. Probá el cambio de cuerda antes de guardar.')}</p>}
       {desactualizada ? <div className="flex flex-wrap items-center gap-2">
-        <p role="alert">Este patrón cambió en otro dispositivo.</p>
+        <p role="alert">{tr('Este patrón cambió en otro dispositivo.')}</p>
         <button type="button" className={botonPizarra} onClick={() => setConfirmacion({ tipo: 'cargar' })}>
-          Cargar versión guardada
+          {tr('Cargar versión guardada')}
         </button>
-      </div> : hayCambios && <p>Cambios sin guardar en el patrón {patron}.</p>}
+      </div> : hayCambios && <p>{tr('Cambios sin guardar en el patrón')} {patron}.</p>}
       {mensaje && <p role="status">{mensaje}</p>}
       {error && <p role="alert" className="text-butter">{error}</p>}
     </div>
     {(estado === 'cargando' || estado === 'offline') && <p role="status" className="text-sm text-butter-muted">
-      {estado === 'cargando' ? 'Sincronizando digitaciones…' : 'Sin conexión. Podés editar acá y guardar al reconectarte.'}
+      {estado === 'cargando' ? tr('Sincronizando digitaciones…') : tr('Sin conexión. Podés editar acá y guardar al reconectarte.')}
     </p>}
     {estado === 'error' && <div className="flex flex-wrap items-center gap-2">
-      <p role="alert" className="text-sm text-butter-muted">No se pudieron sincronizar las digitaciones.</p>
-      <button type="button" className={botonPizarra} onClick={actualizar}>Reintentar sincronización</button>
+      <p role="alert" className="text-sm text-butter-muted">{tr('No se pudieron sincronizar las digitaciones.')}</p>
+      <button type="button" className={botonPizarra} onClick={actualizar}>{tr('Reintentar sincronización')}</button>
     </div>}
     <div className="flex flex-wrap justify-between gap-2 border-t border-borde pt-3">
       <div className="flex flex-wrap gap-2">
         <button type="button" className={`${botonPizarra} inline-flex items-center gap-2`} disabled={historial.length < 2 || ocupado}
-          onClick={deshacer}><Undo2 size={16} aria-hidden="true" /> Deshacer</button>
+          onClick={deshacer}><Undo2 size={16} aria-hidden="true" /> {tr('Deshacer')}</button>
         <button type="button" className={`${botonPizarra} inline-flex items-center gap-2`} disabled={!guardada || !puedeGuardar}
-          onClick={pedirRestablecer}><RotateCcw size={16} aria-hidden="true" /> Restablecer original</button>
+          onClick={pedirRestablecer}><RotateCcw size={16} aria-hidden="true" /> {tr('Restablecer original')}</button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={botonPizarra} disabled={ocupado} onClick={pedirSalida}>Volver al arpegio</button>
-        <button type="button" className={botonPrincipalPizarra} disabled={!hayCambios || !puedeGuardar} onClick={pedirGuardar}>Guardar cambios</button>
+        <button type="button" className={botonPizarra} disabled={ocupado} onClick={pedirSalida}>{tr('Volver al arpegio')}</button>
+        <button type="button" className={botonPrincipalPizarra} disabled={!hayCambios || !puedeGuardar} onClick={pedirGuardar}>{tr('Guardar cambios')}</button>
       </div>
     </div>
     {confirmacion && <DialogoPizarra
-      titulo={descartar ? '¿Descartar cambios?' : restaurar ? 'Restablecer digitación original' : 'Guardar digitación'}
+      titulo={descartar ? tr('¿Descartar cambios?') : restaurar ? tr('Restablecer digitación original') : tr('Guardar digitación')}
       ocupado={ocupado} onCerrar={() => setConfirmacion(null)}>
       <p className="text-sm text-butter-muted">{descartar
-        ? `El patrón ${patron} tiene cambios sin guardar. Podés volver al editor para conservarlos.`
+        ? tr('El patrón {{v0}} tiene cambios sin guardar. Podés volver al editor para conservarlos.', { v0: patron })
         : alcance}</p>
-      {restaurar && hayCambios && <p className="mt-2 text-sm text-butter-muted">También se descartarán los cambios pendientes de este patrón.</p>}
+      {restaurar && hayCambios && <p className="mt-2 text-sm text-butter-muted">{tr('También se descartarán los cambios pendientes de este patrón.')}</p>}
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         <button type="button" className={botonPizarra} disabled={ocupado} onClick={() => setConfirmacion(null)}>
-          Volver al editor
+          {tr('Volver al editor')}
         </button>
         <button type="button" className={botonPrincipalPizarra} disabled={ocupado || (!descartar && !puedeGuardar)} onClick={confirmar}>
-          {descartar ? 'Descartar cambios' : restaurar ? 'Confirmar restablecimiento' : 'Confirmar guardado'}
+          {descartar ? tr('Descartar cambios') : restaurar ? tr('Confirmar restablecimiento') : tr('Confirmar guardado')}
         </button>
       </div>
     </DialogoPizarra>}

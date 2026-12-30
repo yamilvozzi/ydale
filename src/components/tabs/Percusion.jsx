@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/index.js'
 import { useOutletContext } from 'react-router-dom'
 import { useState } from 'react'
 import { Timer } from 'lucide-react'
@@ -18,9 +19,9 @@ export default function Percusion() {
         campo="percusion"
         valor={tema.percusion}
         onGuardado={(v) => actualizarCampoLocal('percusion', v)}
-        titulo="Percusión"
+        titulo={tr('Percusión')}
         claseLectura="break-words text-left"
-        placeholder="Todavía no hay nada acá. Reservado para Diego y Luli."
+        placeholder={tr('Todavía no hay nada acá. Reservado para Diego y Luli.')}
       />
       {tapAbierto && <TapTempoModal onCerrar={() => setTapAbierto(false)} />}
     </div>

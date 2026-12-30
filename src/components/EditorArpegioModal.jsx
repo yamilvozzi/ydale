@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { Pencil } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import ArpegioDiagrama from './ArpegioDiagrama'
@@ -27,32 +28,32 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
       visitado.current = true
       const dialogo = acceso.current.closest('dialog')
       dialogo.scrollTop = 0
-      dialogo.querySelector('[aria-label="Patrón para editar"] button')?.focus({ preventScroll: true })
+      dialogo.querySelector('[data-patron-editor] button')?.focus({ preventScroll: true })
     } else if (visitado.current) acceso.current.focus()
   }, [personalizando])
 
   return (
-    <DialogoPizarra titulo={personalizando ? 'Personalizar digitaciones' : 'Arpegio'}
+    <DialogoPizarra titulo={personalizando ? tr('Personalizar digitaciones') : tr('Arpegio')}
       onCerrar={personalizando ? () => salida.current?.pedirSalida() : onCerrar}
       ocupado={guardando} ancho="max-w-6xl sm:w-[calc(100%-3rem)] sm:max-h-[calc(100dvh-3rem)]">
       {personalizando && <EditorDigitacionesArpegio arpegio={borrador}
-        tipo={[...TRIADAS_ARPEGIO, ...SEPTIMAS_ARPEGIO].find(opcion => opcion.calidad === borrador.calidad).etiqueta}
+        tipo={tr([...TRIADAS_ARPEGIO, ...SEPTIMAS_ARPEGIO].find(opcion => opcion.calidad === borrador.calidad).etiqueta)}
         salida={salida} onSalir={() => setPersonalizando(false)} />}
       <form hidden={personalizando} onSubmit={evento => { evento.preventDefault(); if (!guardando) onGuardar(vistaPrevia) }}>
         <fieldset disabled={guardando} className="min-w-0">
           <div className="mb-4 grid gap-3 sm:mb-5 sm:gap-5 lg:grid-cols-[1fr_2fr]">
-            <SelectorTonica titulo="Fundamental" tonica={borrador.tonica}
+            <SelectorTonica titulo={tr('Fundamental')} tonica={borrador.tonica}
               onChange={tonica => setBorrador(actual => ({ ...actual, tonica }))} />
-            <div role="group" aria-label="Tipo de acorde" className="grid min-w-0 gap-2">
+            <div role="group" aria-label={tr('Tipo de acorde')} className="grid min-w-0 gap-2">
               {grupos.map(({ nombre, opciones, columnas }) => (
                 <fieldset key={nombre} className="min-w-0">
-                  <legend className="mb-1 text-xs uppercase tracking-wide text-butter-muted">{nombre}</legend>
+                  <legend className="mb-1 text-xs uppercase tracking-wide text-butter-muted">{tr(nombre)}</legend>
                   <div className={`grid gap-1 sm:gap-2 ${columnas}`}>
                     {opciones.map(({ calidad, etiqueta }) => {
                       const seleccionada = borrador.calidad === calidad
                       const cifrado = cifradoArpegio({ tonica: borrador.tonica, calidad })
                       return (
-                        <button key={calidad} type="button" aria-pressed={seleccionada} aria-label={`${cifrado} · ${etiqueta}`}
+                        <button key={calidad} type="button" aria-pressed={seleccionada} aria-label={`${cifrado} · ${tr(etiqueta)}`}
                           onClick={() => setBorrador(actual => ({ ...actual, calidad }))}
                           className={`min-h-11 rounded-lg border px-0.5 py-2 text-xs transition-colors sm:px-2 sm:text-sm ${
                             seleccionada
@@ -77,12 +78,12 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
                 <span aria-hidden="true" className={`flex h-3.5 w-6 shrink-0 items-center rounded-full px-0.5 ${referenciaActiva ? 'bg-teal' : 'bg-borde'}`}>
                   <span className={`h-2.5 w-2.5 rounded-full ${referenciaActiva ? 'translate-x-2.5 bg-butter' : 'bg-butter-muted'}`} />
                 </span>
-                Escala de referencia
+                {tr('Escala de referencia')}
               </span>
             </button>
             {referenciaActiva && (
               <div id={controlesReferencia} className="my-3 grid gap-3 sm:gap-5 lg:grid-cols-[1fr_2fr]">
-                <SelectorTonica titulo="Tónica" tonica={escala.tonica} enfocar={false}
+                <SelectorTonica titulo={tr('Tónica')} tonica={escala.tonica} enfocar={false}
                   onChange={tonica => setEscala(actual => ({ ...actual, tonica }))} />
                 <SelectorTipoEscala tipo={escala.tipo} onChange={tipo => setEscala(actual => ({ ...actual, tipo }))} />
               </div>
@@ -93,7 +94,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
           </div>
           <button ref={acceso} type="button" onClick={() => setPersonalizando(true)}
             className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-butter-muted hover:text-butter focus-visible:outline-2 focus-visible:outline-butter">
-            <Pencil size={14} aria-hidden="true" /> Personalizar digitaciones
+            <Pencil size={14} aria-hidden="true" /> {tr('Personalizar digitaciones')}
           </button>
           {errorGuardado && <p role="alert" className="mt-4 text-sm text-butter-muted">{errorGuardado}</p>}
           <AccionesEditorDiapason onCerrar={onCerrar} guardando={guardando} />

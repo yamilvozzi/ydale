@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import MarcadorNota from './MarcadorNota'
 import LineasDiapason from './LineasDiapason'
 import {
@@ -11,8 +13,8 @@ import {
 function descripcionMarcador(marcador) {
   if (!marcador) return ''
   const { etiquetaIntervalo, esBajo, esOpcional, esReferencia, esTonica, esNotaBlues } = marcador
-  const clase = esReferencia ? 'escala de referencia' : esTonica ? 'tónica' : esNotaBlues ? 'blue note' : 'seleccionada'
-  return `${etiquetaIntervalo ? `, grado ${etiquetaIntervalo}` : ''}${esBajo ? ', bajo' : ''}${esOpcional ? ', opcional' : ''}, ${clase}`
+  const clase = esReferencia ? tr('escala de referencia') : esTonica ? tr('tónica') : esNotaBlues ? tr('blue note') : tr('seleccionada')
+  return `${etiquetaIntervalo ? tr(', grado {{v0}}', { v0: etiquetaIntervalo }) : ''}${esBajo ? tr(', bajo') : ''}${esOpcional ? tr(', opcional') : ''}, ${clase}`
 }
 
 /** Geometría compartida por escalas y propuestas de acordes. */
@@ -50,7 +52,7 @@ export default function Diapason({ etiqueta, cantidadTrastes = CANTIDAD_TRASTES,
             <div key={`${notaAlAire}-${cuerda}`} className="contents">
               <div
                 className={`relative ${altoFila}`}
-                aria-label={`Cuerda ${cuerda + 1}, ${marcadorAbierto?.nota ?? notaAlAire} al aire${descripcionMarcador(marcadorAbierto)}`}
+                aria-label={tr('Cuerda {{v0}}, {{v1}} al aire{{v2}}', { v0: cuerda + 1, v1: cifrado(marcadorAbierto?.nota ?? notaAlAire), v2: descripcionMarcador(marcadorAbierto) })}
               >
                 <LineasDiapason />
                 {notaAbiertaPertenece && (
@@ -76,7 +78,7 @@ export default function Diapason({ etiqueta, cantidadTrastes = CANTIDAD_TRASTES,
                 return (
                   <div
                     key={traste}
-                    aria-label={`Cuerda ${cuerda + 1}, traste ${traste}, ${marcador?.nota ?? nota}${descripcionMarcador(marcador)}`}
+                    aria-label={tr('Cuerda {{v0}}, traste {{v1}}, {{v2}}{{v3}}', { v0: cuerda + 1, v1: traste, v2: cifrado(marcador?.nota ?? nota), v3: descripcionMarcador(marcador) })}
                     className={`relative ${altoFila}`}
                   >
                     <LineasDiapason traste cejuela={traste === 1} />

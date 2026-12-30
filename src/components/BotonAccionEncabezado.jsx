@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 import { FileDown } from 'lucide-react'
 
 export default function BotonAccionEncabezado({ icono: Icono, etiqueta, onClick, disabled }) {
@@ -8,5 +9,5 @@ export default function BotonAccionEncabezado({ icono: Icono, etiqueta, onClick,
 }
 
 export function BotonExportarPDF({ onClick, disabled }) {
-  return <BotonAccionEncabezado icono={FileDown} etiqueta="Exportar PDF" onClick={onClick} disabled={disabled} />
+  return <BotonAccionEncabezado icono={FileDown} etiqueta={tr('Exportar PDF')} onClick={onClick} disabled={disabled} />
 }

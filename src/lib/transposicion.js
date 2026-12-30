@@ -1,3 +1,5 @@
+import { cifrado, entradaMusical } from './notacion.js'
+import { tr } from '../i18n/index.js'
 import { NOTAS } from './escalas.js'
 import { claseDeNota } from './circuloQuintas.js'
 import { interpretarAcorde } from './generadorAcordes.js'
@@ -7,7 +9,7 @@ const ENARMONICAS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb',
 const modulo = (valor) => ((valor % 12) + 12) % 12
 
 export function transponerNota(nota, semitonos) {
-  const normalizada = nota.replaceAll('♯', '#').replaceAll('♭', 'b')
+  const normalizada = entradaMusical(nota).replaceAll('♯', '#').replaceAll('♭', 'b')
   const nombres = normalizada.includes('#') ? NOTAS : ENARMONICAS
   return nombres[modulo(claseDeNota(normalizada) + semitonos)]
 }
@@ -32,7 +34,7 @@ export function transponerDiagrama(acorde, semitonos) {
     if (!['presionada', 'aire'].includes(estado)) return []
     const numero = String(acorde.trastes[columna]).trim()
     if (estado === 'presionada' && (!/^\d+$/.test(numero) || !Number.isSafeInteger(Number(numero)) || Number(numero) < 1)) {
-      throw new Error(`Definí los números de los trastes de ${acorde.nombre || 'el acorde sin nombre'} antes de transponer.`)
+      throw new Error(tr('Definí los números de los trastes de {{v0}} antes de transponer.', { v0: cifrado(acorde.nombre) || tr('el acorde sin nombre') }))
     }
     return [{ cuerda, columna, traste: estado === 'aire' ? 0 : Number(numero) }]
   }))

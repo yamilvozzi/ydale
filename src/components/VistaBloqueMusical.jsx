@@ -1,3 +1,5 @@
+import { cifrado } from '../lib/notacion.js'
+import { tr } from '../i18n/index.js'
 import { GripVertical, Plus } from 'lucide-react'
 import { useDndContext, useDraggable, useDroppable } from '@dnd-kit/core'
 import { useCombinedRefs } from '@dnd-kit/utilities'
@@ -8,12 +10,12 @@ export function CabeceraBloque({ bloque, cantidad, nombre, arrastre, acciones, d
   const { setActivatorNodeRef, attributes, listeners } = arrastre
   return <header className="bloque-cabecera">
     <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} disabled={disabled}
-      aria-label={`Mover ${nombre}`} title={`Mover ${nombre}`} className="tarjeta-control tarjeta-mover"><GripVertical aria-hidden="true" /></button>
+      aria-label={tr('Mover {{v0}}', { v0: nombre })} title={tr('Mover {{v0}}', { v0: nombre })} className="tarjeta-control tarjeta-mover"><GripVertical aria-hidden="true" /></button>
     <div className="min-w-0 flex-1">
       {bloque.titulo && <h3 className="bloque-titulo" title={bloque.titulo}>{bloque.titulo}</h3>}
     </div>
-    <span className="bloque-cantidad">{bloque.tipo === 'libre' ? 'Libre' : `${cantidad} ${cantidad === 1 ? 'compás' : 'compases'}`}</span>
-    <span className="bloque-repeticiones" title={`${bloque.repeticiones} repeticiones`}>×{bloque.repeticiones}</span>
+    <span className="bloque-cantidad">{bloque.tipo === 'libre' ? tr('Libre') : `${cantidad} ${cantidad === 1 ? tr('compás') : tr('compases')}`}</span>
+    <span className="bloque-repeticiones" title={tr('{{v0}} repeticiones', { v0: bloque.repeticiones })}>×{bloque.repeticiones}</span>
     <MenuSetlist nombre={nombre} acciones={acciones} disabled={disabled} flotante horizontal />
   </header>
 }
@@ -21,7 +23,7 @@ export function CabeceraBloque({ bloque, cantidad, nombre, arrastre, acciones, d
 function CifradoBloque({ bloqueId, compas, entrada, onConsultar, disabled }) {
   const { collisions } = useDndContext()
   const id = `cifrado:${bloqueId}:${compas}:${entrada.id}`
-  const nombre = nombreAcordeBloque(entrada)
+  const nombre = cifrado(nombreAcordeBloque(entrada))
   const data = { tipo: 'cifrado', nombre, bloqueId, compas, entradaId: entrada.id }
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id, data, disabled })
   const destino = useDroppable({ id, data, disabled })
@@ -35,15 +37,15 @@ function CifradoBloque({ bloqueId, compas, entrada, onConsultar, disabled }) {
 }
 
 export function CompasBloque({ bloqueId, compas, numero, acordes, onAgregar, onConsultar, disabled }) {
-  const nombre = numero ? `Compás ${numero}` : 'Secuencia libre'
+  const nombre = numero ? tr('Compás {{v0}}', { v0: numero }) : tr('Secuencia libre')
   const { setNodeRef, isOver } = useDroppable({
     id: `compas:${bloqueId}:${compas}`, data: { tipo: 'compas', nombre, bloqueId, compas, vacio: !acordes.length }, disabled,
   })
 
   return <div ref={setNodeRef} role="group" aria-label={nombre} data-destino={isOver || undefined} className="bloque-compas">
     {numero && <div aria-hidden="true" className="bloque-numero">{numero}</div>}
-    {onAgregar && <button type="button" aria-haspopup="dialog" aria-label={numero ? `Agregar acorde al compás ${numero}` : 'Agregar acorde al bloque libre'}
-      title="Agregar acorde" onClick={onAgregar} className="tarjeta-control bloque-agregar-acorde"><Plus aria-hidden="true" /></button>}
+    {onAgregar && <button type="button" aria-haspopup="dialog" aria-label={numero ? tr('Agregar acorde al compás {{v0}}', { v0: numero }) : tr('Agregar acorde al bloque libre')}
+      title={tr('Agregar acorde')} onClick={onAgregar} className="tarjeta-control bloque-agregar-acorde"><Plus aria-hidden="true" /></button>}
     {acordes.length > 0 && <ul className="bloque-cifrados">
       {acordes.map(entrada => <CifradoBloque key={entrada.id} bloqueId={bloqueId} compas={compas} entrada={entrada} onConsultar={onConsultar} disabled={disabled} />)}
     </ul>}

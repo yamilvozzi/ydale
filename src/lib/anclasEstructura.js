@@ -1,3 +1,4 @@
+import { tr } from '../i18n/index.js'
 /** Los índices son offsets UTF-16 del texto real, nunca espacios de relleno. */
 export function caracteresConPosicion(texto) {
   if (typeof Intl.Segmenter === 'function') {
@@ -68,8 +69,8 @@ export function actualizarLetraConAnclas(bloque, letra, seleccion, inputType) {
 
 export function asignarAcorde(bloque, posicion, nombre, anclaId) {
   const cifrado = typeof nombre === 'string' ? nombre.trim() : ''
-  if (!cifrado) throw new Error('Ingresá el nombre del acorde.')
-  if (![...caracteresConPosicion(bloque.letra).map(c => c.posicion), bloque.letra.length].includes(posicion)) throw new Error('Posición de letra inválida.')
+  if (!cifrado) throw new Error(tr('Ingresá el nombre del acorde.'))
+  if (![...caracteresConPosicion(bloque.letra).map(c => c.posicion), bloque.letra.length].includes(posicion)) throw new Error(tr('Posición de letra inválida.'))
   const existente = (bloque.anclas ?? []).find(ancla => anclaId ? ancla.id === anclaId : ancla.posicion === posicion)
   const ancla = { id: existente?.id ?? globalThis.crypto.randomUUID(), nombre: cifrado, posicion }
   return { ...bloque, anclas: [...(bloque.anclas ?? []).filter(actual => actual.id !== existente?.id), ancla].sort((a, b) => a.posicion - b.posicion) }
