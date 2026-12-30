@@ -30,7 +30,7 @@ test('la letra y la estructura conservan el ancla dentro de la palabra, la repet
   assert.throws(() => imprimirTema(contenido, ['escala']), /al menos una sección/)
 })
 
-test('la pizarra sin guardar imprime la digitación manual y las marcas almacenadas', () => {
+test('la pizarra imprime la digitación manual y las marcas almacenadas', () => {
   const acorde = { ...crearAcorde(), nombre: 'Posición propia', trastes: ['3', '', '8', '12'] }
   acorde.posiciones[0][2] = 'presionada'
   acorde.posiciones[1][0] = 'aire'
@@ -43,9 +43,8 @@ test('la pizarra sin guardar imprime la digitación manual y las marcas almacena
   const pizarra = { elementos: [{ tipo: 'escala', datos: escala }, { tipo: 'acorde', datos: acorde }] }
   const html = imprimirPizarra(pizarra, { titulo: 'Ensayo <acústico>', fecha: '2026-11-11' })
   assert.match(html, /size: A4 landscape/)
-  assert.match(html, /<header class="cabecera"><p class="marca">YDALE<\/p><h1>Pizarra musical<\/h1><p class="dato">Ensayo &lt;acústico&gt;<\/p><\/header>/)
-  assert.doesNotMatch(html, /2026|noviembre/)
-  assert.doesNotMatch(imprimirPizarra(pizarra, { titulo: 'Pizarra musical' }), /class="dato">Pizarra musical<\/p>/)
+  assert.match(html, /<main class="hoja"><header class="cabecera cabecera-pizarra"><h1>Ensayo &lt;acústico&gt;<\/h1><\/header><section>/)
+  assert.doesNotMatch(html, /2026|noviembre|Pizarra musical|>YDALE</)
   assert.match(html, /Eb · Dórico/)
   assert.match(html, /Acorde destacado: Bb7/)
   assert.match(html, /class="traste">12</)
@@ -53,6 +52,12 @@ test('la pizarra sin guardar imprime la digitación manual y las marcas almacena
   assert.match(html, /class="bajo">B</)
   assert.match(html, /stroke-dasharray="4 2"/)
   assert.match(html, /aria-label="Posición propia"/)
+  for (const proyecto of [null, { titulo: '   ' }]) {
+    const borrador = imprimirPizarra(pizarra, proyecto)
+    assert.doesNotMatch(borrador, /<header\b|<h1\b/)
+    assert.match(borrador, /<main class="hoja"><section><h2>Acordes<\/h2>/)
+    assert.match(borrador, /aria-label="Posición propia"/)
+  }
 })
 
 test('cada diapasón conserva su vista en las dos exportaciones, incluso al combinar filtros', () => {
@@ -73,7 +78,7 @@ test('cada diapasón conserva su vista en las dos exportaciones, incluso al comb
   ])
   assert.equal(seccionesDisponiblesPDF(contenido).acordes, true)
   const html = imprimirTema(contenido, ['escala', 'acordes'], 'vertical', vistas)
-  assert.match(html, /<header class="cabecera"><h1>Canción<\/h1><p class="dato">Banda<\/p><\/header>/)
+  assert.match(html, /<header class="cabecera cabecera-tema"><h1>Canción<\/h1><p class="dato">Banda<\/p><\/header>/)
   const extraerDiagramas = documento => [...documento.matchAll(/<figure class="diagrama diagrama-escala">([\s\S]*?)<\/figure>/g)].map(m => m[1])
   const [esc, conReferencia, sinReferencia] = extraerDiagramas(html)
   assert.match(esc, /Ab · Jónico/)

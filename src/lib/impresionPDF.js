@@ -30,6 +30,11 @@ const estilos = `
   h2 { font-size: 13pt; margin: 5mm 0 2mm; break-after: avoid }
   h3 { font-size: 11pt; margin-bottom: 1.5mm; break-after: avoid }
   .cabecera { border-bottom: .6pt solid #777; padding-bottom: 3mm; margin-bottom: 4mm; break-inside: avoid }
+  .cabecera-tema, .cabecera-pizarra { padding-bottom: 1.5mm; margin-bottom: 2mm }
+  .cabecera-tema h1 { font-size: 19pt; margin-bottom: .5mm }
+  .cabecera-pizarra h1 { font-size: 9.5pt; margin-bottom: 0 }
+  :is(.cabecera-tema, .cabecera-pizarra) + section > h2:first-child,
+  .hoja > section:first-child > h2:first-child { margin-top: 0 }
   .marca { font-size: 9pt; font-weight: bold; letter-spacing: .14em; margin-bottom: 2mm }
   .dato { color: #444; font-size: 9.5pt }
   .columnas { columns: 2; column-gap: 6mm }
@@ -89,14 +94,19 @@ const estilos = `
   @media print { .barra { display: none !important } }
 `
 
-function documento(titulo, subtitulos, cuerpo, orientacion, { conMarca = true, conEncabezadoNavegador = false } = {}) {
+function documento(titulo, subtitulos, cuerpo, orientacion, tipo) {
   const apaisado = orientacion === 'apaisado'
+  const esSetlist = tipo === 'setlist'
   // Ocupar sólo el margen superior conserva la numeración nativa en el pie.
-  const margenSuperior = conEncabezadoNavegador ? '' : '@top-left { content: " " } @top-center { content: " " } @top-right { content: " " }'
+  const margenSuperior = esSetlist ? '' : '@top-left { content: " " } @top-center { content: " " } @top-right { content: " " }'
+  const marca = esSetlist ? '<p class="marca">YDALE</p>' : ''
+  const datos = subtitulos.filter(Boolean).map(dato => `<p class="dato">${texto(dato)}</p>`).join('')
+  const cabecera = tipo === 'pizarra' && !titulo ? '' :
+    `<header class="cabecera cabecera-${tipo}">${marca}<h1>${texto(titulo)}</h1>${datos}</header>`
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${texto(titulo)}</title>
     <style>@page { size: A4 ${apaisado ? 'landscape' : 'portrait'}; margin: 12mm; ${margenSuperior} }${estilos}</style></head>
     <body class="${apaisado ? 'apaisado' : 'vertical'}"><div class="barra"><button type="button" onclick="window.print()">Imprimir / Guardar como PDF</button></div>
-    <main class="hoja"><header class="cabecera">${conMarca ? '<p class="marca">YDALE</p>' : ''}<h1>${texto(titulo)}</h1>${subtitulos.filter(Boolean).map(dato => `<p class="dato">${texto(dato)}</p>`).join('')}</header>${cuerpo}</main></body></html>`
+    <main class="hoja">${cabecera}${cuerpo}</main></body></html>`
 }
 
 export function abrirImpresionPDF(html) {
@@ -113,7 +123,7 @@ export function imprimirSetlist(setlist) {
   const items = setlist.items ?? []
   const fichas = items.map((tema, i) => `<li class="ficha"><span class="numero">${i + 1}.</span><div><p><strong>${texto(tema.nombre)}</strong></p>${tema.artista ? `<p class="dato">${texto(tema.artista)}</p>` : ''}</div></li>`).join('')
   return documento(setlist.title, [fecha && Number.isFinite(+fecha) ? fechaEvento.format(fecha) : '', setlist.place, `${items.length} ${items.length === 1 ? 'tema' : 'temas'}`],
-    items.length ? `<ol class="${items.length > 12 ? 'columnas' : ''}">${fichas}</ol>` : '<p>Sin temas.</p>', 'vertical', { conEncabezadoNavegador: true })
+    items.length ? `<ol class="${items.length > 12 ? 'columnas' : ''}">${fichas}</ol>` : '<p>Sin temas.</p>', 'vertical', 'setlist')
 }
 
 const linea = (x1, y1, x2, y2, grosor = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#808080" stroke-width="${grosor}"/>`
@@ -240,10 +250,7 @@ export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vis
       return tipo === 'arpegio' ? diagramaArpegio(datos, vista, preferencias) : diagramaEscala(datos, vista)
     }).join('')}</section>` : '',
   ]
-  const titulo = 'Pizarra musical'
-  const nombreProyecto = proyecto?.titulo?.trim()
-  const subtitulo = ['pizarra musical', 'ydale'].includes(nombreProyecto?.toLowerCase()) ? '' : nombreProyecto
-  return documento(titulo, [subtitulo], secciones.join(''), orientacion)
+  return documento(proyecto?.titulo?.trim(), [], secciones.join(''), orientacion, 'pizarra')
 }
 
 function imprimirBloquePizarra(bloque) {
@@ -371,5 +378,5 @@ export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vis
   const cuerpo = SECCIONES_PDF.filter(([clave]) => disponibles[clave] && seleccion.includes(clave))
     .map(([clave, nombre]) => `<section><h2>${nombre}</h2>${secciones[clave]()}</section>`).join('')
   if (!cuerpo) throw new Error('Seleccioná al menos una sección con contenido.')
-  return documento(tema.nombre, [tema.artista], cuerpo, orientacion, { conMarca: false })
+  return documento(tema.nombre, [tema.artista], cuerpo, orientacion, 'tema')
 }
