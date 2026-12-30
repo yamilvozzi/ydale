@@ -139,7 +139,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
       autoFocus
       aria-labelledby={`${id}-titulo`}
       onCancel={(evento) => { evento.preventDefault(); if (abierto) setAbierto(false); else if (!guardando) onCerrar() }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-6xl overflow-y-auto rounded-xl border border-borde bg-superficie p-4 text-butter shadow-2xl backdrop:bg-black/70 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:p-6"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-6xl overflow-y-auto superficie-modal p-4 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:p-6"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id={`${id}-titulo`} className="text-lg modal-titulo">Generador de acordes</h2>

@@ -80,7 +80,7 @@ export default function BibliotecaPizarrasModal({ onCerrar, onAbrir, onRenombrar
   const filtradas = pizarras.filter(proyecto => paraBuscar(proyecto.titulo).includes(paraBuscar(consulta)))
   const ocupado = cargando || Boolean(lectura)
   return <>
-    <DialogoPizarra titulo="Pizarras guardadas" onCerrar={onCerrar} ocupado={Boolean(lectura)} amplio className="scheme-dark [scrollbar-color:var(--color-butter-muted)_var(--color-superficie)]">
+    <DialogoPizarra titulo="Pizarras guardadas" onCerrar={onCerrar} ocupado={Boolean(lectura)} amplio className="scheme-dark">
       <div className="relative mb-4">
         <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-butter-muted" />
         <input type="search" value={consulta} onChange={e => setConsulta(e.target.value)} aria-label="Buscar pizarra por título" placeholder="Buscar pizarra…"

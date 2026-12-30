@@ -39,7 +39,7 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
       ref={dialogo}
       aria-labelledby={tituloId}
       onCancel={(evento) => { evento.preventDefault(); if (!guardando) onCerrar() }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-3xl overflow-y-auto rounded-xl border border-borde bg-superficie p-4 text-butter shadow-2xl backdrop:bg-black/70 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:p-6"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-3xl overflow-y-auto superficie-modal p-4 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:p-6"
     >
       <form
         onSubmit={enviar}
@@ -120,7 +120,7 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
             type="button"
             onClick={onCerrar}
             disabled={guardando}
-            className="rounded-lg px-4 py-2 text-butter-muted hover:bg-fondo"
+            className="boton-secundario px-4 py-2"
           >
             Cancelar
           </button>

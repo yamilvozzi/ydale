@@ -28,6 +28,31 @@ body {
 /* Referencias compartidas: funciones como Inicio, tarjetas como Setlists.
    Las medidas y la tipografía siguen definidas en cada componente. */
 @layer components {
+  .superficie-modal {
+    @apply rounded-xl border border-borde bg-superficie text-butter shadow-2xl;
+    scrollbar-color: color-mix(in srgb, var(--color-butter-muted) 65%, var(--color-borde)) var(--color-superficie);
+  }
+  .superficie-modal::backdrop, .velo-modal {
+    background: rgb(0 0 0 / 70%);
+  }
+  .boton-secundario {
+    @apply rounded-lg border;
+    border-color: color-mix(in srgb, var(--color-borde) 88%, var(--color-butter));
+    background: color-mix(in srgb, var(--color-superficie) 92%, var(--color-butter));
+    color: color-mix(in srgb, var(--color-butter) 84%, var(--color-superficie));
+  }
+  .boton-secundario:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-superficie) 86%, var(--color-butter));
+    color: var(--color-butter);
+  }
+  .boton-secundario:focus-visible {
+    outline: 2px solid var(--color-butter-muted);
+    outline-offset: 2px;
+  }
+  .boton-secundario:disabled { opacity: .45; }
+  .tarjeta-estructura {
+    background: color-mix(in srgb, var(--color-superficie) 95%, var(--color-butter));
+  }
   .boton-funcion {
     --boton-contorno: var(--color-borde);
     --boton-fondo: var(--color-superficie);

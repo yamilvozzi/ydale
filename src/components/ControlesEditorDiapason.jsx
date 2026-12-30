@@ -50,7 +50,7 @@ export function SelectorTipoEscala({ tipo, onChange }) {
 export function AccionesEditorDiapason({ onCerrar, guardando = false }) {
   return (
     <div className="mt-5 flex justify-end gap-2">
-      <button type="button" onClick={onCerrar} className="rounded-lg px-4 py-2 text-butter-muted hover:bg-fondo">
+      <button type="button" onClick={onCerrar} className="boton-secundario px-4 py-2">
         Cancelar
       </button>
       <button type="submit" disabled={guardando}

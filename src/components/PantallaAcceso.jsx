@@ -129,7 +129,7 @@ export function FormularioAcceso({ modo, cambiarModo, enviar, google, ocupado, a
         <button type="button" className={enlace} disabled={Boolean(ocupado)} onClick={() => elegirModo('registro')}>Crear cuenta</button>
       </div>
       : <div className="flex justify-center gap-x-3">
-        <button type="button" className={enlace} disabled={Boolean(ocupado)}
+        <button type="button" className={modo === 'nueva' ? 'boton-secundario min-h-11 px-3 text-sm' : enlace} disabled={Boolean(ocupado)}
           onClick={modo === 'nueva' ? cancelar : () => elegirModo('entrar')}>{modo === 'nueva' ? 'Cancelar' : 'Volver al acceso'}</button>
         {modo === 'registro' && aviso && !aviso.error && <button type="button" className={enlace}
           disabled={Boolean(ocupado)} onClick={() => elegirModo('reenviar')}>Reenviar confirmación</button>}

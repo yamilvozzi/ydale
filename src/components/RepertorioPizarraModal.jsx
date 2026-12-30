@@ -72,7 +72,7 @@ export default function RepertorioPizarraModal({ onCerrar, onCargar, contieneEle
   return (
     <dialog ref={dialogo} aria-labelledby={`${id}-titulo`}
       onCancel={evento => { evento.preventDefault(); if (confirmar) setConfirmar(false); else onCerrar() }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-xl border border-borde bg-superficie p-5 text-butter shadow-2xl backdrop:bg-black/70 sm:p-6"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto superficie-modal p-5 sm:p-6"
     >
       <header className="mb-5 flex items-center justify-between gap-4">
         <h2 id={`${id}-titulo`} className="text-lg modal-titulo">Repertorio</h2>
@@ -104,7 +104,7 @@ export default function RepertorioPizarraModal({ onCerrar, onCargar, contieneEle
       {confirmar && <p role="alert" className="mt-4 rounded-lg border border-borde bg-fondo p-4 text-sm text-butter">Cargar este tema reemplaza lo que hay en la pizarra.</p>}
       {errorGuardado && <p role="alert" className="mt-4 text-sm text-butter-muted">{errorGuardado}</p>}
       <footer className="mt-5 flex justify-end gap-2">
-        <button ref={cancelar} type="button" onClick={() => confirmar ? setConfirmar(false) : onCerrar()} className="min-h-11 rounded-lg border border-borde px-4 text-sm text-butter-muted hover:bg-fondo hover:text-butter">Cancelar</button>
+        <button ref={cancelar} type="button" onClick={() => confirmar ? setConfirmar(false) : onCerrar()} className="boton-secundario min-h-11 px-4 text-sm">Cancelar</button>
         <button ref={cargar} type="button" disabled={!hayMusica || vista.cargando} onClick={() => contieneElementos && !confirmar ? setConfirmar(true) : confirmarCarga()} className="min-h-11 rounded-lg bg-teal px-4 text-sm text-butter hover:bg-green disabled:opacity-40">{confirmar ? 'REEMPLAZAR PIZARRA' : 'CARGAR EN PIZARRA'}</button>
       </footer>
     </dialog>

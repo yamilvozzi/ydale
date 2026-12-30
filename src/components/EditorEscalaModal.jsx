@@ -15,10 +15,10 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center velo-modal p-3 sm:p-6">
       <form
         onSubmit={enviar}
-        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-y-auto rounded-xl border border-borde bg-superficie p-4 shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:p-6"
+        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-y-auto superficie-modal p-4 sm:max-h-[calc(100dvh-3rem)] sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between gap-4">
           <h2 className="text-lg modal-titulo">{escala ? 'Editar escala' : 'Nueva escala'}</h2>

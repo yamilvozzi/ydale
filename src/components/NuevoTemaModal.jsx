@@ -48,10 +48,10 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center px-4 z-50">
+    <div className="fixed inset-0 velo-modal flex items-center justify-center px-4 z-50">
       <form
         onSubmit={guardar}
-        className="w-full max-w-sm bg-superficie border border-borde rounded-lg p-5 flex flex-col gap-4"
+        className="w-full max-w-sm superficie-modal p-5 flex flex-col gap-4"
       >
         <h2 className="text-lg modal-titulo">{esEdicion ? 'Editar tema' : 'Nuevo tema'}</h2>
 
@@ -79,7 +79,7 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
           <button
             type="button"
             onClick={onCerrar}
-            className="px-4 py-2 rounded-lg text-butter-muted hover:bg-fondo transition-colors"
+            className="boton-secundario px-4 py-2 transition-colors"
           >
             Cancelar
           </button>

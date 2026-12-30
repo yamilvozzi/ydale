@@ -26,7 +26,7 @@ export default function AgregarCancionesSetlist({ onCerrar, onAgregar, ocupado, 
   const filtrados = temas.filter(t => normalizar(`${t.nombre} ${t.artista ?? ''}`).includes(q))
   return <dialog ref={dialogo} aria-labelledby={`${id}-titulo`}
     onCancel={e => { e.preventDefault(); if (!ocupadoRef.current) onCerrar() }}
-    className="fixed inset-0 m-auto flex max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-lg flex-col rounded-xl border border-borde bg-superficie p-5 text-butter shadow-2xl backdrop:bg-black/70">
+    className="fixed inset-0 m-auto flex max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-lg flex-col superficie-modal p-5">
     <div className="mb-4 flex items-center justify-between gap-2">
       <h2 id={`${id}-titulo`} className="text-lg modal-titulo">Agregar temas</h2>
       <button type="button" disabled={ocupado} aria-label="Cerrar selector de temas" onClick={onCerrar} className="accion-icono rounded-lg hover:bg-borde disabled:opacity-50"><X /></button>

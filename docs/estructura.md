@@ -72,6 +72,11 @@ editor lo muestra como `—` para reasignarlo o quitarlo.
 
 ## Edición práctica de bloques y acordes
 
+La flecha del encabezado pliega cada bloque por separado. El resumen conserva
+el tipo, el nombre y las repeticiones. El plegado dura mientras el modal está
+abierto y conserva las ediciones del borrador. Si falta una repetición válida
+al guardar, el bloque se abre para que se pueda corregir.
+
 Sólo en el modal, `Duplicar bloque` inserta una copia inmediatamente después del
 original. Conserva nombre/tipo, letra, repeticiones, nota y referencias/posiciones
 de acordes, pero asigna IDs propios al bloque y a cada anclaje. No comparte objetos

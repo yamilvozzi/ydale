@@ -48,7 +48,7 @@ export default function TapTempoModal({ onCerrar }) {
   return (
     <dialog ref={dialogo} aria-labelledby={`${id}-titulo`}
       onCancel={evento => { evento.preventDefault(); onCerrar() }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-xl border border-borde bg-superficie p-5 text-butter shadow-2xl backdrop:bg-black/70 sm:p-6"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto superficie-modal p-5 sm:p-6"
     >
       <header className="mb-5 flex items-center justify-between gap-4">
         <h2 id={`${id}-titulo`} className="text-lg modal-titulo">Tap Tempo</h2>

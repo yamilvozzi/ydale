@@ -67,7 +67,7 @@ export default function SeccionTextoEditable({
               onClick={cancelar}
               disabled={guardando || bloqueado}
               aria-label="Cancelar"
-              className="group p-2 rounded-lg hover:bg-superficie transition-colors"
+              className="boton-secundario p-2 transition-colors"
             >
               <X size={18} className="text-butter-muted" />
             </button>

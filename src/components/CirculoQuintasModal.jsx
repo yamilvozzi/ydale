@@ -31,7 +31,7 @@ export default function CirculoQuintasModal({ onCerrar }) {
   return (
     <dialog ref={dialogo} aria-labelledby={`${id}-titulo`}
       onCancel={(evento) => { evento.preventDefault(); onCerrar() }}
-      className="circulo-modal fixed inset-0 m-auto overflow-y-auto rounded-xl border border-borde bg-superficie text-butter shadow-2xl backdrop:bg-black/70"
+      className="circulo-modal fixed inset-0 m-auto overflow-y-auto superficie-modal"
     >
       <header className="circulo-modal-cabecera">
         <h2 id={`${id}-titulo`} className="text-lg modal-titulo">Círculo de quintas</h2>
