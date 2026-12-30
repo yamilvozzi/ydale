@@ -232,7 +232,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
         {consulta.trim() && !interpretado && <p role="status" className="mt-2 text-center text-sm text-butter-muted">{tr('No se reconoce ese acorde. Revisá el nombre.')}</p>}
         {interpretado && !propuesta && <p role="status" className="mt-2 text-center text-sm text-butter-muted">{completo ? tr('No hay posiciones para esta zona.') : tr('No hay posiciones con estos filtros.')}</p>}
         {propuesta?.opcional && <p className="mt-2 text-center text-xs text-butter-muted">{tr('Círculo sin relleno: tónica opcional.')}</p>}
-        {propuesta?.omitidas?.length > 0 && <p className="mt-2 text-center text-xs text-butter-muted">{tr('Grados omitidos:')} {propuesta.omitidas.map(nota => `${cifrado(nota.nombre)} (${nota.grado + 1}ª)`).join(', ')}.</p>}
+        {propuesta?.omitidas?.length > 0 && <p className="mt-2 text-center text-xs text-butter-muted">{tr('Grados omitidos:')} {propuesta.omitidas.map(nota => `${cifrado(nota.nombre)} (${tr('intervalo', { count: nota.grado + 1, ordinal: true })})`).join(', ')}.</p>}
       </div>
       {errorGuardado && <p role="alert" className="mt-4 text-sm text-butter-muted">{errorGuardado}</p>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4">

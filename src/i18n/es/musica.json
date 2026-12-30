@@ -1,4 +1,8 @@
 {
+  "intervalo_ordinal_one": "{{count}}ª",
+  "intervalo_ordinal_two": "{{count}}ª",
+  "intervalo_ordinal_few": "{{count}}ª",
+  "intervalo_ordinal_other": "{{count}}ª",
   "Escala o modo": "Escala o modo",
   "Guardar": "Guardar",
   "Cerrar diálogo": "Cerrar diálogo",

@@ -8,8 +8,16 @@ import interfazEn from './en/interfaz.json' with { type: 'json' }
 import musicaEn from './en/musica.json' with { type: 'json' }
 import accesoEn from './en/acceso.json' with { type: 'json' }
 import mensajesEn from './en/mensajes.json' with { type: 'json' }
+import interfazPtBR from './pt-BR/interfaz.json' with { type: 'json' }
+import musicaPtBR from './pt-BR/musica.json' with { type: 'json' }
+import accesoPtBR from './pt-BR/acceso.json' with { type: 'json' }
+import mensajesPtBR from './pt-BR/mensajes.json' with { type: 'json' }
+import interfazFr from './fr/interfaz.json' with { type: 'json' }
+import musicaFr from './fr/musica.json' with { type: 'json' }
+import accesoFr from './fr/acceso.json' with { type: 'json' }
+import mensajesFr from './fr/mensajes.json' with { type: 'json' }
 
-export const idiomas = { es: 'Español', en: 'English' }
+export const idiomas = { es: 'Español', en: 'English', 'pt-BR': 'Português (Brasil)', fr: 'Français' }
 export const idiomaValido = valor => Object.hasOwn(idiomas, valor) ? valor : 'es'
 let inicial = 'es'
 try { inicial = idiomaValido(localStorage.getItem('ydale:idioma-acceso')) } catch { /* Sin almacenamiento */ }
@@ -18,6 +26,8 @@ i18n.use(initReactI18next).init({
   resources: {
     es: { translation: { ...interfazEs, ...musicaEs, ...accesoEs, ...mensajesEs } },
     en: { translation: { ...interfazEn, ...musicaEn, ...accesoEn, ...mensajesEn } },
+    'pt-BR': { translation: { ...interfazPtBR, ...musicaPtBR, ...accesoPtBR, ...mensajesPtBR } },
+    fr: { translation: { ...interfazFr, ...musicaFr, ...accesoFr, ...mensajesFr } },
   },
   lng: inicial, fallbackLng: 'es', initAsync: false,
   keySeparator: false, nsSeparator: false,

@@ -71,7 +71,7 @@ export default function GraficoDiapason({ adaptador, claveVista, etiqueta, etiqu
               aria-pressed={vista.gradosDestacados.includes(grado)}
               onClick={() => cambiarVista({ gradosDestacados: alternar(vista.gradosDestacados, grado) })}
               className="boton-funcion boton-funcion-compacto escala-control min-w-11 rounded-lg px-2.5 text-xs">
-              {grado}ª
+              {tr('intervalo', { count: grado, ordinal: true })}
             </button>
           ))}
         </div>

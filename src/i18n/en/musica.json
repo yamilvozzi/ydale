@@ -1,4 +1,8 @@
 {
+  "intervalo_ordinal_one": "{{count}}st",
+  "intervalo_ordinal_two": "{{count}}nd",
+  "intervalo_ordinal_few": "{{count}}rd",
+  "intervalo_ordinal_other": "{{count}}th",
   "Escala o modo": "Scale or mode",
   "Guardar": "Save",
   "Cerrar diálogo": "Close dialog",
