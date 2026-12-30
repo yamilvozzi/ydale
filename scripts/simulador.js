@@ -90,8 +90,10 @@ window.fetch = async (input, opciones = {}) => {
     return new Response(null, { status: 204 })
   }
   if (recurso === 'user') {
-    if (datos.data) localStorage.setItem('demo:perfil', JSON.stringify(datos.data))
-    return Response.json({ ...usuarioDemo, user_metadata: JSON.parse(localStorage.getItem('demo:perfil') || '{}') })
+    const previos = JSON.parse(localStorage.getItem('demo:perfil') || '{}')
+    const metadatos = { ...previos, ...datos.data }
+    if (datos.data) localStorage.setItem('demo:perfil', JSON.stringify(metadatos))
+    return Response.json({ ...usuarioDemo, user_metadata: metadatos })
   }
   if (recurso === 'ydale_es_propietario_legado') return Response.json(false)
   if (url.pathname.includes('/rpc/')) return documentoDemo(recurso, datos)

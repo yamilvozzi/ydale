@@ -1,6 +1,6 @@
 # Evolución de YDALE hacia una aplicación multiinstrumento
 
-**Estado al 30 de diciembre de 2026.** Etapas 1A, 1B y 2A implementadas en la rama `desarrollo-perfil`, con pruebas aisladas. La auditoría técnica describe la revisión inicial `716c596`. La etapa 2B queda pendiente para portugués, italiano y francés.
+**Estado al 30 de diciembre de 2026.** Etapas 1A, 1B y 2A integradas localmente en `main` desde `desarrollo-perfil` en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. La etapa 2B queda pendiente para portugués, italiano y francés.
 
 ## Cómo usar este plan
 
@@ -228,7 +228,11 @@ El 30 de diciembre de 2026 se consultaron únicamente recursos web públicos, si
 
 ## Flujo de desarrollo y pruebas
 
-La rama local de trabajo es `desarrollo-perfil`. La demo se inicia desde la raíz con `npm run demo`. El comando compila la versión actual, muestra las direcciones de acceso y sirve únicamente los archivos generados. Para incorporar cambios posteriores, detener con Ctrl+C y volver a ejecutar el comando.
+El desarrollo habitual continúa directamente en `main`. Usar respaldos adicionales y ramas temporales solo cuando lo justifiquen la complejidad o el riesgo del cambio. Conservar `desarrollo-perfil` hasta comprobar el funcionamiento de la nueva versión publicada.
+
+La etiqueta anotada `estable-antes-perfil-716c596` identifica el código estable anterior a la integración. Para inspeccionarlo sin alterar el trabajo actual, usar `git show estable-antes-perfil-716c596`. La etiqueta cubre el código versionado. Los respaldos de datos y archivos se gestionan por separado cuando corresponda.
+
+La demo se inicia desde la raíz con `npm run demo`. El comando compila la versión actual, muestra las direcciones de acceso y sirve únicamente los archivos generados. Para incorporar cambios posteriores, detener con Ctrl+C y volver a ejecutar el comando.
 
 Abrir `http://localhost:4175/` en la PC o la dirección Network que imprime Vite en un teléfono conectado a la misma red. Mantener la PC encendida. La IP depende de la red. El teléfono necesita conectividad al puerto 4175. Para cambios rápidos con un entorno real de pruebas sigue disponible `npm run dev` con las variables de ese entorno.
 
@@ -266,7 +270,7 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | D07 | Decidido | Priorizar nombre del usuario y del proyecto, instrumento principal y secundarios, idioma y notación. Postergar foto personal y tema visual. |
 | D08 | Decidido | Contemplar bienvenida pública con la futura identidad y accesos para iniciar sesión y registrarse. La ubicación de la bienvenida sigue abierta. |
 | D09 | Decidido | Conservar repositorio, proyecto de Vercel, proyecto de Supabase e identificadores internos. Evaluar identidad pública y dominio más adelante. |
-| D10 | Decidido | Trabajar preferentemente en una rama independiente de `main` y disponer de un modo estable de probar en escritorio y teléfono fuera de producción. |
+| D10 | Actualizado | Trabajar directamente en `main` para simplificar el desarrollo individual. Reservar respaldos y ramas temporales para cambios cuya complejidad o riesgo lo justifique. Mantener disponible la demo aislada. |
 | D11 | Implementado | Perfil opcional en metadatos de Supabase Auth. El acceso conserva los mecanismos existentes y la bienvenida pública queda diferida. |
 | D12 | Implementado | Catálogos español e inglés con i18next y react-i18next, fechas por región y notación independiente de la interfaz. |
 | P01 | Propuesto | Extraer análisis musical y pruebas de paridad antes de modificar la representación. Reduce la cantidad de cambios simultáneos. |
@@ -292,5 +296,6 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | 2026-12-30 | 0 · `716c596` | Auditoría inicial, 203 pruebas locales y comprobación de recursos públicos. Único cambio documental. Sin cambios operativos que revertir. | Revisar 1A y preparar ejemplos de compatibilidad antes de implementar. |
 | 2026-12-30 | Planificación · actualización de producto | Se registraron las decisiones sobre audio, afinaciones, instrumentos, perfil, idiomas, bienvenida, infraestructura y desarrollo. | Resolver los pendientes de 1A y usar las decisiones registradas como base para las próximas etapas. |
 | 2026-12-30 | 1A, 1B y 2A · `desarrollo-perfil` | 215 pruebas superadas, lint y compilación correctos. Chromium en escritorio y tamaño móvil, demo aislada, cuatro combinaciones de idioma y notación, impresión real de Repertorio a PDF y comprobaciones del HTML de los tres exportadores. Vite advierte sobre el tamaño del paquete principal. | Validar sincronización y acceso en un entorno remoto de prueba, probar un teléfono físico y revisar terminología antes de ampliar los idiomas. |
+| 2026-12-30 | Integración en `main` · `d107616` | Avance directo desde `716c596`, protegido por la etiqueta `estable-antes-perfil-716c596`. Compilación correcta y prueba aislada con una cuenta sin perfil y metadatos previos. El guardado solo envía `perfilMusical` a Auth y utiliza el esquema existente. | Comprobar el acceso, el perfil y los datos musicales tras publicar antes de retirar la rama temporal. |
 
 **Documentación relacionada.** [Estructura](estructura.md) · [Pizarra](pizarra.md) · [Setlists](setlists.md) · [Digitaciones](digitaciones-arpegios.md) · [Multiusuario](multiusuario.md) · [Publicación](publicacion.md).
