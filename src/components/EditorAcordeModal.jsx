@@ -1,19 +1,20 @@
+import { representacionInicial, representacionDe } from '../lib/instrumentos/representacion'
+import { useCuenta } from '../context/cuenta'
 import { tr } from '../i18n/index.js'
 import { cifrado, entradaMusical } from '../lib/notacion.js'
 import { Check, CircleDot, Minus, Plus, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import AcordeDiagrama from './AcordeDiagrama'
-import {
-  crearAcorde, normalizarAcorde, redimensionarAcorde, TRASTES_MANUALES_MAX,
-  TRASTES_MANUALES_MIN, ultimoTrasteOcupado,
-} from '../lib/notasConAcordes'
 
 const botonTrastes = 'boton-funcion boton-funcion-compacto grid w-11 place-items-center rounded-lg'
 
 export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardando = false, errorGuardado = '' }) {
+  const { perfil } = useCuenta()
+  const [editor] = useState(() => (acorde ? representacionDe(acorde) : representacionInicial(perfil)).editor)
+  const { normalizarAcorde, redimensionarAcorde, TRASTES_MANUALES_MAX, TRASTES_MANUALES_MIN, ultimoTrasteOcupado } = editor
   const [borrador, setBorrador] = useState(() => acorde
     ? { ...normalizarAcorde(acorde), nombre: cifrado(acorde.nombre ?? '') }
-    : normalizarAcorde({ ...crearAcorde(), ventanaManual: true }))
+    : normalizarAcorde({ ...editor.crearAcorde(), ventanaManual: true }))
   const [seleccionandoTonica, setSeleccionandoTonica] = useState(false)
   const dialogo = useRef(null)
   const nombre = useRef(null)

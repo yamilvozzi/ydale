@@ -2,16 +2,7 @@ import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import MarcadorNota from './MarcadorNota'
 import LineasDiapason from './LineasDiapason'
-import { AFINACION, notaEnTraste } from '../lib/escalas'
-import { numerarTrasteAcorde } from '../lib/notasConAcordes'
-import { ventanaAcorde } from '../lib/ventanaAcorde'
-
-const ESTADOS = ['vacio', 'presionada', 'aire', 'muteada']
-
-function estadoDelMarcador(posiciones) {
-  const indice = posiciones.findIndex((estado) => estado === 'aire' || estado === 'muteada')
-  return indice === -1 ? null : { indice, estado: posiciones[indice] }
-}
+import { vistaAcorde, representacionDe } from '../lib/instrumentos/representacion'
 
 /** Diapasón horizontal reutilizable para el editor y las fichas guardadas. */
 export default function AcordeDiagrama({
@@ -22,61 +13,14 @@ export default function AcordeDiagrama({
   onTonicaSeleccionada,
   compacto = !editable,
 }) {
-  const columnas = acorde.trastes.length
-  const vista = ventanaAcorde(acorde, editable)
+  const { editarCelda, numerarTrasteAcorde } = representacionDe(acorde).editor
+  const vista = vistaAcorde(acorde, editable)
   const columnasVisuales = vista.trastes.length
-  function ciclarCelda(cuerda, traste) {
-    const posiciones = acorde.posiciones.map((fila) => [...fila])
-    const actual = posiciones[cuerda][traste]
-
-    if (modoTonica) {
-      if (actual !== 'presionada') return
-      const esTonica = acorde.tonica?.cuerda === cuerda && acorde.tonica?.traste === traste
-      onChange({ ...acorde, tonica: esTonica ? null : { cuerda, traste } })
-      onTonicaSeleccionada?.()
-      return
-    }
-
-    const siguiente = ESTADOS[(ESTADOS.indexOf(actual) + 1) % ESTADOS.length]
-
-    if (siguiente === 'aire' || siguiente === 'muteada') {
-      posiciones[cuerda] = Array(columnas).fill('vacio')
-    } else if (siguiente === 'presionada') {
-      // Una cuerda al aire o muteada no puede tener a la vez un traste pisado.
-      posiciones[cuerda] = posiciones[cuerda].map((estado) =>
-        estado === 'aire' || estado === 'muteada' ? 'vacio' : estado
-      )
-    }
-
-    posiciones[cuerda][traste] = siguiente
-    const eraTonica = acorde.tonica?.cuerda === cuerda && acorde.tonica?.traste === traste
-    const cuerdaPasaAEstadoAbierto = siguiente === 'aire' || siguiente === 'muteada'
-    const debeLimpiarTonica =
-      (eraTonica && siguiente !== 'presionada') ||
-      (cuerdaPasaAEstadoAbierto && acorde.tonica?.cuerda === cuerda)
-    onChange({
-      ...acorde,
-      posiciones,
-      tonica: debeLimpiarTonica ? null : acorde.tonica,
-    })
-  }
-
-  function ciclarMarcador(cuerda) {
-    const posiciones = acorde.posiciones.map((fila) => [...fila])
-    const marcador = estadoDelMarcador(posiciones[cuerda])
-    if (!marcador) return
-
-    if (modoTonica) {
-      if (marcador.estado !== 'aire') return
-      const esTonica = acorde.tonica?.cuerda === cuerda && acorde.tonica?.traste === marcador.indice
-      onChange({ ...acorde, tonica: esTonica ? null : { cuerda, traste: marcador.indice } })
-      onTonicaSeleccionada?.()
-      return
-    }
-
-    const siguiente = marcador.estado === 'aire' ? 'muteada' : 'vacio'
-    posiciones[cuerda][marcador.indice] = siguiente
-    onChange({ ...acorde, posiciones })
+  function ciclarCelda(cuerda, traste, cejuela = false) {
+    const cambio = editarCelda(acorde, cuerda, traste, modoTonica, cejuela)
+    if (cambio === acorde) return
+    onChange(cambio)
+    if (modoTonica) onTonicaSeleccionada?.()
   }
 
   const medidas = compacto
@@ -123,14 +67,11 @@ export default function AcordeDiagrama({
           )
         )}
 
-        {acorde.posiciones.map((fila, cuerda) => {
-          const marcador = estadoDelMarcador(fila)
-          const tonicaAbierta = marcador?.estado === 'aire' && acorde.tonica?.cuerda === cuerda && acorde.tonica?.traste === marcador.indice
-          const opcionalAbierta = marcador?.estado === 'aire' && acorde.opcional?.cuerda === cuerda && acorde.opcional?.traste === marcador.indice
+        {vista.filas.map(({ abierta: marcador, celdas }, cuerda) => {
+          const tonicaAbierta = marcador?.estado === 'aire' && marcador.esTonica
+          const opcionalAbierta = marcador?.estado === 'aire' && marcador.esOpcional
           const contenidoAbierto = marcador?.estado === 'aire'
-            ? <MarcadorNota nota={AFINACION[cuerda]} esTonica={tonicaAbierta} esOpcional={opcionalAbierta} /> : '×'
-          // Hay seis cuerdas y sólo cinco espacios entre ellas: la última fila
-          // dibuja la sexta cuerda, pero no agrega altura debajo del diapasón.
+            ? <MarcadorNota nota={marcador.nota} esTonica={tonicaAbierta} esOpcional={opcionalAbierta} /> : '×'
           const altoFila = cuerda === acorde.posiciones.length - 1 ? 'h-px' : medidas.altoCuerda
           return (
             <div key={cuerda} className="contents">
@@ -140,7 +81,7 @@ export default function AcordeDiagrama({
                   editable ? (
                     <button
                       type="button"
-                      onClick={() => ciclarMarcador(cuerda)}
+                      onClick={() => ciclarCelda(cuerda, marcador.indice, true)}
                       aria-label={tr('Cuerda {{v0}}, al aire: {{v1}}{{v2}}{{v3}}', { v0: cuerda + 1, v1: tr(marcador.estado), v2: tonicaAbierta ? tr(', tónica') : '', v3: opcionalAbierta ? tr(', opcional') : '' })}
                       className={`diagrama-marcador ${medidas.marcador} rounded-full font-semibold text-butter hover:bg-superficie focus:outline-none focus:ring-2 focus:ring-teal`}
                     >
@@ -154,13 +95,7 @@ export default function AcordeDiagrama({
                 )}
               </div>
 
-              {vista.indicesPorCuerda[cuerda].map((traste, columnaVisual) => {
-                const estado = traste === null ? 'vacio' : fila[traste]
-                const esTonica = acorde.tonica?.cuerda === cuerda && acorde.tonica?.traste === traste
-                const esBajo = acorde.bajo?.cuerda === cuerda && acorde.bajo?.traste === traste
-                const esOpcional = acorde.opcional?.cuerda === cuerda && acorde.opcional?.traste === traste
-                const numero = vista.trastes[columnaVisual].trim()
-                const nota = /^\d+$/.test(numero) ? notaEnTraste(AFINACION[cuerda], Number(numero)) : null
+              {celdas.map(({ traste, estado, esTonica, esBajo, esOpcional, numero, nota }, columnaVisual) => {
                 const marca = estado === 'presionada' && <MarcadorNota nota={nota} esTonica={esTonica} esOpcional={esOpcional} />
                 return (
                   <div key={columnaVisual} className={`relative ${altoFila}`}

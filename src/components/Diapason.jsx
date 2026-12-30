@@ -2,13 +2,6 @@ import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import MarcadorNota from './MarcadorNota'
 import LineasDiapason from './LineasDiapason'
-import {
-  AFINACION,
-  CANTIDAD_TRASTES,
-  PUNTOS_DE_TRASTE,
-  TRASTES_DE_REFERENCIA,
-  notaEnTraste,
-} from '../lib/escalas'
 
 function descripcionMarcador(marcador) {
   if (!marcador) return ''
@@ -18,9 +11,9 @@ function descripcionMarcador(marcador) {
 }
 
 /** Geometría compartida por escalas y propuestas de acordes. */
-export default function Diapason({ etiqueta, cantidadTrastes = CANTIDAD_TRASTES, conPuntos = false, obtenerMarcador = () => null }) {
+export default function Diapason({ diapason, etiqueta, cantidadTrastes = diapason.trastes, conPuntos = false, obtenerMarcador = () => null }) {
   const trastes = Array.from({ length: cantidadTrastes }, (_, indice) => indice + 1)
-  const ampliado = cantidadTrastes > CANTIDAD_TRASTES
+  const ampliado = cantidadTrastes > diapason.trastes
 
   return (
     <div
@@ -35,18 +28,18 @@ export default function Diapason({ etiqueta, cantidadTrastes = CANTIDAD_TRASTES,
             key={traste}
             className="-translate-y-1 text-center text-sm font-bold text-butter sm:text-base"
           >
-            {TRASTES_DE_REFERENCIA.includes(traste) || traste === cantidadTrastes ? traste : null}
+            {diapason.referencias.includes(traste) || traste === cantidadTrastes ? traste : null}
           </div>
         ))}
       </div>
 
       <div className="diapason-columnas">
-        {AFINACION.map((notaAlAire, cuerda) => {
+        {diapason.cuerdas.map(({ nota: notaAlAire, cuerda, ultima }) => {
           const marcadorAbierto = obtenerMarcador(cuerda, 0, notaAlAire)
           const notaAbiertaPertenece = Boolean(marcadorAbierto)
           const esTonicaAbierta = marcadorAbierto?.esTonica
           const esNotaBluesAbierta = marcadorAbierto?.esNotaBlues
-          const altoFila = cuerda === AFINACION.length - 1 ? 'h-0' : 'h-9 sm:h-11'
+          const altoFila = ultima ? 'h-0' : 'h-9 sm:h-11'
 
           return (
             <div key={`${notaAlAire}-${cuerda}`} className="contents">
@@ -69,7 +62,7 @@ export default function Diapason({ etiqueta, cantidadTrastes = CANTIDAD_TRASTES,
               </div>
 
               {trastes.map((traste) => {
-                const nota = notaEnTraste(notaAlAire, traste)
+                const nota = diapason.nota(cuerda, traste)
                 const marcador = obtenerMarcador(cuerda, traste, nota)
                 const pertenece = Boolean(marcador)
                 const esTonica = marcador?.esTonica
@@ -82,7 +75,7 @@ export default function Diapason({ etiqueta, cantidadTrastes = CANTIDAD_TRASTES,
                     className={`relative ${altoFila}`}
                   >
                     <LineasDiapason traste cejuela={traste === 1} />
-                    {conPuntos && PUNTOS_DE_TRASTE[traste]?.includes(cuerda) &&
+                    {conPuntos && diapason.puntos[traste]?.includes(cuerda) &&
                       <span aria-hidden="true" className="diagrama-punto-traste" />}
                     {pertenece && (
                       <MarcadorNota

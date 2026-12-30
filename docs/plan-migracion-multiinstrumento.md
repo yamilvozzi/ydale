@@ -1,6 +1,6 @@
 # Evolución de YDALE hacia una aplicación multiinstrumento
 
-**Estado al 30 de diciembre de 2026.** Etapa 3A implementada en `main` sobre la revisión `77f4c84`. Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Continúan pendientes la ampliación de idiomas de 2B y la representación por instrumento de 3B.
+**Estado al 30 de diciembre de 2026.** Etapa 3B implementada localmente en `main` sobre la etapa 3A (`25b5604`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Siguen pendientes la ampliación de idiomas de 2B y el bajo de cuatro cuerdas de 4A.
 
 ## Cómo usar este plan
 
@@ -24,7 +24,7 @@ Complejidad relativa según cantidad de capas afectadas, riesgo para los datos y
 | 2A · Implementada | 1A, 1B | Alta | Español e inglés con i18next y react-i18next. Se probaron ambos idiomas y ambos sistemas de notación, incluidos los tres formatos de impresión. Pendiente revisión lingüística con músicos. |
 | 2B · Pendiente | 2A | Media | Completar portugués, italiano y francés sobre el sistema validado. Revisar terminología musical y recorridos completos en cada idioma. |
 | 3A · Implementada | 1A | Alta | Núcleo musical independiente, contratos públicos conservados y 4.659 casos de paridad con la revisión anterior. |
-| 3B · Pendiente | 3A | Alta | Separar representación, digitación y formatos. Fijar instrumento y afinación en el contenido que los use y aplicar las preferencias al crear contenido nuevo. Demostrar paridad en pantalla, edición, almacenamiento e impresión y ensayar lectores antiguos. |
+| 3B · Implementada | 3A | Alta | Adaptador de guitarra, contexto inicial e histórico, representación compartida y compatibilidad v1 comprobada. Aprobar el almacenamiento de contextos explícitos antes de habilitar variantes. |
 | 4A · Pendiente | 3B, terminología inicial de 2A | Alta | Bajo de cuatro cuerdas. Validar registro, posiciones, patrones, selector y PDF con bajistas. |
 | 4B · Pendiente | 4A | Media | Bajo de cinco. Validar quinta cuerda, configuraciones alternativas y coexistencia de ambas variantes sin mezclar preferencias. |
 | 5 · Pendiente | 3B, investigación con músicos | Alta | Prototipo de trompeta en Si♭ sujeto a validación. Cerrar solo con lectura escrita y de concierto verificadas por músicos en pantalla y PDF. |
@@ -122,7 +122,19 @@ El [núcleo musical](../src/lib/teoria) solo importa módulos de esa carpeta. Us
 
 **Paridad con la revisión anterior.** Antes de la extracción se capturaron resultados de `77f4c84` en una referencia temporal. La comparación estructural cubrió 21 grafías de tónica, 10 escalas, 31 fórmulas, 9 familias de arpegios, tonalidades mayores y menores con sus sectores, bajos, inversiones, desplazamientos de −12 a +12 semitonos y una selección de posiciones de guitarra. Coincidieron los 4.659 casos. Las [pruebas permanentes](../src/lib/teoria.test.js) cubren además los cruces de octava, las alteraciones dobles, los grados compuestos y la compatibilidad de los adaptadores.
 
-**Para 3B.** Partir de las notas ordenadas del núcleo y resolver en el adaptador la afinación, el registro y las posiciones físicas. Siguen en los módulos históricos las ventanas, CAGED, la selección de voces, las digitaciones, la transposición física de diagramas y la geometría de impresión. Mantener la diferencia entre grado musical e índice de fila o de voz. Verificar la paridad de guitarra antes de introducir datos de instrumento en los formatos guardados.
+### Etapa 3B · Representación instrumental implementada
+
+El [registro](../src/lib/instrumentos/registro.js) identifica instrumentos, afinaciones y capacidades. Sólo está habilitada la guitarra estándar. El [adaptador de guitarra](../src/lib/instrumentos/guitarra/adaptador.js) reúne posiciones, grupos y zonas, editor, ventanas, transposición física, plantillas CAGED y digitaciones. Los módulos previos conservan sus rutas como delegados. El núcleo de teoría permanece independiente. Una futura representación sin diapasón podrá definir sus propias operaciones y limitar la polifonía y los controles disponibles.
+
+El [diapasón](../src/lib/instrumentos/diapason.js) deriva alturas reales, registro, filas, trastes y referencias de la configuración física. En guitarra, la primera cuerda visual es Mi4 y la primera fila de digitaciones es Mi2. Se preservan las vistas de 15 y 22 trastes y las ventanas manuales. React y el PDF comparten las [celdas de acordes](../src/lib/instrumentos/representacion.js), los marcadores, la selección de patrones y las referencias. Cada medio conserva sus estilos y medidas.
+
+**Contexto y compatibilidad.** Al crear se resuelve la elección explícita, luego el contexto heredado compatible y por último el perfil y los valores de fábrica. El generador y el editor nuevo fijan esa elección al abrirse. La lectura de v1 siempre usa guitarra estándar, incluso si cambia el perfil. El contexto explícito sólo existe en memoria y el resolver rechaza combinaciones desconocidas. Escalas y arpegios v1 mantienen sus fórmulas y su representación histórica. Las digitaciones personalizadas siguen siendo preferencias de guitarra por calidad y patrón. Abrir o imprimir no reescribe contenido.
+
+**Propuesta pendiente de aprobación para 4A.** Antes de guardar una segunda variante, definir un formato versionado separado de v1 para arreglos y elementos con identificadores estables de instrumento y afinación efectiva. Una canción o pizarra podrá tener varios contextos. Copiar el contexto del original al duplicar o importar. Aislar claves de caché, vistas y digitaciones por instrumento, afinación y familia de patrones. Mantener las tablas y validaciones de guitarra y probar lectores antiguos, rechazo de versiones desconocidas, permisos y reversión en un entorno aislado. No se implementó este formato ni se modificó SQL.
+
+**Requisitos del bajo de cuatro cuerdas.** Definir registro real Mi1–La1–Re2–Sol2, orden visual, trastes, referencias, alcance de mano, patrones propios y alternativas de igual altura. Validar con bajistas qué voces simultáneas ofrecer. Condicionar los selectores y editores a las capacidades disponibles. Verificar transposición, digitaciones, dimensiones y legibilidad en pantalla e impresión y coexistencia con guitarra antes de habilitar el selector.
+
+**Paridad con `25b5604`.** La comparación local temporal coincidió en 150 mapas de escalas, 135 de arpegios, 180 búsquedas de posiciones, 180 conversiones al editor, 720 transposiciones, 45 casos de edición de digitaciones, 36 renderizados React y 32 documentos HTML/SVG de impresión. Se incluyeron ambos idiomas y cifrados, selección múltiple, grados, referencias y digitación personalizada. Se ensayó lectura cruzada de Repertorio y Pizarra v1 en ambos sentidos. Las [pruebas permanentes](../src/lib/instrumentos.test.js) cubren contexto, alturas, edición y conservación del contenido. La comparación fue estructural, sin verificar impresión física ni capturas de navegador.
 
 ### Instrumentos y afinaciones
 
@@ -169,7 +181,7 @@ La configuración inicial prioriza el nombre del usuario, el nombre del proyecto
 
 Las preferencias se guardan con `auth.updateUser` en `user_metadata.perfilMusical` de Supabase Auth. El cliente lee la sesión de la cuenta y actualiza el perfil al recibir cambios de usuario. Son datos de presentación que el usuario puede editar. Las decisiones de acceso siguen dependiendo de la identidad autenticada y RLS. Se preservan los demás metadatos del usuario. El guardado requiere conexión y mantiene el formulario abierto ante un error. Esta etapa utiliza el esquema existente. [Perfil](../src/lib/perfil.js) · [Configuración](../src/components/Configuracion.jsx) · [Acceso](../src/components/Acceso.jsx).
 
-El nombre del proyecto reemplaza al logo en Inicio cuando se completa. El nombre personal es opcional. El modelo incluye instrumentos secundarios y afinaciones por instrumento. Con un único instrumento compatible se ocultan los secundarios y se muestra la guitarra con su afinación estándar en modo de lectura. Las afinaciones alternativas requieren el trabajo de representación y persistencia de 3B.
+El nombre del proyecto reemplaza al logo en Inicio cuando se completa. El nombre personal es opcional. El modelo incluye instrumentos secundarios y afinaciones por instrumento. Con un único instrumento compatible se ocultan los secundarios y se muestra la guitarra con su afinación estándar en modo de lectura. Las afinaciones alternativas requieren un adaptador validado y la persistencia explícita propuesta en 3B.
 
 ### Bienvenida pública
 
@@ -295,7 +307,8 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 - [ ] **1A–1B · Perfil** Verificar el mismo perfil en dos dispositivos y el aislamiento entre dos cuentas en Supabase de pruebas. Evaluar el logo de proyecto más adelante. Activar el selector rápido cuando exista un segundo instrumento compatible.
 - [ ] **2A** Revisar terminología y traducciones con músicos, especialmente cifrados libres y abreviaturas. Validar correos y callbacks en el entorno de pruebas.
 - [ ] **2B** Definir variantes regionales y completar el glosario y los recorridos en portugués, italiano y francés.
-- [ ] **3B** Acordar qué documento es la fuente de letra cuando difieren Letra y Estructura. Resolver cómo guardar instrumento y afinación por canción, arreglo o elemento, y cómo separar armonía, texto y arreglos sin reescribir el legado.
+- [x] **3B** Separar representación y digitaciones de guitarra, mantener v1 y comprobar paridad.
+- [ ] **Antes de 4A** Acordar qué documento es la fuente de letra cuando difieren Letra y Estructura. Resolver cómo guardar instrumento y afinación por canción, arreglo o elemento, y cómo separar armonía, texto y arreglos sin reescribir el legado.
 - [ ] **4–5** Validar configuraciones de bajo, patrones y alcance de acordes. Documentar entrevistas con músicos de viento y decidir primera variante de trompeta, lectura y registro.
 - [ ] **6A** Elegir entre bienvenida pública independiente e integrada con autenticación. Definir el nombre y la imagen públicos y revisar inicio de sesión, registro, confirmación y recuperación en el flujo elegido.
 - [ ] **6B** Evaluar la necesidad de un dominio propio. Si se aprueba, definir la ventana de coexistencia y confirmar la configuración de Vercel, Supabase y Google antes del cambio.
@@ -312,3 +325,4 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | 2026-12-30 | 3A · base `77f4c84` | 4.659 casos coincidentes, 218 pruebas superadas, lint y compilación correctos. Persiste el aviso de tamaño del paquete principal. | Iniciar 3B en otra sesión. Para revertir 3A, restaurar los módulos de la revisión base y retirar los archivos añadidos por esta etapa. |
 
 **Documentación relacionada.** [Estructura](estructura.md) · [Pizarra](pizarra.md) · [Setlists](setlists.md) · [Digitaciones](digitaciones-arpegios.md) · [Multiusuario](multiusuario.md) · [Publicación](publicacion.md).
+| 2026-12-30 | 3B · base `25b5604` | 1.478 comparaciones coincidentes, 222 pruebas superadas, lint y compilación correctos. Continúa el aviso de tamaño de Vite. | Aprobar el almacenamiento de contextos y validar el bajo en 4A. La reversión sólo requiere recuperar el código de la base, sin migrar datos. |

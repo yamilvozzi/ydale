@@ -1,9 +1,8 @@
 import { idiomaValido } from '../i18n/index.js'
 
-// Solo se registran instrumentos y afinaciones compatibles con los diagramas actuales.
-export const instrumentos = {
-  guitarra: { nombre: 'Guitarra', afinaciones: { estandar: ['E', 'A', 'D', 'G', 'B', 'E'] } },
-}
+import { instrumentos } from './instrumentos/registro.js'
+export { instrumentos }
+
 const texto = valor => typeof valor === 'string' ? valor.trim() : ''
 
 export function leerPerfil(usuario) {
@@ -14,7 +13,7 @@ export function leerPerfil(usuario) {
   const afinaciones = {}
   for (const [id, instrumento] of Object.entries(instrumentos)) {
     const valor = datos?.afinaciones?.[id]
-    afinaciones[id] = Object.hasOwn(instrumento.afinaciones, valor) ? valor : 'estandar'
+    afinaciones[id] = Object.hasOwn(instrumento.afinaciones, valor) ? valor : instrumento.afinacionInicial
   }
   return {
     nombre: texto(datos?.nombre), proyecto: texto(datos?.proyecto),

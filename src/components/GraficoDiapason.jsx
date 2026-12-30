@@ -1,15 +1,14 @@
 import { tr } from '../i18n/index.js'
 import { useState } from 'react'
 import Diapason from './Diapason'
-import { FORMAS_CAGED, unionPatronesCaged } from '../lib/caged'
-import { crearMarcadorDiapason, vistaGraficoActual } from '../lib/vistaGraficoDiapason'
+import { vistaDiapason, vistaGraficoActual } from '../lib/vistaGraficoDiapason'
 
 const gradosResaltables = [3, 5, 7]
 const alternar = (valores, valor) => valores.includes(valor)
   ? valores.filter(actual => actual !== valor)
   : [...valores, valor]
 
-export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualizacion, cantidadTrastes, notas, patrones, patronesActivos,
+export default function GraficoDiapason({ adaptador, claveVista, etiqueta, etiquetaVisualizacion, cantidadTrastes, notas, patrones, patronesActivos,
   onPatrones, vistaGrafico, onVistaGrafico, capaReferencia, acordeActivo, onQuitarAcorde, children }) {
   const [vistaLocal, setVistaLocal] = useState(() => ({ ...vistaGraficoActual(claveVista), claveVista }))
   const guardada = onVistaGrafico ? vistaGrafico : vistaLocal
@@ -17,8 +16,7 @@ export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualiz
   if (!onVistaGrafico && vistaLocal.claveVista !== claveVista) setVistaLocal({ ...vista, claveVista })
   const cambiarVista = cambios => (onVistaGrafico ?? setVistaLocal)({ ...vista, ...cambios, claveVista })
   const seleccion = patronesActivos ?? vista.patronesDestacados
-  const posicionesDestacadas = patrones && unionPatronesCaged(patrones, seleccion)
-  const obtenerMarcador = crearMarcadorDiapason(notas, vista, posicionesDestacadas, capaReferencia)
+  const { posicionesDestacadas, obtenerMarcador } = vistaDiapason(adaptador, notas, vista, patrones, seleccion, capaReferencia)
   const gradosPresentes = new Set([...notas.values()].map(({ grado }) => grado))
   const enGrados = vista.modo === 'Grados'
   const accionGrafico = onQuitarAcorde ? {
@@ -43,12 +41,12 @@ export default function GraficoDiapason({ claveVista, etiqueta, etiquetaVisualiz
   return (
     <div className={patrones ? 'escala-diagrama escala-diagrama-caged' : 'escala-diagrama'}>
       <div className="escala-grafico rounded-lg focus-visible:outline-2 focus-visible:outline-butter" {...accionGrafico}>
-        <Diapason etiqueta={etiqueta} cantidadTrastes={cantidadTrastes} conPuntos obtenerMarcador={obtenerMarcador} />
+        <Diapason diapason={adaptador.diapason} etiqueta={etiqueta} cantidadTrastes={cantidadTrastes} conPuntos obtenerMarcador={obtenerMarcador} />
       </div>
       <div className={`mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-borde pt-3${patrones ? ' escala-controles-caged' : ''}`}>
         {children(enGrados)}
         {patrones && <div role="group" aria-label={tr('Patrones CAGED')} className="escala-patrones flex items-center gap-1">
-          {FORMAS_CAGED.map(({ numero, forma }) => {
+          {adaptador.formas.map(({ numero, forma }) => {
             const nombre = tr('Patrón {{v0}} · Forma {{v1}}', { v0: numero, v1: forma })
             return (
               <button key={numero} type="button" aria-pressed={seleccion.includes(numero)}

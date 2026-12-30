@@ -1,4 +1,6 @@
-import { clavePosicion } from './caged.js'
+import { claseDeNota } from './teoria/notas.js'
+import { transponerNombreAcorde } from './transposicion.js'
+import { clavePosicion } from './instrumentos/diapason.js'
 
 const vistaPredeterminada = { modo: 'Notas', gradosDestacados: [], patronesDestacados: [] }
 
@@ -17,4 +19,15 @@ export function crearMarcadorDiapason(notas, vista, posicionesDestacadas, capaRe
       gradoDestacado: vista.gradosDestacados.includes(marcador.grado) ? marcador.grado : undefined,
     }
   }
+}
+
+export function nombreAcordeResaltado(acorde, tonica) {
+  const distancia = claseDeNota(tonica) - claseDeNota(acorde.tonica)
+  return distancia ? transponerNombreAcorde(acorde.nombre, distancia) : acorde.nombre
+}
+
+export function vistaDiapason(adaptador, notas, vista, patrones, seleccion, capaReferencia) {
+  const posicionesDestacadas = patrones && adaptador.unirPatrones(patrones, seleccion)
+  const obtenerMarcador = crearMarcadorDiapason(notas, vista, posicionesDestacadas, capaReferencia)
+  return { diapason: adaptador.diapason, posicionesDestacadas, obtenerMarcador }
 }

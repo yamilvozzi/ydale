@@ -1,3 +1,4 @@
+import { representacionDe } from '../lib/instrumentos/representacion'
 import { tr } from '../i18n/index.js'
 import { useEffect, useImperativeHandle, useState } from 'react'
 import { ChevronLeft, ChevronRight, RotateCcw, Undo2 } from 'lucide-react'
@@ -5,19 +6,18 @@ import DiapasonEditableArpegio from './DiapasonEditableArpegio'
 import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPizarra'
 import { usePreferenciasDigitaciones } from '../context/preferenciasDigitaciones'
 import { cifradoArpegio, obtenerMarcadoresArpegio } from '../lib/arpegios'
-import { FORMAS_CAGED } from '../lib/caged'
-import { claveDigitacion, digitacionOriginal } from '../lib/cagedArpegios'
 import { claseDeNota } from '../lib/circuloQuintas'
 import { ConflictoDigitacion } from '../lib/preferenciasDigitacion'
-import {
-  acotarVentana, alternativasDigitacion, aparicionEditable, centrarVentana, longitudVentana, mismaDigitacion,
-  posicionesEditables, recorridoSaltaCuerdas, sustituirPosicion,
-} from '../lib/digitacionesArpegio'
 
 export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSalir }) {
+  const { formas, diapason, digitaciones } = representacionDe(arpegio)
+  const {
+    claveDigitacion, digitacionOriginal, acotarVentana, alternativasDigitacion, aparicionEditable,
+    centrarVentana, longitudVentana, mismaDigitacion, posicionesEditables, recorridoSaltaCuerdas, sustituirPosicion,
+  } = digitaciones
   const { calidad, tonica } = arpegio
   const { preferencias, estado, ocupado, actualizar, escribir } = usePreferenciasDigitaciones()
-  const [patron, setPatron] = useState(1)
+  const [patron, setPatron] = useState(formas[0].numero)
   const [edicion, setEdicion] = useState(null)
   const [seleccion, setSeleccion] = useState(null)
   const [ventana, setVentana] = useState(null)
@@ -124,7 +124,7 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
     <p className="text-sm text-butter-muted"><strong className="text-butter">{cifradoArpegio(arpegio)}</strong> · {tipo}</p>
     <div role="group" data-patron-editor aria-label={tr('Patrón para editar')} className="flex flex-wrap gap-1.5">
-      {FORMAS_CAGED.map(({ numero, forma }) => {
+      {formas.map(({ numero, forma }) => {
         const personalizada = preferencias.has(claveDigitacion(calidad, numero))
         return <button key={numero} type="button" aria-pressed={patron === numero} disabled={ocupado}
           aria-label={tr('Patrón {{v0}} · Forma {{v1}}{{v2}}', { v0: numero, v1: forma, v2: personalizada ? tr(' · Personalizado') : '' })}
@@ -137,7 +137,7 @@ export default function EditorDigitacionesArpegio({ arpegio, tipo, salida, onSal
     </div>
     </div>
     <div className="grid gap-2 rounded-lg border border-borde bg-fondo/40 px-2 pb-1 sm:px-4">
-      <DiapasonEditableArpegio notas={obtenerMarcadoresArpegio(arpegio)} inicio={inicio} activos={activos}
+      <DiapasonEditableArpegio diapason={diapason} longitudVentana={longitudVentana} notas={obtenerMarcadoresArpegio(arpegio)} inicio={inicio} activos={activos}
         origen={origen} alternativas={alternativas} onSeleccionar={elegir} />
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-borde py-2">
         <button type="button" className={botonPizarra} aria-label={tr('Mostrar trastes más graves')} disabled={inicio === 0}

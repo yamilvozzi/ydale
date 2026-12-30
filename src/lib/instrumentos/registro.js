@@ -1,0 +1,27 @@
+import { guitarra } from './guitarra/modelo.js'
+
+export const instrumentos = { [guitarra.id]: guitarra }
+const legado = Object.freeze({ instrumento: 'guitarra', afinacion: 'estandar' })
+
+// Sólo al crear. Se copian identificadores, nunca una referencia al perfil mutable.
+export function contextoInicial(perfil, eleccion = {}, heredado = {}) {
+  // Una selección explícita prevalece sobre la del arreglo o canción.
+  const id = eleccion.instrumento ?? heredado.instrumento
+  if (id != null && !Object.hasOwn(instrumentos, id)) return null
+  const instrumento = id ?? (Object.hasOwn(instrumentos, perfil?.principal) ? perfil.principal : legado.instrumento)
+  const ficha = instrumentos[instrumento]
+  const propia = eleccion.afinacion ?? (heredado.instrumento === instrumento ? heredado.afinacion : undefined)
+  if (propia != null) return Object.hasOwn(ficha.afinaciones, propia) ? { instrumento, afinacion: propia } : null
+  const valor = perfil?.afinaciones?.[instrumento]
+  return { instrumento, afinacion: Object.hasOwn(ficha.afinaciones, valor) ? valor : ficha.afinacionInicial }
+}
+
+// v1 siempre implica guitarra estándar. Un contexto explícito desconocido no se
+// debe abrir con otra afinación. El contexto se resuelve por elemento, no globalmente.
+export function instrumentoDe(elemento) {
+  const { instrumento, afinacion } = elemento?.contexto ?? legado
+  if (!Object.hasOwn(instrumentos, instrumento)) return null
+  const ficha = instrumentos[instrumento]
+  if (!Object.hasOwn(ficha.afinaciones, afinacion)) return null
+  return { ficha, afinacion }
+}

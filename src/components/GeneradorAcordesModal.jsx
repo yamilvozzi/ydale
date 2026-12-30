@@ -1,11 +1,12 @@
+import { representacionInicial } from '../lib/instrumentos/representacion'
+import { useCuenta } from '../context/cuenta'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import Diapason from './Diapason'
 import { filtrarAcordes } from '../lib/catalogoAcordes'
-import { interpretarAcorde, propuestaAEditable } from '../lib/generadorAcordes'
-import { propuestasDelModal } from '../lib/opcionesGenerador'
+import { interpretarAcorde } from '../lib/generadorAcordes'
 
 const estiloSelector = (activo) => `min-h-9 rounded-lg border px-1.5 py-1.5 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-butter disabled:cursor-not-allowed disabled:opacity-40 sm:px-2 sm:text-xs ${activo
   ? 'border-teal bg-teal text-butter'
@@ -38,6 +39,9 @@ function Interruptor({ etiqueta, activo, onChange, disabled = false, className =
 }
 
 export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, guardando = false, errorGuardado = '' }) {
+  const { perfil } = useCuenta()
+  const [adaptador] = useState(() => representacionInicial(perfil))
+  const { propuestasDelModal, propuestaAEditable } = adaptador
   const dialogo = useRef(null)
   const buscador = useRef(null)
   const opcionTactil = useRef(null)
@@ -58,7 +62,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
   const opciones = interpretado && !catalogo.some(({ nombre }) => nombre === interpretado.nombre)
     ? [interpretado, ...catalogo] : catalogo
   const bajoActivo = bajo || Boolean(interpretado?.bajo)
-  const propuestas = useMemo(() => propuestasDelModal(interpretado, { cuerdas, zona, bajo, completo }), [interpretado, cuerdas, zona, bajo, completo])
+  const propuestas = useMemo(() => propuestasDelModal(interpretado, { cuerdas, zona, bajo, completo }), [propuestasDelModal, interpretado, cuerdas, zona, bajo, completo])
   const propuesta = propuestas[posicion]
 
   function cambiarFiltro(setter, valor) {
@@ -208,14 +212,14 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
           <Interruptor etiqueta={tr('BAJO')} activo={bajoActivo} disabled={completo || Boolean(interpretado?.bajo)} onChange={() => cambiarFiltro(setBajo, !bajo)} className="w-full" />
         </div>
         <Selector className="col-span-2 lg:col-span-1" titulo={tr('CUERDAS')} disabled={completo}
-          opciones={['AUTO', '1–2–3', '2–3–4', '3–4–5', '4–5–6', '1–2–3–4', '2–3–4–5', '3–4–5–6']}
+          opciones={adaptador.grupos}
           valor={cuerdas} onChange={(valor) => cambiarFiltro(setCuerdas, valor)} />
-        <Selector className="col-span-2 lg:col-span-1" columnas="grid-cols-4 lg:grid-cols-2" titulo={tr('ZONA')} opciones={['ABIERTA', 'MEDIA', 'AGUDA', 'TODAS']} valor={zona} onChange={(valor) => cambiarFiltro(setZona, valor)} />
+        <Selector className="col-span-2 lg:col-span-1" columnas="grid-cols-4 lg:grid-cols-2" titulo={tr('ZONA')} opciones={adaptador.zonas} valor={zona} onChange={(valor) => cambiarFiltro(setZona, valor)} />
       </fieldset>
 
       <div className="rounded-lg border border-borde bg-fondo/40 p-3 sm:p-5">
         <div ref={diapasón} className="overflow-x-auto pb-2 pt-3" tabIndex={0} role="region" aria-label={tr('Diapasón de la propuesta')}>
-          <Diapason
+          <Diapason diapason={adaptador.diapason}
             etiqueta={interpretado ? tr('Diapasón de {{v0}}', { v0: cifrado(interpretado.nombre) }) : completo ? tr('Diapasón para acordes completos') : tr('Diapasón para posiciones de tres y cuatro cuerdas')}
             obtenerMarcador={(cuerda, traste) => {
               if (!propuesta) return null

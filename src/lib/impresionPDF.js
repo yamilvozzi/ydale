@@ -3,21 +3,16 @@ import { idioma, region, tr } from '../i18n/index.js'
 import { caracteresConPosicion, distribuirCarriles, versosConPosicion } from './anclasEstructura.js'
 import { nombreAcordeBloque, ordenarBloques, seccionesBloque } from './bloquesPizarra.js'
 import { acordesSueltos } from './bloquesRepertorio.js'
-import { claseDeNota } from './teoria/notas.js'
-import { AFINACION, PUNTOS_DE_TRASTE, TRASTES_DE_REFERENCIA, TRASTES_DIAPASON_COMPLETO, notaEnTraste, tituloEscala } from './escalas.js'
+import { tituloEscala } from './escalas.js'
+import { representacionDe, vistaAcorde } from './instrumentos/representacion.js'
 import { leerEstructura, nombreBloque, separarParrafos } from './estructura.js'
 import { leerNotas } from './notasConAcordes.js'
 import { obtenerMarcadoresEscalaConAcorde } from './resaltadoEscala.js'
 import { obtenerMarcadoresArpegio, tituloArpegio } from './arpegios.js'
 import { datosConGrafia } from './enarmoniaDiapason.js'
-import { unionPatronesCaged } from './caged.js'
-import { patronesCagedArpegio } from './cagedArpegios.js'
-import { patronesCagedEscala } from './cagedEscalas.js'
 import { crearCapaReferencia, nombreEscalaReferencia } from './referenciaArpegio.js'
 import { TIPOS_DIAPASON_PIZARRA } from './pizarra.js'
-import { transponerNombreAcorde } from './transposicion.js'
-import { crearMarcadorDiapason, vistaGraficoActual } from './vistaGraficoDiapason.js'
-import { ventanaAcorde } from './ventanaAcorde.js'
+import { vistaDiapason, nombreAcordeResaltado, vistaGraficoActual } from './vistaGraficoDiapason.js'
 
 const entidades = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const texto = valor => String(valor ?? '').replace(/[&<>"']/g, caracter => entidades[caracter])
@@ -151,14 +146,14 @@ function marcador(x, y, { nota, etiquetaIntervalo, gradoDestacado, esTonica, esO
 function diagramaEscala(escala, vista) {
   const resaltado = escala.resaltado ?? vista?.resaltado
   const chip = resaltado?.acordes.find(a => a.id === resaltado.seleccionado)
-  const distancia = chip ? claseDeNota(escala.tonica) - claseDeNota(chip.tonica) : 0
-  const acorde = chip && (distancia ? transponerNombreAcorde(chip.nombre, distancia) : chip.nombre)
+  const acorde = chip && nombreAcordeResaltado(chip, escala.tonica)
   const visible = datosConGrafia(escala, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresEscalaConAcorde(visible.tonica, visible.tipo, acorde)
   const grafico = vistaGraficoActual(`${escala.tonica}:${escala.tipo}`, vista?.grafico)
-  const patrones = patronesCagedEscala(escala.tonica, escala.tipo, TRASTES_DIAPASON_COMPLETO)
-  const posiciones = unionPatronesCaged(patrones, grafico.patronesDestacados)
-  return diagramaDiapason(tituloEscala(visible), crearMarcadorDiapason(notas, grafico, posiciones), acorde ? tr('Acorde destacado: {{v0}}', { v0: cifrado(acorde) }) : '')
+  const adaptador = representacionDe(escala)
+  const patrones = adaptador.patronesEscala(escala.tonica, escala.tipo, adaptador.diapason.completos)
+  const vistaActual = vistaDiapason(adaptador, notas, grafico, patrones, grafico.patronesDestacados)
+  return diagramaDiapason(tituloEscala(visible), vistaActual, acorde ? tr('Acorde destacado: {{v0}}', { v0: cifrado(acorde) }) : '')
 }
 
 function diagramaArpegio(datos, vista, preferencias) {
@@ -168,61 +163,56 @@ function diagramaArpegio(datos, vista, preferencias) {
   const composicion = [...notas.values()].map(marca => grafico.modo === 'Grados' ? marca.intervalo : cifrado(marca.nota)).join(' · ')
   const referenciaActiva = vista?.referenciaActiva && arpegio.escalaReferencia
   const seleccion = arpegio.escalaReferencia ? vista?.patrones ?? [] : grafico.patronesDestacados
-  const patrones = patronesCagedArpegio(datos, TRASTES_DIAPASON_COMPLETO, preferencias)
-  const posiciones = unionPatronesCaged(patrones, seleccion)
-  const capaReferencia = referenciaActiva ? crearCapaReferencia(arpegio, notas, seleccion, TRASTES_DIAPASON_COMPLETO, preferencias) : undefined
+  const adaptador = representacionDe(datos)
+  const maximo = adaptador.diapason.completos
+  const patrones = adaptador.patronesArpegio(datos, maximo, preferencias)
+  const capaReferencia = referenciaActiva ? crearCapaReferencia(arpegio, notas, seleccion, maximo, preferencias) : undefined
   const referencia = referenciaActiva ? nombreEscalaReferencia(arpegio.escalaReferencia) : ''
-  return diagramaDiapason(tituloArpegio(arpegio), crearMarcadorDiapason(notas, grafico, posiciones, capaReferencia), tr('Composición: {{v0}}', { v0: composicion }), referencia)
+  return diagramaDiapason(tituloArpegio(arpegio), vistaDiapason(adaptador, notas, grafico, patrones, seleccion, capaReferencia), tr('Composición: {{v0}}', { v0: composicion }), referencia)
 }
 
-function diagramaDiapason(titulo, obtenerMarcador, referencia, escalaReferencia) {
+function diagramaDiapason(titulo, { diapason, obtenerMarcador }, referencia, escalaReferencia) {
+  const ultima = diapason.cuerdas.length - 1
   const paso = 29
   const x = traste => 27 + traste * paso
   const y = cuerda => 29 + cuerda * 20
-  const fin = x(TRASTES_DIAPASON_COMPLETO) + paso / 2
+  const fin = x(diapason.completos) + paso / 2
   const inicio = x(0) - paso / 2
   const margen = 8
-  const cuerdas = AFINACION.map((nota, cuerda) => linea(x(0), y(cuerda), fin, y(cuerda)) +
-    Array.from({ length: TRASTES_DIAPASON_COMPLETO + 1 }, (_, traste) => {
-      const punto = obtenerMarcador(cuerda, traste, notaEnTraste(nota, traste))
+  const cuerdas = diapason.cuerdas.map(({ cuerda }) => linea(x(0), y(cuerda), fin, y(cuerda)) +
+    Array.from({ length: diapason.completos + 1 }, (_, traste) => {
+      const punto = obtenerMarcador(cuerda, traste, diapason.nota(cuerda, traste))
       return punto ? marcador(x(traste), y(cuerda), punto) : ''
     }).join(''))
-  const trastes = Array.from({ length: TRASTES_DIAPASON_COMPLETO + 1 }, (_, i) => {
+  const trastes = Array.from({ length: diapason.completos + 1 }, (_, i) => {
     const borde = x(i) + paso / 2
-    return linea(borde, y(0), borde, y(5), i === 0 ? 2 : 1)
+    return linea(borde, y(0), borde, y(ultima), i === 0 ? 2 : 1)
   })
-  const numeros = [0, ...TRASTES_DE_REFERENCIA, TRASTES_DIAPASON_COMPLETO].map(n => rotulo(x(n), 9, n, 'traste'))
-  const puntos = TRASTES_DE_REFERENCIA.flatMap(traste => PUNTOS_DE_TRASTE[traste].map(cuerda =>
+  const numeros = [0, ...diapason.referencias, diapason.completos].map(n => rotulo(x(n), 9, n, 'traste'))
+  const puntos = diapason.referencias.flatMap(traste => diapason.puntos[traste].map(cuerda =>
     `<circle class="punto-traste" cx="${x(traste)}" cy="${(y(cuerda) + y(cuerda + 1)) / 2}" r="2.5" fill="#aaa"/>`,
   ))
-  return `<figure class="diagrama diagrama-escala"><h3>${texto(titulo)}</h3><svg viewBox="${inicio - margen} 0 ${fin - inicio + 2 * margen} 143" role="img" aria-label="${texto(titulo)}">${trastes.join('')}${numeros.join('')}${puntos.join('')}${cuerdas.join('')}</svg>${referencia ? `<p class="referencia">${texto(referencia)}</p>` : ''}${escalaReferencia ? `<p class="referencia">${tr('Escala de referencia')}: ${texto(escalaReferencia)}</p>` : ''}</figure>`
+  return `<figure class="diagrama diagrama-escala"><h3>${texto(titulo)}</h3><svg viewBox="${inicio - margen} 0 ${fin - inicio + 2 * margen} ${y(ultima) + 14}" role="img" aria-label="${texto(titulo)}">${trastes.join('')}${numeros.join('')}${puntos.join('')}${cuerdas.join('')}</svg>${referencia ? `<p class="referencia">${texto(referencia)}</p>` : ''}${escalaReferencia ? `<p class="referencia">${tr('Escala de referencia')}: ${texto(escalaReferencia)}</p>` : ''}</figure>`
 }
 
 function diagramaAcorde(acorde) {
   const titulo = cifrado(acorde.nombre) || tr('Acorde sin nombre')
-  const vista = ventanaAcorde(acorde)
+  const vista = vistaAcorde(acorde)
+  const ultima = vista.filas.length - 1
   const x = indice => 49 + indice * 43
   const y = cuerda => 29 + cuerda * 21
   const fin = x(vista.trastes.length - 1) + 21.5
-  const cuerdas = acorde.posiciones.map((fila, cuerda) => {
-    const dibujar = (traste, centro, nota) => {
-      const enCelda = dato => dato?.cuerda === cuerda && dato.traste === traste
-      return marcador(centro, y(cuerda), { nota, esTonica: enCelda(acorde.tonica), esOpcional: enCelda(acorde.opcional), esBajo: enCelda(acorde.bajo) })
-    }
-    const abierto = fila.findIndex(estado => estado === 'aire' || estado === 'muteada')
-    const marcaAbierta = fila[abierto] === 'aire' ? dibujar(abierto, 14, AFINACION[cuerda])
-      : fila[abierto] === 'muteada' ? rotulo(14, y(cuerda), '×', 'muteada') : ''
-    const pisadas = vista.indicesPorCuerda[cuerda].map((traste, columna) => {
-      if (fila[traste] !== 'presionada') return ''
-      const numero = vista.trastes[columna].trim()
-      const nota = /^\d+$/.test(numero) ? notaEnTraste(AFINACION[cuerda], Number(numero)) : ''
-      return dibujar(traste, x(columna), nota)
-    }).join('')
+  const cuerdas = vista.filas.map(({ abierta, celdas }, cuerda) => {
+    const marcaAbierta = abierta?.estado === 'aire' ? marcador(14, y(cuerda), abierta)
+      : abierta?.estado === 'muteada' ? rotulo(14, y(cuerda), '×', 'muteada') : ''
+    const pisadas = celdas.map((celda, columna) =>
+      celda.estado === 'presionada' ? marcador(x(columna), y(cuerda), celda) : ''
+    ).join('')
     return linea(27.5, y(cuerda), fin, y(cuerda)) + marcaAbierta + pisadas
   })
-  const trastes = linea(27.5, y(0), 27.5, y(5), 2) + vista.trastes.map((n, i) =>
-    linea(x(i) + 21.5, y(0), x(i) + 21.5, y(5)) + rotulo(x(i), 9, n, 'traste')).join('')
-  return `<figure class="diagrama"><h3>${texto(titulo)}</h3><svg viewBox="0 0 ${fin + 8} 148" role="img" aria-label="${texto(titulo)}">${trastes}${cuerdas.join('')}</svg></figure>`
+  const trastes = linea(27.5, y(0), 27.5, y(ultima), 2) + vista.trastes.map((n, i) =>
+    linea(x(i) + 21.5, y(0), x(i) + 21.5, y(ultima)) + rotulo(x(i), 9, n, 'traste')).join('')
+  return `<figure class="diagrama"><h3>${texto(titulo)}</h3><svg viewBox="0 0 ${fin + 8} ${y(ultima) + 14}" role="img" aria-label="${texto(titulo)}">${trastes}${cuerdas.join('')}</svg></figure>`
 }
 
 function grupoAcordes(acordes, orientacion) {

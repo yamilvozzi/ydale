@@ -1,3 +1,4 @@
+import { representacionDe } from '../lib/instrumentos/representacion'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import { useMemo } from 'react'
@@ -5,9 +6,7 @@ import { Circle } from 'lucide-react'
 import GraficoDiapason from './GraficoDiapason'
 import { usePreferenciasDigitaciones } from '../context/preferenciasDigitaciones'
 import { cifradoArpegio, obtenerMarcadoresArpegio } from '../lib/arpegios'
-import { patronesCagedArpegio } from '../lib/cagedArpegios'
 import { crearCapaReferencia, nombreEscalaReferencia } from '../lib/referenciaArpegio'
-import { CANTIDAD_TRASTES, TRASTES_DIAPASON_COMPLETO } from '../lib/escalas'
 
 export default function ArpegioDiagrama({
   arpegio, arpegioVisible = arpegio, conPatrones = false, mostrarReferencia, onAlternarReferencia,
@@ -17,15 +16,16 @@ export default function ArpegioDiagrama({
   const { tonica, calidad } = arpegio
   const { tonica: tonicaVisible, escalaReferencia } = arpegioVisible
   const mostrarSelector = escalaReferencia && onAlternarReferencia
-  const cantidadTrastes = conPatrones ? TRASTES_DIAPASON_COMPLETO : CANTIDAD_TRASTES
+  const adaptador = representacionDe(arpegio)
+  const cantidadTrastes = conPatrones ? adaptador.diapason.completos : adaptador.diapason.trastes
   const notas = useMemo(() => obtenerMarcadoresArpegio({ tonica: tonicaVisible, calidad }), [tonicaVisible, calidad])
-  const patrones = useMemo(() => conPatrones ? patronesCagedArpegio({ tonica, calidad }, cantidadTrastes, preferencias) : null,
-    [conPatrones, tonica, calidad, cantidadTrastes, preferencias])
+  const patrones = useMemo(() => conPatrones ? adaptador.patronesArpegio({ tonica, calidad }, cantidadTrastes, preferencias) : null,
+    [adaptador, conPatrones, tonica, calidad, cantidadTrastes, preferencias])
   const capaReferencia = useMemo(() => mostrarReferencia
-    ? crearCapaReferencia({ tonica, calidad, escalaReferencia }, notas, patronesActivos, cantidadTrastes, preferencias)
-    : undefined, [mostrarReferencia, tonica, calidad, escalaReferencia, notas, patronesActivos, cantidadTrastes, preferencias])
+    ? crearCapaReferencia({ tonica, calidad, escalaReferencia, contexto: arpegio.contexto }, notas, patronesActivos, cantidadTrastes, preferencias)
+    : undefined, [arpegio.contexto, mostrarReferencia, tonica, calidad, escalaReferencia, notas, patronesActivos, cantidadTrastes, preferencias])
   return (
-    <GraficoDiapason claveVista={`${tonica}:${calidad}`} etiqueta={tr('Diapasón del arpegio {{v0}}', { v0: cifradoArpegio(arpegioVisible) })}
+    <GraficoDiapason adaptador={adaptador} claveVista={`${tonica}:${calidad}`} etiqueta={tr('Diapasón del arpegio {{v0}}', { v0: cifradoArpegio(arpegioVisible) })}
       etiquetaVisualizacion={tr('Visualización del arpegio')} notas={notas} patrones={patrones} cantidadTrastes={cantidadTrastes}
       patronesActivos={patronesActivos} onPatrones={onPatrones} vistaGrafico={vistaGrafico} onVistaGrafico={onVistaGrafico}
       capaReferencia={capaReferencia}>

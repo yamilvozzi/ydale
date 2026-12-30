@@ -1,0 +1,40 @@
+import { instrumentoDe, contextoInicial } from './registro.js'
+import { estandar } from './guitarra/adaptador.js'
+
+const adaptadores = { guitarra: { estandar } }
+
+export function representacionDe(elemento) {
+  const contexto = instrumentoDe(elemento)
+  if (!contexto) return null
+  return adaptadores[contexto.ficha.id]?.[contexto.afinacion] ?? null
+}
+
+export function representacionInicial(perfil, eleccion, heredado) {
+  const contexto = contextoInicial(perfil, eleccion, heredado)
+  return contexto && representacionDe({ contexto })
+}
+
+// Las columnas visibles y las referencias de edición apuntan a índices distintos.
+// Tanto React como el SVG de impresión consumen las mismas celdas.
+export function vistaAcorde(acorde, editable = false) {
+  const { diapason, ventanaAcorde } = representacionDe(acorde)
+  const { trastes, indicesPorCuerda } = ventanaAcorde(acorde, editable)
+  const filas = acorde.posiciones.map((fila, cuerda) => {
+    function celda(traste, nota) {
+      const coincide = dato => dato?.cuerda === cuerda && dato.traste === traste
+      return {
+        traste, nota, estado: fila[traste] ?? 'vacio',
+        esTonica: coincide(acorde.tonica), esOpcional: coincide(acorde.opcional), esBajo: coincide(acorde.bajo),
+      }
+    }
+    const indice = fila.findIndex(estado => estado === 'aire' || estado === 'muteada')
+    const abierta = indice < 0 ? null : { ...celda(indice, diapason.nota(cuerda, 0)), indice }
+    const celdas = indicesPorCuerda[cuerda].map((traste, columna) => {
+      const numero = trastes[columna].trim()
+      const nota = /^\d+$/.test(numero) ? diapason.nota(cuerda, Number(numero)) : null
+      return { ...celda(traste, nota), numero }
+    })
+    return { abierta, celdas }
+  })
+  return { trastes, filas }
+}

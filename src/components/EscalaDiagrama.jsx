@@ -1,3 +1,4 @@
+import { representacionDe } from '../lib/instrumentos/representacion'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import GraficoDiapason from './GraficoDiapason'
@@ -5,10 +6,7 @@ import { X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import SelectorAcordeEscala from './SelectorAcordeEscala'
 import { obtenerMarcadoresEscalaConAcorde } from '../lib/resaltadoEscala'
-import { claseDeNota } from '../lib/circuloQuintas'
-import { transponerNombreAcorde } from '../lib/transposicion'
-import { patronesCagedEscala } from '../lib/cagedEscalas'
-import { CANTIDAD_TRASTES, TRASTES_DIAPASON_COMPLETO } from '../lib/escalas'
+import { nombreAcordeResaltado } from '../lib/vistaGraficoDiapason'
 
 const resaltadoVacio = { acordes: [], seleccionado: null }
 
@@ -22,18 +20,16 @@ export default function EscalaDiagrama({
   const setSeleccionado = id => cambiarResaltado({ acordes, seleccionado: id })
   // Cada chip recuerda la tónica al incorporarse. Acompaña la transposición
   // global sin escribir acordes independientes ni alterar la escala guardada.
-  const visibles = acordes.map(acorde => {
-    const distancia = claseDeNota(tonica) - claseDeNota(acorde.tonica)
-    return { ...acorde, nombre: distancia ? transponerNombreAcorde(acorde.nombre, distancia) : acorde.nombre }
-  })
+  const visibles = acordes.map(acorde => ({ ...acorde, nombre: nombreAcordeResaltado(acorde, tonica) }))
   const nombreSeleccionado = visibles.find(acorde => acorde.id === seleccionado)?.nombre
   const notas = useMemo(
     () => obtenerMarcadoresEscalaConAcorde(tonicaVisible, tipo, nombreSeleccionado),
     [tonicaVisible, tipo, nombreSeleccionado],
   )
-  const cantidadTrastes = conPatrones ? TRASTES_DIAPASON_COMPLETO : CANTIDAD_TRASTES
-  const patrones = useMemo(() => conPatrones ? patronesCagedEscala(tonica, tipo, cantidadTrastes) : null,
-    [conPatrones, tonica, tipo, cantidadTrastes])
+  const adaptador = representacionDe(escala)
+  const cantidadTrastes = conPatrones ? adaptador.diapason.completos : adaptador.diapason.trastes
+  const patrones = useMemo(() => conPatrones ? adaptador.patronesEscala(tonica, tipo, cantidadTrastes) : null,
+    [adaptador, conPatrones, tonica, tipo, cantidadTrastes])
 
   function agregar(nombre) {
     if (visibles.some(acorde => acorde.nombre === nombre)) return
@@ -41,7 +37,7 @@ export default function EscalaDiagrama({
   }
 
   return (
-    <GraficoDiapason claveVista={`${tonica}:${tipo}`} etiqueta={tr('Diapasón de la escala {{v0}} {{v1}}', { v0: cifrado(tonicaVisible), v1: tr(tipo) })}
+    <GraficoDiapason adaptador={adaptador} claveVista={`${tonica}:${tipo}`} etiqueta={tr('Diapasón de la escala {{v0}} {{v1}}', { v0: cifrado(tonicaVisible), v1: tr(tipo) })}
       etiquetaVisualizacion={tr('Visualización de la escala')} notas={notas} patrones={patrones} cantidadTrastes={cantidadTrastes}
       vistaGrafico={vistaGrafico} onVistaGrafico={onVistaGrafico}
       acordeActivo={nombreSeleccionado} onQuitarAcorde={() => setSeleccionado(null)}>

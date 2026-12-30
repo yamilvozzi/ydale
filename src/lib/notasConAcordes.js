@@ -1,15 +1,9 @@
 import { normalizarArpegio } from './arpegios.js'
 
-const VERSION = 1
-const TRASTES_PREDETERMINADOS = 4
-export const TRASTES_MANUALES_MIN = 2
-export const TRASTES_MANUALES_MAX = 7
+import { normalizarAcorde } from './instrumentos/guitarra/acorde.js'
+export * from './instrumentos/guitarra/acorde.js'
 
-export function numeroTraste(valor) {
-  const texto = String(valor ?? '').trim()
-  const numero = Number(texto)
-  return /^\d+$/.test(texto) && Number.isSafeInteger(numero) && numero > 0 ? numero : null
-}
+const VERSION = 1
 
 // Esquema propio del documento de Repertorio; no carga ni altera el modelo
 // de Pizarra. Sólo referencias: la digitación sigue viviendo en acordes.
@@ -86,88 +80,4 @@ export function guardarNotas(datos) {
     ...(datos.bloquesAcordes ? { bloquesAcordes: normalizarBloquesRepertorio(datos.bloquesAcordes, datos.acordes ?? []) } : {}),
     ...arpegiosDeNotas(datos),
   })
-}
-
-export function crearAcorde() {
-  return {
-    id: globalThis.crypto?.randomUUID?.() ?? `acorde-${Date.now()}`,
-    nombre: '',
-    trastes: Array(TRASTES_PREDETERMINADOS).fill(''),
-    posiciones: Array.from({ length: 6 }, () => Array(TRASTES_PREDETERMINADOS).fill('vacio')),
-    tonica: null,
-    bajo: null,
-  }
-}
-
-export function normalizarAcorde(acorde = {}) {
-  if (!acorde || typeof acorde !== 'object') acorde = {}
-  const ventanaManual = acorde.ventanaManual === true
-  const minimo = ventanaManual ? TRASTES_MANUALES_MIN : TRASTES_PREDETERMINADOS
-  const columnas = Array.isArray(acorde.trastes) ? Math.max(minimo, acorde.trastes.length) : TRASTES_PREDETERMINADOS
-  const posiciones = Array.from({ length: 6 }, (_, cuerda) =>
-    Array.from({ length: columnas }, (_, traste) => {
-      const estado = acorde.posiciones?.[cuerda]?.[traste]
-      return ['presionada', 'aire', 'muteada'].includes(estado) ? estado : 'vacio'
-    })
-  )
-  function referenciaValida(referencia) {
-    if (!referencia) return null
-    const { cuerda, traste } = referencia
-    return Number.isInteger(cuerda) && Number.isInteger(traste) &&
-      ['presionada', 'aire'].includes(posiciones[cuerda]?.[traste])
-      ? { cuerda, traste } : null
-  }
-
-  return {
-    id: acorde.id ?? globalThis.crypto?.randomUUID?.() ?? `acorde-${Date.now()}`,
-    nombre: typeof acorde.nombre === 'string' ? acorde.nombre : '',
-    trastes: Array.from({ length: columnas }, (_, indice) => String(acorde.trastes?.[indice] ?? '')),
-    posiciones,
-    ...(ventanaManual ? { ventanaManual } : {}),
-    tonica: referenciaValida(acorde.tonica),
-    bajo: referenciaValida(acorde.bajo),
-    // Metadato opcional del mismo JSON; los acordes históricos no cambian.
-    ...(acorde.opcional ? { opcional: referenciaValida(acorde.opcional) } : {}),
-  }
-}
-
-export function ultimoTrasteOcupado(acorde) {
-  return acorde.posiciones.some(fila => fila.at(-1) !== 'vacio')
-}
-
-export function redimensionarAcorde(acorde, paso) {
-  const cantidad = acorde.trastes.length
-  if (paso === -1 && cantidad > TRASTES_MANUALES_MIN && !ultimoTrasteOcupado(acorde)) {
-    return {
-      ...acorde,
-      ventanaManual: true,
-      trastes: acorde.trastes.slice(0, -1),
-      posiciones: acorde.posiciones.map(fila => fila.slice(0, -1)),
-    }
-  }
-  if (paso === 1 && cantidad < TRASTES_MANUALES_MAX) {
-    const indice = acorde.trastes.findLastIndex(traste => numeroTraste(traste) !== null)
-    const siguiente = indice < 0 ? '' : String(numeroTraste(acorde.trastes[indice]) + cantidad - indice)
-    return {
-      ...acorde,
-      ventanaManual: true,
-      trastes: [...acorde.trastes, siguiente],
-      posiciones: acorde.posiciones.map(fila => [...fila, 'vacio']),
-    }
-  }
-  return acorde
-}
-
-export function numerarTrasteAcorde(acorde, indice, valor) {
-  const trastes = [...acorde.trastes]
-  const anterior = numeroTraste(trastes[0])
-  const inicio = numeroTraste(valor)
-  // El primero sirve de referencia cuando la numeración es consecutiva o está vacía.
-  // Una numeración libre conserva sus etiquetas individuales.
-  if (acorde.ventanaManual && indice === 0 &&
-      trastes.slice(1).every((traste, i) => !traste.trim() || (anterior !== null && numeroTraste(traste) === anterior + i + 1))) {
-    for (let i = 1; i < trastes.length; i += 1) trastes[i] = inicio === null ? '' : String(inicio + i)
-  }
-  trastes[indice] = valor
-  return { ...acorde, trastes }
 }

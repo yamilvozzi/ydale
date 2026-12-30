@@ -4,15 +4,11 @@ import { NOTAS, alteracionIntervalo } from './teoria/notas.js'
 import { INTERVALOS_ESCALA, componerEscala } from './teoria/escalas.js'
 export { NOTAS, INTERVALOS_ESCALA }
 
-// El orden coincide con la orientación visual pedida: 1.ª a 6.ª cuerda.
-export const AFINACION = ['E', 'B', 'G', 'D', 'A', 'E']
-export const CANTIDAD_TRASTES = 15
-export const TRASTES_DIAPASON_COMPLETO = 22
-// Cada valor indica la cuerda superior del espacio que ocupa el punto, desde cero.
-export const PUNTOS_DE_TRASTE = {
-  3: [2], 5: [2], 7: [2], 9: [2], 12: [1, 3], 15: [2], 17: [2], 19: [2], 21: [2],
-}
-export const TRASTES_DE_REFERENCIA = Object.keys(PUNTOS_DE_TRASTE).map(Number)
+// API histórica de guitarra.
+import { diapason } from './instrumentos/guitarra/modelo.js'
+export { notaEnTraste } from './instrumentos/diapason.js'
+export const { afinacion: AFINACION, trastes: CANTIDAD_TRASTES, completos: TRASTES_DIAPASON_COMPLETO,
+  puntos: PUNTOS_DE_TRASTE, referencias: TRASTES_DE_REFERENCIA } = diapason
 
 export const TIPOS_ESCALA = [
   { valor: 'mayor', etiqueta: 'Jónico (Mayor)' },
@@ -79,10 +75,4 @@ export function obtenerNotasEscala(tonica, tipo) {
 /** La quinta disminuida que distingue a la Blues menor. */
 export function obtenerNotaBlues(tonica) {
   return obtenerNotasEscala(tonica, 'blues')[3]
-}
-
-export function notaEnTraste(notaAlAire, traste) {
-  const indice = NOTAS.indexOf(notaAlAire)
-  if (indice === -1) return null
-  return NOTAS[(indice + traste) % NOTAS.length]
 }

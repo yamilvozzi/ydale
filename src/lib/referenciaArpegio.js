@@ -1,7 +1,7 @@
 import { cifrado } from './notacion.js'
 import { tr } from '../i18n/index.js'
-import { ventanasCagedArpegio } from './cagedArpegios.js'
-import { CANTIDAD_TRASTES, obtenerMarcadoresEscala } from './escalas.js'
+import { representacionDe } from './instrumentos/representacion.js'
+import { obtenerMarcadoresEscala } from './escalas.js'
 
 const nombresEscala = {
   mayor: 'mayor',
@@ -18,7 +18,7 @@ const nombresEscala = {
 
 export const nombreEscalaReferencia = ({ tonica, tipo }) => `${cifrado(tonica)} ${tr(nombresEscala[tipo])}`
 
-export function crearCapaReferencia(arpegio, notasArpegio, patronesActivos = [], maxTraste = CANTIDAD_TRASTES, preferencias) {
+export function crearCapaReferencia(arpegio, notasArpegio, patronesActivos = [], maxTraste = representacionDe(arpegio).diapason.trastes, preferencias) {
   if (!arpegio.escalaReferencia) return undefined
   const { tonica, tipo } = arpegio.escalaReferencia
   const complementarias = new Map()
@@ -26,7 +26,7 @@ export function crearCapaReferencia(arpegio, notasArpegio, patronesActivos = [],
   for (const [altura, { nota }] of obtenerMarcadoresEscala(tonica, tipo)) {
     if (!notasArpegio.has(altura)) complementarias.set(altura, { nota, esReferencia: true })
   }
-  const ventanas = ventanasCagedArpegio(arpegio, patronesActivos, maxTraste, preferencias)
+  const ventanas = representacionDe(arpegio).ventanasArpegio(arpegio, patronesActivos, maxTraste, preferencias)
   return (traste, altura) => {
     if (traste < 0 || traste > maxTraste) return undefined
     if (ventanas && !ventanas.some(({ desde, hasta }) => traste >= desde && traste <= hasta)) return undefined
