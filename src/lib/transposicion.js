@@ -1,23 +1,17 @@
 import { cifrado, entradaMusical } from './notacion.js'
 import { tr } from '../i18n/index.js'
-import { NOTAS } from './escalas.js'
-import { claseDeNota } from './circuloQuintas.js'
-import { interpretarAcorde } from './generadorAcordes.js'
+import { transponerNota as transportar } from './teoria/notas.js'
+import { transponerAcorde } from './teoria/acordes.js'
+import { analizarCifrado, nombreCifrado } from './analisisAcordes.js'
 import { normalizarAcorde } from './notasConAcordes.js'
 
-const ENARMONICAS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
-const modulo = (valor) => ((valor % 12) + 12) % 12
-
 export function transponerNota(nota, semitonos) {
-  const normalizada = entradaMusical(nota).replaceAll('♯', '#').replaceAll('♭', 'b')
-  const nombres = normalizada.includes('#') ? NOTAS : ENARMONICAS
-  return nombres[modulo(claseDeNota(normalizada) + semitonos)]
+  return transportar(entradaMusical(nota).replaceAll('♯', '#').replaceAll('♭', 'b'), semitonos)
 }
 
 export function transponerNombreAcorde(nombre, semitonos) {
-  const acorde = interpretarAcorde(nombre)
-  if (acorde) return transponerNota(acorde.raiz.nombre, semitonos) + acorde.calidad +
-    (acorde.bajo ? `/${transponerNota(acorde.bajo.nombre, semitonos)}` : '')
+  const acorde = analizarCifrado(nombre)
+  if (acorde) return nombreCifrado(transponerAcorde(acorde, semitonos))
   // El editor admite sufijos libres (sus, M7, °, anotaciones). Se conservan
   // literalmente; los títulos que no empiezan con un cifrado quedan intactos.
   return nombre.replace(/^(\s*)([A-G][#b♯♭]?)(?=$|[\s\d(°+−-]|maj|min|m|M|sus|add|dim|aug|ø|Δ)([^/]*)(?:\/([A-G][#b♯♭]?))?$/,

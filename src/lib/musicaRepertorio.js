@@ -1,7 +1,7 @@
 import { tr } from '../i18n/index.js'
 import { normalizarEscala, TIPOS_ESCALA } from './escalas.js'
 import { leerNotas, normalizarAcorde } from './notasConAcordes.js'
-import { interpretarAcorde } from './generadorAcordes.js'
+import { interpretarAcorde } from './analisisAcordes.js'
 import { normalizarArpegio } from './arpegios.js'
 
 const normalizarTexto = texto => texto.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('_', ' ')

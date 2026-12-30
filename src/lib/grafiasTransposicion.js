@@ -1,4 +1,4 @@
-import { claseDeNota } from './circuloQuintas.js'
+import { claseDeNota } from './teoria/notas.js'
 import { desplazamientoPizarra, TIPOS_DIAPASON_PIZARRA } from './pizarra.js'
 
 const tonicaReferencia = datos => datos.escalaReferencia?.tonica

@@ -1,7 +1,7 @@
 import { cifrado } from './notacion.js'
 import { tr } from '../i18n/index.js'
 import { etiquetaIntervalo, INTERVALOS_ESCALA, normalizarTonica, NOTAS } from './escalas.js'
-import { interpretarAcorde } from './generadorAcordes.js'
+import { componerArpegio } from './teoria/acordes.js'
 
 export const TRIADAS_ARPEGIO = [
   { calidad: '', etiqueta: 'Mayor' },
@@ -35,11 +35,11 @@ export const tituloArpegio = arpegio => tr('Arpegio · {{v0}}', { v0: cifradoArp
 /** Mapa cromático para el diapasón. La grafía y el grado vienen del acorde. */
 export function obtenerMarcadoresArpegio(arpegio) {
   const { tonica, calidad } = normalizarArpegio(arpegio)
-  const { notas } = interpretarAcorde(tonica + calidad)
-  return new Map(notas.map(({ clase, nombre, grado, intervalo }) => [NOTAS[clase], {
+  const notas = componerArpegio(tonica, calidad)
+  return new Map(notas.map(({ clase, nombre, grado, semitonos }) => [NOTAS[clase], {
     nota: nombre,
-    grado: grado + 1,
-    intervalo: etiquetaIntervalo(grado + 1, intervalo),
-    esTonica: grado === 0,
+    grado,
+    intervalo: etiquetaIntervalo(grado, semitonos),
+    esTonica: grado === 1,
   }]))
 }

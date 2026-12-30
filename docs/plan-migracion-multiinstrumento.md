@@ -1,6 +1,6 @@
 # Evolución de YDALE hacia una aplicación multiinstrumento
 
-**Estado al 30 de diciembre de 2026.** Etapas 1A, 1B y 2A integradas localmente en `main` desde `desarrollo-perfil` en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. La etapa 2B queda pendiente para portugués, italiano y francés.
+**Estado al 30 de diciembre de 2026.** Etapa 3A implementada en `main` sobre la revisión `77f4c84`. Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Continúan pendientes la ampliación de idiomas de 2B y la representación por instrumento de 3B.
 
 ## Cómo usar este plan
 
@@ -23,7 +23,7 @@ Complejidad relativa según cantidad de capas afectadas, riesgo para los datos y
 | 1B · Implementada | 1A | Media | Inicio con proyecto, nombre, engranaje, tres accesos y cierre de sesión. Solo guitarra y afinación estándar disponibles. |
 | 2A · Implementada | 1A, 1B | Alta | Español e inglés con i18next y react-i18next. Se probaron ambos idiomas y ambos sistemas de notación, incluidos los tres formatos de impresión. Pendiente revisión lingüística con músicos. |
 | 2B · Pendiente | 2A | Media | Completar portugués, italiano y francés sobre el sistema validado. Revisar terminología musical y recorridos completos en cada idioma. |
-| 3A · Pendiente | 1A | Alta | Extraer teoría detrás de las funciones actuales. Comparar automáticamente resultados antiguos y nuevos de guitarra antes de cambiar consumidores. |
+| 3A · Implementada | 1A | Alta | Núcleo musical independiente, contratos públicos conservados y 4.659 casos de paridad con la revisión anterior. |
 | 3B · Pendiente | 3A | Alta | Separar representación, digitación y formatos. Fijar instrumento y afinación en el contenido que los use y aplicar las preferencias al crear contenido nuevo. Demostrar paridad en pantalla, edición, almacenamiento e impresión y ensayar lectores antiguos. |
 | 4A · Pendiente | 3B, terminología inicial de 2A | Alta | Bajo de cuatro cuerdas. Validar registro, posiciones, patrones, selector y PDF con bajistas. |
 | 4B · Pendiente | 4A | Media | Bajo de cinco. Validar quinta cuerda, configuraciones alternativas y coexistencia de ambas variantes sin mezclar preferencias. |
@@ -111,6 +111,18 @@ Mantener la aplicación y los módulos actuales como punto de entrada. Extraer f
 **Ejemplo de aceptación.** Una armonía de concierto B♭maj7 conserva raíz, tercera, quinta y séptima. Guitarra puede ofrecer inversiones, bajo puede mostrar posiciones para cada grado y la vista escrita para trompeta en Si♭ puede mostrar Cmaj7 como referencia armónica. Alternar vistas no crea un arreglo, no exige que la trompeta ejecute el acorde simultáneamente y no cambia el texto original ni las anclas.
 
 **Tres operaciones distintas.** Transponer una canción o pizarra cambia el contenido por petición expresa. Elegir grafía o cifrado afecta la lectura. Convertir entre escrito y concierto aplica el intervalo del instrumento una sola vez. Para trompeta en Si♭, Do4 escrito suena Si♭3 y Do4 de concierto se escribe Re4. Conservar dirección, grado diatónico y octava, incluso al cruzar Do. [Referencia de transposición de Texas A&M](https://odp.library.tamu.edu/stepstomusictheory/chapter/transposing-instruments/). En guitarra y bajo distinguir también octava escrita de altura real cuando se incorpore lectura con registro. No añadir octava inventada a una raíz de acorde.
+
+### Etapa 3A implementada
+
+El [núcleo musical](../src/lib/teoria) solo importa módulos de esa carpeta. Usa identificadores internos de notas de A a G con alteraciones, independientes del idioma y de la notación que elija el usuario.
+
+- [Notas e intervalos](../src/lib/teoria/notas.js) distingue clase cromática, grafía y altura con octava. La transposición cromática conserva el criterio histórico para los cifrados. Para alturas escritas y de concierto, `transponerAltura` recibe pasos diatónicos y semitonos con signo. Por ejemplo, un paso y dos semitonos descendentes llevan Do4 a Si♭3. El intervalo de cada instrumento se definirá en su etapa.
+- [Escalas y tonalidades](../src/lib/teoria/escalas.js) comparte la composición diatónica con el círculo de quintas. [Acordes y arpegios](../src/lib/teoria/acordes.js) usa las [fórmulas comunes](../src/lib/teoria/formulas.js). Un bajo externo a la fórmula se conserva con inversión nula. La posición fundamental corresponde a la inversión cero.
+- [Análisis del cifrado](../src/lib/analisisAcordes.js) admite entrada americana y latina y adapta los grados musicales, numerados desde uno, al contrato histórico del generador, que cuenta desde cero. La API anterior sigue disponible. Los arpegios se componen directamente desde la teoría, lo que elimina la dependencia circular con la creación de diagramas y la lectura de notas.
+
+**Paridad con la revisión anterior.** Antes de la extracción se capturaron resultados de `77f4c84` en una referencia temporal. La comparación estructural cubrió 21 grafías de tónica, 10 escalas, 31 fórmulas, 9 familias de arpegios, tonalidades mayores y menores con sus sectores, bajos, inversiones, desplazamientos de −12 a +12 semitonos y una selección de posiciones de guitarra. Coincidieron los 4.659 casos. Las [pruebas permanentes](../src/lib/teoria.test.js) cubren además los cruces de octava, las alteraciones dobles, los grados compuestos y la compatibilidad de los adaptadores.
+
+**Para 3B.** Partir de las notas ordenadas del núcleo y resolver en el adaptador la afinación, el registro y las posiciones físicas. Siguen en los módulos históricos las ventanas, CAGED, la selección de voces, las digitaciones, la transposición física de diagramas y la geometría de impresión. Mantener la diferencia entre grado musical e índice de fila o de voz. Verificar la paridad de guitarra antes de introducir datos de instrumento en los formatos guardados.
 
 ### Instrumentos y afinaciones
 
@@ -273,7 +285,7 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | D10 | Actualizado | Trabajar directamente en `main` para simplificar el desarrollo individual. Reservar respaldos y ramas temporales para cambios cuya complejidad o riesgo lo justifique. Mantener disponible la demo aislada. |
 | D11 | Implementado | Perfil opcional en metadatos de Supabase Auth. El acceso conserva los mecanismos existentes y la bienvenida pública queda diferida. |
 | D12 | Implementado | Catálogos español e inglés con i18next y react-i18next, fechas por región y notación independiente de la interfaz. |
-| P01 | Propuesto | Extraer análisis musical y pruebas de paridad antes de modificar la representación. Reduce la cantidad de cambios simultáneos. |
+| P01 | Implementado en 3A | Se extrajo el análisis musical y se comprobó la paridad de guitarra antes de abordar la representación en 3B. |
 | P02 | Propuesto | Mantener privados los datos históricos y separar arreglos nuevos de los documentos v1 expuestos a clientes anteriores. |
 | P03 | Propuesto | Renovar primero la marca en la infraestructura actual. Evaluar dominio por separado para conservar la recuperación local. |
 
@@ -283,7 +295,7 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 - [ ] **1A–1B · Perfil** Verificar el mismo perfil en dos dispositivos y el aislamiento entre dos cuentas en Supabase de pruebas. Evaluar el logo de proyecto más adelante. Activar el selector rápido cuando exista un segundo instrumento compatible.
 - [ ] **2A** Revisar terminología y traducciones con músicos, especialmente cifrados libres y abreviaturas. Validar correos y callbacks en el entorno de pruebas.
 - [ ] **2B** Definir variantes regionales y completar el glosario y los recorridos en portugués, italiano y francés.
-- [ ] **3** Acordar qué documento es la fuente de letra cuando difieren Letra y Estructura. Resolver cómo guardar instrumento y afinación por canción, arreglo o elemento, y cómo separar armonía, texto y arreglos sin reescribir el legado.
+- [ ] **3B** Acordar qué documento es la fuente de letra cuando difieren Letra y Estructura. Resolver cómo guardar instrumento y afinación por canción, arreglo o elemento, y cómo separar armonía, texto y arreglos sin reescribir el legado.
 - [ ] **4–5** Validar configuraciones de bajo, patrones y alcance de acordes. Documentar entrevistas con músicos de viento y decidir primera variante de trompeta, lectura y registro.
 - [ ] **6A** Elegir entre bienvenida pública independiente e integrada con autenticación. Definir el nombre y la imagen públicos y revisar inicio de sesión, registro, confirmación y recuperación en el flujo elegido.
 - [ ] **6B** Evaluar la necesidad de un dominio propio. Si se aprueba, definir la ventana de coexistencia y confirmar la configuración de Vercel, Supabase y Google antes del cambio.
@@ -297,5 +309,6 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | 2026-12-30 | Planificación · actualización de producto | Se registraron las decisiones sobre audio, afinaciones, instrumentos, perfil, idiomas, bienvenida, infraestructura y desarrollo. | Resolver los pendientes de 1A y usar las decisiones registradas como base para las próximas etapas. |
 | 2026-12-30 | 1A, 1B y 2A · `desarrollo-perfil` | 215 pruebas superadas, lint y compilación correctos. Chromium en escritorio y tamaño móvil, demo aislada, cuatro combinaciones de idioma y notación, impresión real de Repertorio a PDF y comprobaciones del HTML de los tres exportadores. Vite advierte sobre el tamaño del paquete principal. | Validar sincronización y acceso en un entorno remoto de prueba, probar un teléfono físico y revisar terminología antes de ampliar los idiomas. |
 | 2026-12-30 | Integración en `main` · `d107616` | Avance directo desde `716c596`, protegido por la etiqueta `estable-antes-perfil-716c596`. Compilación correcta y prueba aislada con una cuenta sin perfil y metadatos previos. El guardado solo envía `perfilMusical` a Auth y utiliza el esquema existente. | Comprobar el acceso, el perfil y los datos musicales tras publicar antes de retirar la rama temporal. |
+| 2026-12-30 | 3A · base `77f4c84` | 4.659 casos coincidentes, 218 pruebas superadas, lint y compilación correctos. Persiste el aviso de tamaño del paquete principal. | Iniciar 3B en otra sesión. Para revertir 3A, restaurar los módulos de la revisión base y retirar los archivos añadidos por esta etapa. |
 
 **Documentación relacionada.** [Estructura](estructura.md) · [Pizarra](pizarra.md) · [Setlists](setlists.md) · [Digitaciones](digitaciones-arpegios.md) · [Multiusuario](multiusuario.md) · [Publicación](publicacion.md).

@@ -1,4 +1,4 @@
-import { claseDeNota } from './circuloQuintas.js'
+import { claseDeNota } from './teoria/notas.js'
 import { AFINACION, CANTIDAD_TRASTES, NOTAS } from './escalas.js'
 
 export const FORMAS_CAGED = ['C', 'A', 'G', 'E', 'D'].map((forma, indice) => ({

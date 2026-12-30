@@ -1,44 +1,12 @@
-import { entradaMusical } from './notacion.js'
+import { interpretarAcorde } from './analisisAcordes.js'
 import { AFINACION, CANTIDAD_TRASTES, NOTAS, notaEnTraste } from './escalas.js'
 import { crearAcorde } from './notasConAcordes.js'
-import { FORMULAS_ACORDES } from './formulasAcordes.js'
+export { interpretarAcorde }
 
-const NATURALES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
-const LETRAS = Object.keys(NATURALES)
 const MIDI_AL_AIRE = [64, 59, 55, 50, 45, 40]
 export const ZONAS = { ABIERTA: [0, 4], MEDIA: [5, 9], AGUDA: [10, CANTIDAD_TRASTES], TODAS: [0, CANTIDAD_TRASTES] }
 export const GRUPOS_CUERDAS = { '1–2–3': [0, 1, 2], '2–3–4': [1, 2, 3], '3–4–5': [2, 3, 4], '4–5–6': [3, 4, 5] }
 export const GRUPOS_CUERDAS_4 = { '1–2–3–4': [0, 1, 2, 3], '2–3–4–5': [1, 2, 3, 4], '3–4–5–6': [2, 3, 4, 5] }
-const modulo = (n) => (n + 120) % 12
-
-function interpretarNota(texto) {
-  const nombre = texto[0].toUpperCase() + texto.slice(1)
-  return { nombre, clase: modulo(NATURALES[nombre[0]] + (nombre[1] === '#' ? 1 : nombre[1] === 'b' ? -1 : 0)) }
-}
-
-export function interpretarAcorde(texto) {
-  if (typeof texto !== 'string') return null
-  const partes = entradaMusical(texto.trim()).replaceAll('♯', '#').replaceAll('♭', 'b')
-    .match(/^([A-Ga-g][#b]?)([^/]*)(?:\/([A-Ga-g][#b]?))?$/)
-  if (!partes) return null
-  const raiz = interpretarNota(partes[1])
-  const calidad = partes[2] ?? ''
-  if (!Object.hasOwn(FORMULAS_ACORDES, calidad)) return null
-  const formula = FORMULAS_ACORDES[calidad]
-  const bajo = partes[3] ? interpretarNota(partes[3]) : null
-  const notas = formula.grados.map(([intervalo, grado]) => {
-    const clase = modulo(raiz.clase + intervalo)
-    const letra = LETRAS[(LETRAS.indexOf(raiz.nombre[0]) + grado) % 7]
-    const diferencia = modulo(clase - NATURALES[letra] + 6) - 6
-    const esencial = formula.esenciales.includes(intervalo)
-    const prioridad = esencial ? 100 : (formula.prioridades[intervalo] ?? (intervalo === 0 ? 80 : intervalo === 7 ? 10 : intervalo === 17 ? 20 : 40))
-    return { clase, nombre: letra + (diferencia < 0 ? 'b'.repeat(-diferencia) : '#'.repeat(diferencia)), intervalo, grado, esencial, prioridad }
-  })
-  return {
-    nombre: raiz.nombre + calidad + (bajo ? `/${bajo.nombre}` : ''), raiz, calidad, bajo, notas,
-    voces: notas.filter(nota => nota.esencial || (formula.esenciales.length < 3 && nota.intervalo === 0)),
-  }
-}
 
 function extension(notas) {
   const trastes = notas.map(({ traste }) => traste)

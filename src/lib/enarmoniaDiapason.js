@@ -1,13 +1,5 @@
-import { claseDeNota } from './circuloQuintas.js'
-
-const PAREJAS = [
-  ['C#', 'Db'], ['D#', 'Eb'], ['F#', 'Gb'], ['G#', 'Ab'], ['A#', 'Bb'],
-]
-
-export function tonicaEnarmonica(tonica) {
-  const pareja = PAREJAS.find(notas => notas.includes(tonica))
-  return pareja?.find(nota => nota !== tonica)
-}
+import { claseDeNota, tonicaEnarmonica } from './teoria/notas.js'
+export { tonicaEnarmonica }
 
 /** Aplica una preferencia de vista sin cambiar los datos musicales guardados. */
 export function datosConGrafia(datos, preferenciaEnarmonica) {

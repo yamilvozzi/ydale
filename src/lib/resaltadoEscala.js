@@ -1,5 +1,5 @@
 import { obtenerMarcadoresEscala, NOTAS } from './escalas.js'
-import { interpretarAcorde } from './generadorAcordes.js'
+import { interpretarAcorde } from './analisisAcordes.js'
 
 /** Capa visual: conserva exactamente las notas y grafías de la escala. */
 export function obtenerMarcadoresEscalaConAcorde(tonica, tipo, nombreAcorde) {
