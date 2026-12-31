@@ -12,7 +12,9 @@ export default function DialogoPizarra({ titulo, tituloMusical, onCerrar, ocupad
   useEffect(() => {
     const anterior = document.activeElement
     const modal = dialogo.current
+    const entrada = modal.querySelector('[data-foco-inicial]')
     modal.showModal()
+    entrada?.focus({ preventScroll: true })
     return () => {
       modal.close()
       if (anterior?.isConnected) anterior.focus()

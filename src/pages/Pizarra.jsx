@@ -150,12 +150,12 @@ export default function Pizarra() {
         <div role="group" aria-label={tr('Funciones de pizarra')} className="pizarra-funciones">
           <button type="button" disabled={lecturaFallida} onClick={() => setRepertorioAbierto(true)} className="boton-funcion flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs tracking-wide"><BookOpen size={17} /> {tr('REPERTORIO')}</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'escala' })} aria-label={tr('+ Escala')} className={botonAgregar}><Plus size={17} /> {tr('Escala')}</button>
-          <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'arpegio' })} aria-label={activo === trompeta.id ? tr('Acorde / Arpegio') : tr('+ Arpegio')} className={botonAgregar}><Plus size={17} /> {activo === trompeta.id ? tr('Acorde / Arpegio') : tr('Arpegio')}</button>
+          <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'arpegio' })} aria-label={tr('+ Arpegio')} className={botonAgregar}><Plus size={17} /> {tr('Arpegio')}</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'bloque' })} aria-label={tr('+ Bloque')} className={botonAgregar}><Plus size={17} /> {tr('Bloque')}</button>
           {activo !== trompeta.id && <>
             <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'acorde' })} aria-label={tr('+ Acorde')} className={botonAgregar}><Plus size={17} /> {tr('Acorde')}</button>
           </>}
-          <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'generador' })} className={botonAgregar}><WandSparkles size={17} /> {tr('Generador')}</button>
+          <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'generador' })} className={botonAgregar}><WandSparkles size={17} /> {activo === trompeta.id ? tr('Acorde') : tr('Generador')}</button>
           <button type="button" onClick={() => setCirculoAbierto(true)} className={botonAgregar}><CircleDot size={17} /> {tr('Círculo de quintas')}</button>
           <button type="button" onClick={() => setTapAbierto(true)} className={botonAgregar}><Timer size={17} /> Tap Tempo</button>
         </div>

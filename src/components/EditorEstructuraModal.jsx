@@ -204,7 +204,7 @@ export default function EditorEstructuraModal({ estructura, letraTema = '', refe
                 <textarea ref={entrada} value={letraCompleta} onPaste={alPegar} onChange={evento => setLetraCompleta(evento.target.value)} rows={6} placeholder={tr('Pegá la letra con una línea en blanco entre secciones. Cada sección será un bloque.')} className={`${campo} mt-1 min-h-36 resize-y leading-relaxed`} />
               </label>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-butter-muted">{parrafos} {parrafos === 1 ? 'bloque' : 'bloques'}{borrador.bloques.length > 0 ? tr(' · Reemplaza los bloques del borrador.') : ''}</p>
+                <p className="text-xs text-butter-muted">{tr('cantidadBloques', { count: parrafos })}{borrador.bloques.length > 0 ? tr(' · Reemplaza los bloques del borrador.') : ''}</p>
                 <button type="button" disabled={!parrafos} onClick={() => separarLetra(letraCompleta)} className="min-h-11 rounded-lg bg-teal px-3 text-xs text-butter hover:bg-green disabled:opacity-40">{tr('SEPARAR EN BLOQUES')}</button>
               </div>
             </section>}

@@ -118,7 +118,7 @@ function MoverAcordeModal({ acorde, notas, disabled, error, onGuardar, onCerrar 
   const bloque = notas.bloquesAcordes.find(b => b.id === bloqueId)
   const lista = (bloque ? seccionesBloque(bloque)[compas] ?? [] : acordesSueltos(notas)).filter(a => a.id !== acorde.id)
   const porId = new Map(notas.acordes.map(a => [a.id, a]))
-  const campo = 'min-h-11 w-full rounded-lg border border-borde bg-fondo px-3 text-base text-butter'
+  const campo = 'campo-control w-full text-base'
   return <DialogoPizarra titulo={tr('Mover {{v0}}', { v0: cifrado(acorde.nombre) || tr('acorde') })} tituloMusical onCerrar={onCerrar} ocupado={disabled}>
     <form className="grid gap-4" onSubmit={async e => {
       e.preventDefault()

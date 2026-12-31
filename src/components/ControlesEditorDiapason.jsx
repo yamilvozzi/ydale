@@ -9,7 +9,7 @@ export function SelectorTonica({ titulo, tonica, onChange, enfocar = true, conci
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-xs uppercase tracking-wide text-butter-muted">{titulo}{concierto && ' · ' + tr('Concierto')}</legend>
-      <div className="grid grid-cols-6 gap-2">
+      <div className="grid grid-cols-6 gap-1 sm:gap-2">
         {NOTAS.map(nota => {
           const seleccionada = claseDeNota(tonica) === claseDeNota(nota)
           const nombre = seleccionada ? tonica : concierto ? tonicaEnarmonica(nota) ?? nota : nota
@@ -34,7 +34,7 @@ export function SelectorTipoEscala({ tipo, onChange }) {
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-xs uppercase tracking-wide text-butter-muted">{tr('Escala o modo')}</legend>
-      <div className="grid grid-cols-3 gap-1 min-[420px]:grid-cols-5 sm:gap-2">
+      <div className="grid grid-cols-3 gap-1 min-[480px]:grid-cols-5 sm:gap-2">
         {TIPOS_ESCALA.map(({ valor, etiqueta }) => (
           <button key={valor} type="button" aria-pressed={tipo === valor} onClick={() => onChange(valor)}
             className={`min-h-11 min-w-0 wrap-anywhere rounded-lg border px-1 py-2 text-xs transition-colors sm:px-2 sm:text-sm ${

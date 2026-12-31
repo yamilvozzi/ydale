@@ -45,14 +45,55 @@ body {
   }
   .campo-control:disabled { color: var(--color-butter-muted); opacity: .85; }
   .campo-control:focus-visible { border-color: var(--color-butter); }
+  .panel-opciones {
+    @apply rounded-lg border border-borde bg-superficie p-1 text-butter shadow-xl;
+  }
+  .opcion-acorde {
+    @apply flex min-h-11 w-full cursor-pointer items-center rounded-md px-3 py-2 text-left text-sm text-butter-muted;
+  }
+  .opcion-acorde:is(:hover, [aria-selected="true"]) {
+    @apply bg-teal text-butter;
+  }
+  /* El navegador mantiene el teclado y el foco. En táctil se conserva
+     el selector del sistema, incluso en equipos híbridos. */
+  @supports (appearance: base-select) and selector(select::picker(select)) {
+    @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+      select.campo-control, select.campo-control::picker(select) {
+        appearance: base-select;
+      }
+      select.campo-control {
+        display: inline-flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
+      }
+      select.campo-control::picker(select) {
+        @apply rounded-lg border border-borde bg-superficie p-1 text-butter shadow-xl;
+        max-height: min(22rem, 65dvh);
+        max-width: calc(100vw - 1rem);
+        overscroll-behavior: contain;
+        font: inherit;
+      }
+      select.campo-control option {
+        @apply min-h-10 rounded-md px-3 py-2;
+        overflow-wrap: anywhere;
+      }
+      select.campo-control option:checked { @apply bg-teal text-butter; }
+      select.campo-control option:enabled:is(:hover, :focus-visible) {
+        outline: 1px solid var(--color-butter-muted);
+        outline-offset: -1px;
+      }
+    }
+  }
   .accion-inicio {
     @apply inline-flex min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm;
   }
   .superficie-modal {
     @apply rounded-xl border border-borde bg-superficie text-butter shadow-2xl;
+    overscroll-behavior: contain;
     scrollbar-color: color-mix(in srgb, var(--color-butter-muted) 65%, var(--color-borde)) var(--color-superficie);
   }
-  .superficie-modal::backdrop, .velo-modal {
+  .superficie-modal::backdrop {
     background: rgb(0 0 0 / 70%);
   }
   .boton-secundario {
@@ -155,6 +196,9 @@ body {
 .pizarra-utilidades { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; border-top: 1px solid var(--color-borde); padding-top: 0.5rem; }
 .pizarra-transposicion { display: flex; gap: 0.25rem; }
 .pizarra-vaciado > button { justify-content: center; }
+@media (max-width: 23rem) {
+  .pizarra-funciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 39.999rem) {
   .pizarra-funciones > button { min-width: 0; overflow-wrap: anywhere; gap: 0.25rem; padding: 0.375rem 0.25rem; font-size: 0.8125rem; line-height: 1.15; white-space: normal; }
   .pizarra-funciones > button > svg { width: 14px; height: 14px; }
@@ -514,7 +558,7 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   --boton-contorno: var(--color-grado);
   color: var(--color-fondo);
 }
-.diagrama-nota-atenuada { opacity: 0.12; }
+.diagrama-nota-atenuada { opacity: 0.24; }
 .tarjeta-cabecera { margin-bottom: 0.5rem; }
 .tarjeta-nombre {
   min-width: 0;
@@ -591,8 +635,8 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   top: 0;
   bottom: 0;
   right: 0;
-  width: 1.5px;
-  background: color-mix(in srgb, var(--color-butter-muted) 70%, transparent);
+  width: 2px;
+  background: color-mix(in srgb, var(--color-butter-muted) 54%, transparent);
   pointer-events: none;
 }
 
@@ -694,11 +738,12 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   color: var(--color-fondo);
 }
 
-/* Las sugerencias conservan el color del acorde y se distinguen sin relleno. */
+/* El fondo oculta la cuerda bajo el rótulo opcional. El borde sigue el PDF. */
 .diagrama-nota-opcional {
-  fill: none;
-  stroke: var(--color-teal);
+  fill: var(--color-fondo);
+  stroke: color-mix(in srgb, var(--color-teal) 60%, var(--color-butter));
   stroke-width: 2;
+  stroke-dasharray: 4 2;
 }
 
 .diagrama-nota-opcional.diagrama-nota-tonica {

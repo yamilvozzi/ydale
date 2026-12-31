@@ -3,7 +3,7 @@ import { claseDeNota } from '../teoria/notas.js'
 import { trompeta, pistones } from './trompeta.js'
 import { crearAdaptadorBajo } from './bajo/adaptador.js'
 import { bajo4, bajo5 } from './bajo/modelo.js'
-import { instrumentoDe, contextoInicial, esBajo } from './registro.js'
+import { instrumentoDe, contextoInicial } from './registro.js'
 import { estandar } from './guitarra/adaptador.js'
 
 const adaptadores = {
@@ -29,7 +29,7 @@ export function representacionInicial(perfil, eleccion, heredado) {
 export function vistaAcorde(acorde, editable = false) {
   const { diapason, ventanaAcorde } = representacionDe(acorde)
   const { trastes, indicesPorCuerda } = ventanaAcorde(acorde, editable)
-  const analisis = esBajo(acorde) ? interpretarAcorde(acorde.nombre) : null
+  const analisis = interpretarAcorde(acorde.nombre)
   function grafia(nota) {
     if (!analisis || !nota) return nota
     const clase = claseDeNota(nota)

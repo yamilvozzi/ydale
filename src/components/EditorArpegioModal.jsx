@@ -14,7 +14,7 @@ import { crearEscala } from '../lib/escalas'
 
 const grupos = [
   { nombre: 'Tríadas', opciones: TRIADAS_ARPEGIO, columnas: 'grid-cols-4' },
-  { nombre: 'Acordes de séptima', opciones: SEPTIMAS_ARPEGIO, columnas: 'grid-cols-5' },
+  { nombre: 'Acordes de séptima', opciones: SEPTIMAS_ARPEGIO, columnas: 'grid-cols-3 min-[430px]:grid-cols-5' },
 ]
 
 export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, errorGuardado, guardando = false }) {

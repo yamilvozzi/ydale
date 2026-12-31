@@ -1,4 +1,5 @@
 import { tr } from '../i18n/index.js'
+import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPizarra'
 import { useState } from 'react'
 import { useCuenta } from '../context/cuenta'
 
@@ -13,7 +14,7 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
 
   async function guardar(e) {
     e.preventDefault()
-    if (!nombre.trim()) return
+    if (guardando || !nombre.trim()) return
 
     setGuardando(true)
 
@@ -49,50 +50,48 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
   }
 
   return (
-    <div className="fixed inset-0 velo-modal flex items-center justify-center px-4 z-50">
-      <form
-        onSubmit={guardar}
-        className="w-full max-w-sm superficie-modal p-5 flex flex-col gap-4"
-      >
-        <h2 className="text-lg modal-titulo">{esEdicion ? tr('Editar tema') : tr('Nuevo tema')}</h2>
-
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-butter-muted uppercase tracking-wide">{tr('Tema')}</label>
+    <DialogoPizarra titulo={esEdicion ? tr('Editar tema') : tr('Nuevo tema')} onCerrar={onCerrar} ocupado={guardando}>
+      <form onSubmit={guardar} className="grid gap-4">
+        <label className="flex flex-col gap-1">
+          <span className="text-xs text-butter-muted uppercase tracking-wide">{tr('Tema')}</span>
           <input
-            autoFocus
+            data-foco-inicial
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            className="bg-fondo border border-borde rounded-lg p-3 text-butter focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
+            disabled={guardando}
+            className="campo-control placeholder:text-butter-muted"
           />
-        </div>
+        </label>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-butter-muted uppercase tracking-wide">{tr('Artista (opcional)')}</label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs text-butter-muted uppercase tracking-wide">{tr('Artista (opcional)')}</span>
           <input
             value={artista}
             onChange={(e) => setArtista(e.target.value)}
             placeholder={tr('Ej.: Y daaaale!')}
-            className="bg-fondo border border-borde rounded-lg p-3 text-butter placeholder-butter-muted focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
+            disabled={guardando}
+            className="campo-control placeholder:text-butter-muted"
           />
-        </div>
+        </label>
 
         <div className="flex gap-2 justify-end mt-2">
           <button
             type="button"
             onClick={onCerrar}
-            className="boton-secundario px-4 py-2 transition-colors"
+            disabled={guardando}
+            className={botonPizarra}
           >
             {tr('Cancelar')}
           </button>
           <button
             type="submit"
             disabled={guardando || !nombre.trim()}
-            className="px-4 py-2 rounded-lg bg-teal hover:bg-green text-butter transition-colors disabled:opacity-50"
+            className={botonPrincipalPizarra}
           >
             {esEdicion ? tr('Guardar') : tr('Crear')}
           </button>
         </div>
       </form>
-    </div>
+    </DialogoPizarra>
   )
 }

@@ -93,8 +93,8 @@ export default function Notas() {
       <section>
         <div role="group" aria-label={tr('Herramientas de acordes')} className="columna-encabezado mb-3 flex flex-wrap justify-center gap-2">
           <button type="button" onClick={() => { setError(''); setEditorArpegio({}) }} disabled={ocupado}
-            aria-label={activo === trompeta.id ? tr('Acorde / Arpegio') : tr('+ Arpegio')} className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
-            <Plus size={17} /> {activo === trompeta.id ? tr('Acorde / Arpegio') : tr('Arpegio')}
+            aria-label={tr('+ Arpegio')} className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
+            <Plus size={17} /> {tr('Arpegio')}
           </button>
           <button type="button" onClick={() => setModalBloque({ tipo: 'crear' })} disabled={ocupado}
             className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
@@ -107,7 +107,7 @@ export default function Notas() {
             className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
           >
             <WandSparkles size={17} />
-            {tr('Generador')}
+            {activo === trompeta.id ? tr('Acorde') : tr('Generador')}
           </button>
           {activo !== trompeta.id && <button
               type="button"

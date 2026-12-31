@@ -6,7 +6,7 @@ import { representar } from '../lib/notacion.js'
 import { useCuenta } from '../context/cuenta'
 import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPizarra'
 
-const campo = 'campo-control mt-1 block w-full text-base'
+const campo = 'campo-control mt-1 w-full text-base'
 
 export default function Configuracion({ onCerrar }) {
   const { t } = useTranslation()

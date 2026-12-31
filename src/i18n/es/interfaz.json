@@ -290,6 +290,8 @@
   "+ Escala": "+ Escala",
   "+ Arpegio": "+ Arpegio",
   "+ Bloque": "+ Bloque",
+  "cantidadBloques_one": "{{count}} bloque",
+  "cantidadBloques_other": "{{count}} bloques",
   "Bloque": "Bloque",
   "+ Acorde": "+ Acorde",
   "Generador": "Generador",

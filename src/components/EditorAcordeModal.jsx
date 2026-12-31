@@ -65,7 +65,7 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
             onClick={onCerrar}
             disabled={guardando}
             aria-label={tr('Cerrar editor de acorde')}
-            className="rounded-lg p-2 text-butter-muted hover:bg-fondo hover:text-butter"
+            className="accion-icono shrink-0 rounded-lg text-butter-muted hover:bg-fondo hover:text-butter"
           >
             <X size={20} />
           </button>
@@ -83,8 +83,8 @@ export default function EditorAcordeModal({ acorde, onCerrar, onGuardar, guardan
             ref={nombre}
             value={borrador.nombre}
             onChange={(e) => setBorrador({ ...borrador, nombre: e.target.value })}
-            placeholder="C, Am, C/E, G7, Fmaj7…"
-            className="rounded-lg border border-borde bg-fondo p-3 text-butter placeholder:text-butter-muted focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
+            placeholder={['C', 'Am', 'C/E', 'G7', 'Fmaj7'].map(cifrado).join(', ') + '…'}
+            className="campo-control placeholder:text-butter-muted"
           />
         </label>
 

@@ -223,6 +223,33 @@ La tónica individual de ambos bajos se guarda como un diagrama de cuerda con un
 
 Pasaron 48 pruebas dirigidas, lint y compilación. En la demo de Chromium se verificaron el guardado, la edición, la recarga, la lectura escrita y ambos PDF en escritorio y móvil emulado. Continúa el aviso de tamaño de Vite.
 
+### Revisión integral de calidad previa a 6A
+
+**Correcciones**
+
+- El buscador compartido da prioridad al cifrado exacto. Antes, Enter podía elegir C/Eb al escribir C/E o Do/Mi. Las demás sugerencias siguen disponibles. El resaltado de la lista coincide con la opción anunciada por el lector de pantalla.
+- La guitarra utiliza la grafía del acorde en el editor, la tarjeta y los PDF. Por ejemplo, al guardar Eb se conservan las etiquetas Eb y Bb de la propuesta. Se mantienen las alturas y coordenadas. Los nombres libres sin análisis conservan la representación cromática habitual.
+- Con trompeta activa, «Acorde» abre el generador de referencias armónicas y «Arpegio» abre el editor de arpegios. En Estructura se evita insertar una traducción de «Sin nombre» como cifrado. El contador de bloques usa los cinco idiomas y los ejemplos de cifrado respetan la notación elegida.
+- Tema y Escala usan el diálogo común, con foco contenido, cierre por Escape, recuperación del foco y bloqueo durante el guardado. El formulario de tema vincula cada etiqueta con su campo y permite desplazarse en pantallas bajas.
+
+**Refinamientos**
+
+- Los buscadores y menús comparten estilos de panel, selección y foco. En escritorio compatible, CSS permite redondear el desplegable nativo y distinguir la selección con color y marca. Se conserva la presentación del sistema en táctiles y navegadores sin soporte. Las sugerencias de datalist siguen dependiendo del navegador.
+- La barra de Pizarra usa dos columnas hasta 368 px. Los selectores de séptimas y modos se redistribuyen en pantallas estrechas. El editor manual reserva ancho táctil por traste y limita el desplazamiento al gráfico.
+- Se distinguen cuerdas, trastes y cejuela por grosor y contraste. Se ampliaron los marcadores compactos de acordes, se despejó la cruz de cuerda silenciada y se hizo más visible la referencia fuera del patrón. El borde discontinuo de la nota opcional coincide con la convención del PDF.
+
+**Comprobaciones y límites**
+
+Pasaron las 246 pruebas automatizadas, lint y compilación. La suite cubre los cuatro instrumentos, transposición, patrones, digitaciones, preferencias, documentos, cinco idiomas, ambas notaciones y exportaciones. Se comprobó la prioridad de las 1.092 entradas del catálogo y se añadió una regresión de grafía para guitarra en ambos PDF. Vite mantiene el aviso de tamaño del paquete principal.
+
+En Chromium con datos simulados se comprobaron navegación, foco, teclado, cambio de instrumento, guardado y recuperación de vistas, edición de bajo y generación de PDF de Pizarra y Repertorio. Se muestrearon anchos de 320 a 1280 px con los cinco idiomas, sin desbordes de página en los casos probados. El desplazamiento interno del diapasón largo es intencional. No se modificaron formatos, infraestructura ni datos de producción.
+
+**Propuestas pendientes**
+
+- Validar la lectura a distancia, la selección táctil y el teclado virtual en tablet y teléfono físicos. Probar los selectores con Safari, Firefox y lectores de pantalla. Confirmar sincronización entre dispositivos en un entorno de prueba.
+- Validar con bajistas la comodidad de las posiciones graves y las omisiones de voces. Contrastar con trompetistas los registros y digitaciones alternativas antes de cambiar su orden o sus reglas.
+- Para 6A, partir de los estilos de campos, paneles, botones y diálogos compartidos. Mantener separadas las convenciones de impresión sobre blanco. Evaluar la carga diferida de herramientas pesadas por separado si las mediciones de inicio lo justifican. 6A y 6B siguen pendientes.
+
 ### Afinaciones alternativas · Trabajo futuro
 
 Probar primero opciones habituales como Drop D y Mi♭ estándar en guitarra, Drop D en bajo de cuatro cuerdas y Si♭ estándar en bajo de cinco. Confirmar alcance y registro con instrumentistas antes de habilitarlas.
@@ -443,5 +470,6 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | 2026-12-30 | Pre-6A · base `56a1b6a` | 58 pruebas dirigidas, lint, compilación y demo de escritorio y móvil emulado correctos. | Validar sincronización remota y teléfono físico antes de avanzar con la identidad. |
 | 2026-12-30 | Ajustes posteriores a Pre-6A · base `e2db585` | 242 pruebas, lint y compilación. Prueba local de los cuatro instrumentos y PDF en Repertorio y Pizarra. | Validar las nuevas posiciones con bajistas y abordar las afinaciones en una tarea independiente. |
 | 2026-12-30 | Correcciones de acordes · base `44e1673` | Referencias de trompeta, diagramas de una voz, 48 pruebas dirigidas, lint, compilación y PDF correctos. | Actualizar los clientes al incorporar referencias v2. |
+| 2026-12-31 | Revisión integral previa a 6A · base `a070e6e` | 246 pruebas, lint, compilación, demo y PDF correctos. | Validación física y musical pendiente. |
 
 **Documentación relacionada.** [Estructura](estructura.md) · [Pizarra](pizarra.md) · [Setlists](setlists.md) · [Digitaciones](digitaciones-arpegios.md) · [Multiusuario](multiusuario.md) · [Publicación](publicacion.md).

@@ -26,7 +26,7 @@ export function SelectorAcordeBloque({ acordes, onElegir, onCerrar, error }) {
         {tr('Nombre del acorde')}
         <input value={nombre} onChange={evento => { setNombre(evento.target.value); setInvalido(false) }}
           aria-invalid={invalido || undefined} autoCapitalize="off" autoComplete="off" spellCheck={false} maxLength={64}
-          placeholder="Am, Emadd9, D/F#" className="min-h-11 min-w-0 rounded-lg border border-borde bg-fondo px-3 py-2 text-base text-butter" />
+          placeholder={['Am', 'Emadd9', 'D/F#'].map(cifrado).join(', ')} className="campo-control text-base" />
       </label>
       <button type="submit" disabled={!nombre.trim()} className={`${botonPrincipalPizarra} justify-self-start`}>{tr('Agregar')}</button>
       {invalido && <p role="alert" className="text-sm text-butter-muted">{tr('Ingresá un cifrado que empiece con una nota, como C o Do.')}</p>}

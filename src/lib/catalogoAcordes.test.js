@@ -34,3 +34,11 @@ test('todas las sugerencias son interpretables y las nuevas familias se encuentr
     assert.ok(filtrarAcordes(nombre).some(acorde => acorde.nombre === nombre), nombre)
   }
 })
+
+test('Enter prioriza el cifrado exacto, incluso con bajos naturales y notación latina', () => {
+  for (const { nombre } of CATALOGO_ACORDES) {
+    assert.equal(filtrarAcordes(nombre)[0]?.nombre, nombre)
+  }
+  assert.equal(filtrarAcordes('Do/Mi')[0].nombre, 'C/E')
+  assert.ok(filtrarAcordes('Do/Mi').some(a => a.nombre === 'C/Eb'))
+})

@@ -30,7 +30,6 @@ export default function AcordeDiagrama({
         altoCuerda: 'h-7',
         numero: 'text-xs',
         marcador: 'size-5 text-sm',
-        nota: '[--diametro-nota:16px]',
       }
     : {
         margen: 2.35,
@@ -38,14 +37,13 @@ export default function AcordeDiagrama({
         altoCuerda: 'h-10 sm:h-12',
         numero: 'text-base',
         marcador: 'size-7 text-lg',
-        nota: '[--diametro-nota:20px]',
       }
   const ancho = medidas.margen + columnasVisuales * medidas.anchoTraste
   const grilla = `${medidas.margen}rem repeat(${columnasVisuales}, minmax(0, 1fr))`
 
   return (
-    <div className={`${compacto ? 'pb-3' : 'mx-auto pb-4'} ${medidas.nota} min-w-0 max-w-full`}
-      style={{ width: `${ancho}rem` }} aria-label={tr('Diagrama de {{v0}}', { v0: cifrado(acorde.nombre) || tr('acorde') })}>
+    <div className={`${compacto ? 'pb-3' : 'mx-auto pb-6'} [--diametro-nota:20px] min-w-0 max-w-full`}
+      style={{ width: `${ancho}rem`, minWidth: editable ? `${medidas.margen + columnasVisuales * 2.75}rem` : undefined }} aria-label={tr('Diagrama de {{v0}}', { v0: cifrado(acorde.nombre) || tr('acorde') })}>
       <div className="grid items-end" style={{ gridTemplateColumns: grilla }}>
         <div />
         {vista.trastes.map((traste, indice) =>
@@ -71,7 +69,7 @@ export default function AcordeDiagrama({
           const tonicaAbierta = marcador?.estado === 'aire' && marcador.esTonica
           const opcionalAbierta = marcador?.estado === 'aire' && marcador.esOpcional
           const contenidoAbierto = marcador?.estado === 'aire'
-            ? <MarcadorNota nota={marcador.nota} esTonica={tonicaAbierta} esOpcional={opcionalAbierta} /> : '×'
+            ? <MarcadorNota nota={marcador.nota} esTonica={tonicaAbierta} esOpcional={opcionalAbierta} /> : <span className="rounded-full bg-superficie px-0.5 leading-none">×</span>
           const altoFila = cuerda === acorde.posiciones.length - 1 ? 'h-px' : medidas.altoCuerda
           return (
             <div key={cuerda} className="contents">

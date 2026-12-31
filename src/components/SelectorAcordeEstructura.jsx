@@ -12,7 +12,7 @@ export default function SelectorAcordeEstructura({ acordes, existente, onElegir,
   const nombre = entradaMusical(consulta.trim())
   const valido = validarNombreAcordeBloque(nombre)
   const sugerencias = nombre ? filtrarAcordes(nombre).slice(0, 12) : []
-  const guardados = [...new Set(acordes.map(acorde => acorde.nombre.trim() || tr('Sin nombre')))]
+  const guardados = [...new Set(acordes.map(acorde => acorde.nombre.trim()).filter(Boolean))]
 
   useEffect(() => { panel.current.scrollIntoView({ block: 'nearest' }) }, [])
 
@@ -26,13 +26,13 @@ export default function SelectorAcordeEstructura({ acordes, existente, onElegir,
       <div className="relative min-w-0 flex-1">
         <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-butter-muted" />
         <input id={id} list={`${id}-sugerencias`} maxLength={64} autoComplete="off" spellCheck={false}
-          value={consulta} onChange={evento => setConsulta(evento.target.value)} placeholder="Am, F♯m7, D/F♯"
+          value={consulta} onChange={evento => setConsulta(evento.target.value)} placeholder={['Am', 'F♯m7', 'D/F♯'].map(cifrado).join(', ')}
           onKeyDown={evento => {
             if (evento.key !== 'Enter' || evento.nativeEvent.isComposing) return
             evento.preventDefault()
             if (valido) onElegir(nombre)
           }}
-          className="min-h-11 w-full rounded-lg border border-borde bg-fondo pl-9 pr-2 text-base text-butter focus:border-teal focus:outline-none sm:text-sm" />
+          className="campo-control w-full pl-9 pr-2 text-base sm:text-sm" />
         <datalist id={`${id}-sugerencias`}>{sugerencias.map(acorde => <option key={acorde.nombre} value={cifrado(acorde.nombre)} />)}</datalist>
       </div>
       <button type="button" disabled={!valido} onClick={() => onElegir(nombre)}

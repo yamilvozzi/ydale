@@ -69,3 +69,23 @@ test('ambos bajos exportan la fundamental guardada e identifican una sola voz de
     assert.match(imprimirTema(contenidoTemaPDF({ arreglo_v2: guardarNotas({ acordes: [reabierta] }) }), ['acordes']), /Bajo · Una voz/)
   }
 })
+
+test('la guitarra conserva los bemoles de la propuesta en el editor, la tarjeta y los PDF', () => {
+  const guitarra = representacionDe({})
+  const base = interpretarAcorde('Eb')
+  const [propuesta] = guitarra.propuestasDelModal(base, {})
+  const acorde = guitarra.propuestaAEditable(base, propuesta)
+  const arreglo_v2 = guardarNotas({ acordes: [acorde] })
+  const [guardado] = leerNotas(arreglo_v2).acordes
+  for (const editable of [true, false]) {
+    const notas = vistaAcorde(guardado, editable).filas.flatMap(fila =>
+      [fila.abierta, ...fila.celdas].filter(c => ['aire', 'presionada'].includes(c?.estado)).map(c => c.nota))
+    assert.deepEqual(new Set(notas), new Set(['Eb', 'G', 'Bb']))
+  }
+  const pizarra = ponerElemento(pizarraVacia(), 'acorde', guardado)
+  for (const html of [imprimirPizarra(pizarra), imprimirTema(contenidoTemaPDF({ arreglo_v2 }), ['acordes'])]) {
+    assert.match(html, />Bb</)
+    assert.doesNotMatch(html, />(D#|A#)</)
+  }
+  assert.deepEqual(guardado, acorde)
+})

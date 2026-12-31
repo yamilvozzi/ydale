@@ -15,7 +15,11 @@ export function filtrarAcordes(consulta) {
   if (!texto) return CATALOGO_ACORDES
   const raiz = texto.match(/^[a-g][#b]?/)?.[0]
   if (!raiz) return []
-  return CATALOGO_ACORDES.filter((acorde) =>
+  const opciones = CATALOGO_ACORDES.filter((acorde) =>
     acorde.raiz.toLowerCase() === raiz && acorde.nombre.toLowerCase().startsWith(texto)
   )
+  // Enter confirma la primera opción. C/E debe preceder a C/Eb.
+  const exacta = opciones.findIndex(acorde => acorde.nombre.toLowerCase() === texto)
+  if (exacta > 0) opciones.unshift(...opciones.splice(exacta, 1))
+  return opciones
 }
