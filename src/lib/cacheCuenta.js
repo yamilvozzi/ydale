@@ -70,7 +70,7 @@ export function fetchDeCuenta({
     let respuesta
     try {
       if (!online()) throw new Error(tr('Sin conexión'))
-      if (!await comprobarWorker()) throw new Error(tr('Actualizá YDALE para acceder a los datos'))
+      if (!await comprobarWorker()) throw new Error(tr('Actualizá {{aplicacion}} para acceder a los datos'))
       comprobarCuenta()
       const control = clave ? new AbortController() : null
       const cancelar = () => control?.abort(init.signal.reason)

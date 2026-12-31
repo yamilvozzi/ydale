@@ -1,9 +1,22 @@
-/* Varela Round: única tipografía de marca del proyecto. */
-@import url("https://fonts.googleapis.com/css2?family=Varela+Round&display=swap");
 @import "tailwindcss";
 
+/* Manrope variable, subconjuntos latinos de Fontsource. Licencia OFL en fonts/manrope. */
+@font-face {
+  font-family: "Manrope";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/manrope/manrope-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: "Manrope";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/manrope/manrope-latin-wght-normal.woff2") format("woff2");
+}
+
 @theme {
-  --font-sans: "Varela Round", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   /* Paleta: grafito oscuro + teal/green como acentos + butter como texto.
      El petróleo distingue la blue note sin romper la identidad visual. */
@@ -22,7 +35,9 @@
 
 @layer base {
   :root { color-scheme: dark; }
-  body { font-family: var(--font-sans); }
+  body { font-family: var(--font-sans); font-weight: 400; }
+  button, select, label, nav a { font-weight: 500; }
+  strong, b, h1, h2, h3 { font-weight: 600; }
   button:enabled, select:enabled { cursor: pointer; }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--color-teal); }
   :where(button, a, select, input, textarea):focus-visible {
@@ -249,41 +264,38 @@ button.letra-acorde::before { content: ''; position: absolute; inset: -0.2rem -0
 button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 .letra-acorde-ausente { color: var(--color-butter-muted); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .nota-carga {
-    animation: pulso-nota 1.2s ease-in-out infinite both;
-  }
-  @keyframes pulso-nota {
-    0%, 60%, 100% { opacity: .48; transform: translateY(0); }
-    30% { opacity: 1; transform: translateY(-4px); }
-  }
-}
-
-/* Ventana apaisada sobre el original cuadrado: recorta el fondo sobrante,
-   conserva las letras y reserva el espacio incluso antes de cargar la imagen. */
 .marca-logo {
-  display: block;
-  width: clamp(11rem, 28vw, 13.5rem);
-  max-width: 100%;
-  aspect-ratio: 1.35;
-  margin-inline: auto;
-  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 12%));
+  --fuente-marca: "Manrope", system-ui, sans-serif;
+  display: inline-block;
+  font-family: var(--fuente-marca);
+  font-size: clamp(2.875rem, 7.6vw, 5rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -.053em;
+  padding-right: .053em;
+  text-transform: lowercase;
+  color: var(--color-butter);
 }
 
-.marca-logo-imagen {
+.pentagrama-carga {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 54%;
-  border-radius: 14px 20px 16px 18px;
-  /* El fade afecta sólo el perímetro; el centro mantiene los colores fuente. */
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 5px, #000 calc(100% - 5px), transparent),
-    linear-gradient(to bottom, transparent, #000 4px, #000 calc(100% - 4px), transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 5px, #000 calc(100% - 5px), transparent),
-    linear-gradient(to bottom, transparent, #000 4px, #000 calc(100% - 4px), transparent);
-  mask-composite: intersect;
+  width: min(60vw, 15rem);
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 18% 82%, transparent);
+}
+.ondas-carga { opacity: .42; }
+/* Una longitud de onda por ciclo. Las negras siguen la fase de su línea. */
+@media (prefers-reduced-motion: no-preference) {
+  .ondas-carga { animation: oleaje 6s linear infinite; }
+  .nota-carga { animation: flotar 6s ease-in-out var(--fase) infinite; }
+  @keyframes oleaje { to { transform: translateX(-200px); } }
+  @keyframes flotar {
+    0%, 100% { transform: translateY(4.5px); }
+    50% { transform: translateY(-4.5px); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nota-carga { transform: translateY(var(--altura)); }
 }
 
 /* NavLink aporta aria-current; todas las secciones comparten este estado. */
@@ -551,7 +563,7 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 .escala-control[aria-pressed="true"] {
   --boton-fondo: color-mix(in srgb, var(--color-teal) 42%, transparent);
   --boton-contorno: color-mix(in srgb, var(--color-teal) 66%, var(--color-butter));
-  font-weight: 700;
+  font-weight: 600;
 }
 .escala-control[aria-pressed="true"][data-grado] {
   --boton-fondo: var(--color-grado);
@@ -760,7 +772,7 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   padding: 0.5rem;
 }
 /* Sólo los títulos principales de los modales; conserva tipografía y medidas. */
-.modal-titulo { font-weight: 400; letter-spacing: .04em; overflow-wrap: anywhere; color: var(--color-butter); text-transform: uppercase; }
+.modal-titulo { font-weight: 600; letter-spacing: .025em; overflow-wrap: anywhere; color: var(--color-butter); text-transform: uppercase; }
 .circulo-modal-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .circulo-modal-pie { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; text-align: center; }
 .circulo-quintas {
@@ -790,7 +802,7 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 .circulo-nota { font-size: 26px; }
 .circulo-grado { font-size: 19px; }
 .circulo-equivalente { font-size: 16px; }
-.circulo-sector.circulo-nivel-tonica .circulo-nota { font-weight: 700; }
+.circulo-sector.circulo-nivel-tonica .circulo-nota { font-weight: 600; }
 .circulo-centro {
   position: absolute;
   inset: 50% auto auto 50%;

@@ -1,34 +1,27 @@
 import sharp from 'sharp'
-import { fileURLToPath } from 'node:url'
 import { mkdir, writeFile } from 'node:fs/promises'
 
 const publicDir = new URL('../public/', import.meta.url)
-const source = fileURLToPath(new URL('icon.png', publicDir))
 await mkdir(new URL('icons/', publicDir), { recursive: true })
 
-// El borde de la imagen maestra proporciona el color del margen añadido.
-const { data } = await sharp(source).extract({ left: 0, top: 0, width: 1, height: 1 }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
-const background = { r: data[0], g: data[1], b: data[2], alpha: 1 }
+// Negra provisional. Se conserva el nombre de cada recurso instalado.
+const source = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1024" height="1024">
+  <rect width="64" height="64" fill="#1a1d1c"/>
+  <g fill="#f2ede0">
+    <ellipse cx="28" cy="44" rx="13" ry="8.5" transform="rotate(-24 28 44)"/>
+    <rect x="35" y="10" width="5" height="32" rx="2.5"/>
+  </g>
+</svg>`)
+await writeFile(new URL('icon.png', publicDir), await sharp(source).png().toBuffer())
 
-async function raster(size, maskable = false) {
-  // Un cuadrado de lado 56% cabe COMPLETO dentro del círculo seguro de radio
-  // 40%, incluidas sus esquinas. No se recorta ni se estira el arte original.
-  const innerSize = maskable ? Math.floor(size * 0.56) : size
-  const artwork = await sharp(source)
-    .resize(innerSize, innerSize, { fit: 'contain', background, kernel: 'lanczos3' })
-    .flatten({ background })
-    .png()
-    .toBuffer()
-  if (!maskable) return artwork
-  return sharp({ create: { width: size, height: size, channels: 3, background } })
-    .composite([{ input: artwork, gravity: 'centre' }])
-    .png()
-    .toBuffer()
+async function raster(size) {
+  // Toda la nota queda a menos del 40% del centro en la versión maskable.
+  return sharp(source).resize(size, size).png().toBuffer()
 }
 
 for (const size of [192, 512]) {
   await writeFile(new URL(`icons/ydale-${size}.png`, publicDir), await raster(size))
-  await writeFile(new URL(`icons/ydale-maskable-${size}.png`, publicDir), await raster(size, true))
+  await writeFile(new URL(`icons/ydale-maskable-${size}.png`, publicDir), await raster(size))
 }
 for (const size of [152, 167, 180]) {
   const name = size === 180 ? 'apple-touch-icon.png' : `icons/ydale-apple-${size}.png`
@@ -56,4 +49,4 @@ images.forEach((bytes, index) => {
   offset += bytes.length
 })
 await writeFile(new URL('favicon.ico', publicDir), Buffer.concat([header, ...images]))
-console.log('Iconos PWA, maskable, Apple y favicon generados desde public/icon.png.')
+console.log('Iconos PWA, maskable, Apple y favicon generados desde la nota provisional.')

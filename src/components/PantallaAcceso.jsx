@@ -25,17 +25,24 @@ const acciones = {
 }
 
 export function CargaAcceso({ mensaje }) {
-  return <main className="grid min-h-dvh place-content-center gap-5 px-5 py-6">
-    <Logo />
-    <div role="status" className="flex justify-center gap-2 text-butter">
+  return <main className="grid min-h-dvh place-items-center px-5 py-6">
+    <div role="status">
       <span className="sr-only">{mensaje}</span>
-      {[0, 1, 2].map(indice => (
-        <svg key={indice} aria-hidden="true" className="nota-carga" width="14" height="21" viewBox="0 0 14 21"
-          style={{ animationDelay: `${indice * 150}ms` }}>
-          <ellipse cx="6" cy="16.5" rx="5" ry="3.3" transform="rotate(-24 6 16.5)" fill="currentColor" />
-          <path d="M10 15V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      ))}
+      <svg className="pentagrama-carga" viewBox="0 0 200 96" aria-hidden="true">
+        <g className="ondas-carga" fill="none" stroke="currentColor" strokeWidth="1">
+          {[34, 42, 50, 58, 66].map(y => (
+            <path key={y} d={`M0 ${y} c33.33 6 66.67 6 100 0 s66.67 -6 100 0 s66.67 6 100 0 s66.67 -6 100 0`} />
+          ))}
+        </g>
+        {[58, 46, 50].map((y, i) => (
+          <g key={y} transform={`translate(${50 * (i + 1)} ${y})`}>
+            <g className="nota-carga" style={{ '--fase': `${-i * 1.5}s`, '--altura': `${(1 - i) * 4.5}px` }}>
+              <ellipse rx="5.8" ry="3.8" transform="rotate(-24)" fill="currentColor" />
+              <path d="M4.6 -1.8V-26" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </g>
+          </g>
+        ))}
+      </svg>
     </div>
   </main>
 }
@@ -43,10 +50,10 @@ export function CargaAcceso({ mensaje }) {
 export default function PantallaAcceso({ children }) {
   return <main className="grid min-h-dvh place-items-center px-5 py-6 sm:px-8 sm:py-10">
     <div className="grid w-full max-w-md gap-5 md:max-w-[59rem] md:grid-cols-[0.93fr_1.07fr] md:gap-0 md:overflow-hidden md:rounded-3xl md:border md:border-borde md:bg-superficie">
-      <div className="grid place-items-center [&_.marca-logo]:w-36 md:border-r md:border-borde md:bg-linear-to-br md:from-fondo md:to-green/30 md:px-8 md:[&_.marca-logo]:w-56 lg:[&_.marca-logo]:w-68">
+      <div className="grid place-items-center min-w-0 md:border-r md:border-borde md:bg-linear-to-br md:from-fondo md:to-green/30 md:px-8">
         <Logo />
       </div>
-      <section aria-label={tr('Acceso a YDALE')} className="min-w-0 md:p-9 lg:p-12">
+      <section aria-label={tr('Acceso a {{aplicacion}}')} className="min-w-0 md:p-9 lg:p-12">
         {children}
       </section>
     </div>

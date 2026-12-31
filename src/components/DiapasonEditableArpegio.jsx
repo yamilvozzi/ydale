@@ -21,7 +21,7 @@ export default function DiapasonEditableArpegio({ diapason, longitudVentana, not
     aria-label={tr('Diapasón editable, trastes {{v0}} a {{v1}}', { v0: inicio, v1: trastes.at(-1) })}>
     <div className="digitacion-diapason" style={{ '--digitacion-columnas': trastes.length }}>
       <div className="digitacion-celdas mb-5">
-        {trastes.map(traste => <span key={traste} className="text-center text-sm font-bold text-butter">
+        {trastes.map(traste => <span key={traste} className="text-center text-sm font-semibold text-butter">
           {traste === 0 || traste === inicio || traste === trastes.at(-1) || diapason.referencias.includes(traste) ? traste : ''}
         </span>)}
       </div>

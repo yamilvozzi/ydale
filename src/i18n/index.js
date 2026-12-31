@@ -1,3 +1,4 @@
+import { nombreAplicacion } from '../marca.js'
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import interfazEs from './es/interfaz.json' with { type: 'json' }
@@ -36,7 +37,7 @@ i18n.use(initReactI18next).init({
   },
   lng: inicial, fallbackLng: 'es', initAsync: false,
   keySeparator: false, nsSeparator: false,
-  interpolation: { escapeValue: false, skipOnVariables: true },
+  interpolation: { defaultVariables: { aplicacion: nombreAplicacion }, escapeValue: false, skipOnVariables: true },
 })
 export const tr = (clave, valores) => i18n.t(clave, valores)
 export const idioma = () => i18n.language

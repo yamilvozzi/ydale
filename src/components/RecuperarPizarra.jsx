@@ -1,3 +1,4 @@
+import { nombreAplicacion } from '../marca.js'
 import { tr } from '../i18n/index.js'
 import { useEffect, useState } from 'react'
 import { useCuenta } from '../context/cuenta'
@@ -34,7 +35,7 @@ export default function RecuperarPizarra() {
     const url = URL.createObjectURL(new Blob([borrador.original], { type: 'application/json' }))
     const enlace = document.createElement('a')
     enlace.href = url
-    enlace.download = 'YDALE-pizarra-anterior.json'
+    enlace.download = nombreAplicacion + '-pizarra-anterior.json'
     enlace.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }

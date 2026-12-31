@@ -26,7 +26,7 @@ export default function Diapason({ diapason, etiqueta, cantidadTrastes = diapaso
         {trastes.map((traste) => (
           <div
             key={traste}
-            className="-translate-y-1 text-center text-sm font-bold text-butter sm:text-base"
+            className="-translate-y-1 text-center text-sm font-semibold text-butter sm:text-base"
           >
             {diapason.referencias.includes(traste) || traste === cantidadTrastes ? traste : null}
           </div>

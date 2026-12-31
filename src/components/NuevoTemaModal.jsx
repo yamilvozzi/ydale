@@ -68,7 +68,7 @@ export default function NuevoTemaModal({ onCerrar, onGuardado, temaEditando = nu
           <input
             value={artista}
             onChange={(e) => setArtista(e.target.value)}
-            placeholder={tr('Ej.: Y daaaale!')}
+            placeholder={tr('Ej.: Luna Sur')}
             disabled={guardando}
             className="campo-control placeholder:text-butter-muted"
           />

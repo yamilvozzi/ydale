@@ -6,6 +6,7 @@ import { crearAcorde, guardarNotas } from './notasConAcordes.js'
 test('setlist imprime fecha, lugar y apariciones repetidas en su orden exacto', () => {
   const html = imprimirSetlist({ title: 'Repertorio <prueba>', date: '2026-11-11', place: 'Sala',
     items: [{ nombre: 'Segundo' }, { nombre: 'Primero', artista: 'Banda' }, { nombre: 'Segundo' }] })
+  assert.doesNotMatch(html, /class="marca"/)
   assert.match(html, /size: A4 portrait/)
   assert.match(html, /miércoles, 11 de noviembre de 2026/)
   assert.match(html, /Repertorio &lt;prueba&gt;/)

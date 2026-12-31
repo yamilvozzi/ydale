@@ -1,3 +1,4 @@
+import { nombreAplicacion, descripcionAplicacion } from './src/marca.js'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -6,19 +7,26 @@ import { VitePWA } from 'vite-plugin-pwa'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    {
+      name: 'identidad-publica',
+      transformIndexHtml(html) {
+        return html.replaceAll('__NOMBRE_APP__', nombreAplicacion)
+          .replaceAll('__DESCRIPCION_APP__', descripcionAplicacion)
+      },
+    },
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icons/*.png', 'logo.png'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icons/*.png'],
       manifest: {
-        name: 'YDALE',
-        short_name: 'YDALE',
+        name: nombreAplicacion,
+        short_name: nombreAplicacion,
         lang: 'es',
         id: '/',
         start_url: '/',
         scope: '/',
-        description: 'Cuaderno digital de la banda',
+        description: descripcionAplicacion,
         theme_color: '#1a1d1c',
         background_color: '#1a1d1c',
         display: 'standalone',
@@ -51,11 +59,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Conservar logo.png original (2,38 MB) y disponible también sin conexión.
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Precachea todo el bundle de la app (JS, CSS, HTML) para que
         // abra sin conexión una vez visitada al menos una vez.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         // El service worker sólo guarda recursos estáticos. Los datos se leen por cuenta.
         importScripts: ['sw-cuentas.js'],
         navigateFallbackDenylist: [/^\/(?:auth|rest|storage)\/v1\//],

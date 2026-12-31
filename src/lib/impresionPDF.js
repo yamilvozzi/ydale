@@ -36,7 +36,6 @@ const estilos = `
   .cabecera-pizarra h1 { font-size: 9.5pt; margin-bottom: 0 }
   :is(.cabecera-tema, .cabecera-pizarra) + section > h2:first-child,
   .hoja > section:first-child > h2:first-child { margin-top: 0 }
-  .marca { font-size: 9pt; font-weight: bold; letter-spacing: .14em; margin-bottom: 2mm }
   .dato { color: #444; font-size: 9.5pt }
   .columnas { columns: 2; column-gap: 6mm }
   .ficha, .bloque, .estrofa, .diagrama { break-inside: avoid; margin: 0 0 2.5mm }
@@ -108,10 +107,9 @@ function documento(titulo, subtitulos, cuerpo, orientacion, tipo) {
   const esSetlist = tipo === 'setlist'
   // Ocupar sólo el margen superior conserva la numeración nativa en el pie.
   const margenSuperior = esSetlist ? '' : '@top-left { content: " " } @top-center { content: " " } @top-right { content: " " }'
-  const marca = esSetlist ? '<p class="marca">YDALE</p>' : ''
   const datos = subtitulos.filter(Boolean).map(dato => `<p class="dato">${texto(dato)}</p>`).join('')
   const cabecera = tipo === 'pizarra' && !titulo ? '' :
-    `<header class="cabecera cabecera-${tipo}">${marca}<h1>${texto(titulo)}</h1>${datos}</header>`
+    `<header class="cabecera cabecera-${tipo}"><h1>${texto(titulo)}</h1>${datos}</header>`
   return `<!doctype html><html lang="${idioma()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${texto(titulo)}</title>
     <style>@page { size: A4 ${apaisado ? 'landscape' : 'portrait'}; margin: 12mm; ${margenSuperior} }${estilos}</style></head>
     <body class="${apaisado ? 'apaisado' : 'vertical'}"><div class="barra"><button type="button" onclick="window.print()">${tr('Imprimir / Guardar como PDF')}</button></div>
@@ -120,7 +118,7 @@ function documento(titulo, subtitulos, cuerpo, orientacion, tipo) {
 
 export function abrirImpresionPDF(html) {
   const vista = window.open('about:blank', '_blank')
-  if (!vista) throw new Error(tr('El navegador bloqueó la vista de impresión. Permití las ventanas emergentes para YDALE e intentá de nuevo.'))
+  if (!vista) throw new Error(tr('El navegador bloqueó la vista de impresión. Permití las ventanas emergentes para {{aplicacion}} e intentá de nuevo.'))
   vista.opener = null
   vista.document.open()
   vista.document.write(html)

@@ -100,7 +100,7 @@ function ComprobarCuenta({ cuenta, usuario, children }) {
   if (typeof resultado === 'boolean') {
     return <CuentaContext.Provider value={{ ...cuenta, perfil, guardarPerfil, activo, cambiarInstrumento, propietarioLegado: resultado }}>{children}</CuentaContext.Provider>
   }
-  if (resultado === null) return <CargaAcceso mensaje={tr('Abriendo YDALE…')} />
+  if (resultado === null) return <CargaAcceso mensaje={tr('Abriendo {{aplicacion}}…')} />
   return <PantallaAcceso><div className="grid gap-3">
       <p role="alert" className="text-sm text-butter-muted">{tr('No se pudo comprobar el acceso a tus datos. Revisá la conexión e intentá de nuevo.')}</p>
       <button type="button" className={botonAcceso} onClick={() => { setResultado(null); setIntento(valor => valor + 1) }}>{tr('Reintentar')}</button>
@@ -376,7 +376,7 @@ export default function Acceso({ children }) {
     return <CargaAcceso mensaje={tr('Comprobando la sesión…')} />
   }
   return <PantallaAcceso>
-    {!autenticacion ? <MensajeAcceso aviso={{ error: true, mensaje: tr('Falta configurar la conexión de YDALE.') }} />
+    {!autenticacion ? <MensajeAcceso aviso={{ error: true, mensaje: tr('Falta configurar la conexión de {{aplicacion}}.') }} />
       : confirmacionCorreo ? <div className="grid gap-4">
         <h1 className="text-2xl">{enlace.tipo === 'recovery' ? tr('Recuperar contraseña') : tr('Confirmar correo')}</h1>
         <MensajeAcceso aviso={aviso} />
@@ -386,7 +386,7 @@ export default function Acceso({ children }) {
       </div>
         : recuperando && contrasenaGuardada === sesionId ? <div className="grid gap-4">
             <h1 className="text-2xl">{tr('Contraseña actualizada')}</h1>
-            <button type="button" className={botonAcceso} onClick={completarRecuperacion}>{tr('Entrar a YDALE')}</button>
+            <button type="button" className={botonAcceso} onClick={completarRecuperacion}>{tr('Entrar a {{aplicacion}}')}</button>
           </div>
             : <FormularioAcceso key={recuperando ? sesionId : 'acceso'} modo={recuperando ? 'nueva' : modo}
               cambiarModo={cambiarModo} enviar={enviarCorreo} google={entrar} ocupado={ocupado} aviso={aviso} cancelar={cancelarRecuperacion} />}
