@@ -1,3 +1,4 @@
+import { resumenAcordeBajo } from './vistaAcordeBajo.js'
 import { leerPerfil } from './perfil.js'
 import { cambiosPizarra, guardarTrabajoPizarra, leerTrabajoPizarra } from './proyectosPizarra.js'
 import assert from 'node:assert/strict'
@@ -77,7 +78,7 @@ for (const [instrumento, alturas] of [['bajo4', [43, 38, 33, 28]], ['bajo5', [43
   test(instrumento + ' · tríadas compactas, inversión, edición manual y transporte físico por cuerda', () => {
     for (const nombre of ['C', 'Dm', 'F#dim', 'Bbaug', 'C/E', 'C/G']) {
       const acorde = interpretarAcorde(nombre)
-      const propuestas = bajo.propuestasDelModal(acorde)
+      const propuestas = bajo.propuestasDelModal(acorde, { voces: '3' })
       assert.ok(propuestas.length, nombre)
       for (const p of propuestas) {
         const trastes = p.principal.map(n => n.traste)
@@ -89,7 +90,28 @@ for (const [instrumento, alturas] of [['bajo4', [43, 38, 33, 28]], ['bajo5', [43
         assert.ok(vistaAcorde(dibujo).trastes.every(n => Number(n) <= 20))
       }
     }
-    assert.deepEqual(bajo.propuestasDelModal(interpretarAcorde('C7')), [])
+    for (const nombre of ['C7', 'Dm7', 'Emaj7', 'C7sus4', 'Cdim7', 'C7/Bb']) {
+      const acorde = interpretarAcorde(nombre)
+      const propuestas = bajo.propuestasDelModal(acorde, { voces: '4' })
+      assert.ok(propuestas.length, nombre)
+      for (const p of propuestas) {
+        assert.equal(p.omitidas.length, 0)
+        assert.equal(new Set(p.principal.map(n => n.cuerda)).size, 4)
+        if (acorde.bajo) assert.equal(p.principal.at(-1).clase, acorde.bajo.clase)
+      }
+    }
+    for (const nombre of ['Csus2', 'Csus4', 'C7', 'C7sus4']) {
+      const acorde = interpretarAcorde(nombre)
+      const [p] = bajo.propuestasDelModal(acorde, { voces: '2', grupo: '1-3' })
+      assert.equal(p.principal.length, 2)
+      assert.ok(p.principal.every(n => n.cuerda <= 2))
+      assert.ok(!p.omitidas.some(n => n.esencial && n.intervalo !== 7))
+      const guardado = leerNotas(guardarNotas({ acordes: [bajo.propuestaAEditable(acorde, p)] })).acordes[0]
+      assert.ok(resumenAcordeBajo(guardado).includes('Sin'))
+      assert.match(imprimirPizarra({ version: 2, elementos: [{ tipo: 'acorde', datos: guardado }] }), /Voces .+ · Sin/)
+    }
+    assert.deepEqual(bajo.propuestasDelModal(interpretarAcorde('C7'), { voces: '4', grupo: '1-3' }), [])
+    assert.ok(bajo.propuestasDelModal(interpretarAcorde('B'), { voces: '1' }).every(v => v.principal[0].clase === 11))
     const manual = bajo.editor.editarCelda({ ...bajo.editor.crearAcorde(), trastes: ['9','10','11','12'] }, 0, 3, false)
     const transportado = bajo.trasladarVoces(manual, 1)
     assert.equal(transportado.trastes[0], '13')
@@ -128,7 +150,7 @@ for (const [instrumento, alturas] of [['bajo4', [43, 38, 33, 28]], ['bajo5', [43
         assert.match(pdf, /class="nota-referencia"/)
         assert.match(pdf, /data-grado="3"/)
         for (const html of [pdf, imprimirPizarra(documento)]) {
-          assert.ok(html.includes(tr('Bajo de ' + cantidad + ' cuerdas')))
+          assert.ok(html.includes('<p class="diagrama-instrumento">' + tr('Bajo') + '</p>'))
           assert.ok(html.includes(notacion === 'latina' ? 'Rebmaj7' : 'Dbmaj7'))
           assert.match(html, /class="traste">20</)
           assert.ok(html.includes(cantidad === 5 ? 'y2="109"' : 'y2="89"'))

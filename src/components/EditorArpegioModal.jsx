@@ -28,6 +28,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
   const acceso = useRef(null)
   const visitado = useRef(false)
   const controlesReferencia = useId()
+  const otraCalidad = esTrompeta(borrador) && !grupos.some(g => g.opciones.some(o => o.calidad === borrador.calidad))
   const vistaPrevia = { ...borrador, escalaReferencia: referenciaActiva ? escala : null }
   useLayoutEffect(() => {
     if (personalizando) {
@@ -47,11 +48,12 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
         salida={salida} onSalir={() => setPersonalizando(false)} />}
       <form hidden={personalizando} onSubmit={evento => { evento.preventDefault(); if (!guardando) onGuardar(vistaPrevia, vistaEditor.vistaGrafico) }}>
         <fieldset disabled={guardando} className="min-w-0">
-          <Instrumento datos={borrador} onChange={arpegio?.id ? null : contexto => { vistaEditor.onVistaGrafico(null); setBorrador({ ...borrador, contexto }) }} />
+          <Instrumento datos={borrador} onChange={arpegio?.id ? null : contexto => { vistaEditor.onVistaGrafico(null); setBorrador(normalizarArpegio({ ...borrador, contexto })) }} />
           <div className="mb-4 grid gap-3 sm:mb-5 sm:gap-5 lg:grid-cols-[1fr_2fr]">
             <SelectorTonica concierto={esTrompeta(borrador)} titulo={tr('Fundamental')} tonica={borrador.tonica}
               onChange={tonica => setBorrador(actual => ({ ...actual, tonica }))} />
             <div role="group" aria-label={tr('Tipo de acorde')} className="grid min-w-0 gap-2">
+              {otraCalidad && <p className="text-sm text-butter">{cifradoArpegio(borrador)}</p>}
               {grupos.map(({ nombre, opciones, columnas }) => (
                 <fieldset key={nombre} className="min-w-0">
                   <legend className="mb-1 text-xs uppercase tracking-wide text-butter-muted">{tr(nombre)}</legend>

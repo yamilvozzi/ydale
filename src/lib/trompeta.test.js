@@ -96,8 +96,8 @@ test('Repertorio y Pizarra imprimen la misma lectura, registro, grado y alternat
       assert.equal(secuencia.notas[1].principal, '3')
       const html = imprimirTema(contenidoTemaPDF(tema,[escala]), ['escala','acordes'], 'vertical', vistas)
       for (const pdf of [html, imprimirPizarra(pizarra, null, 'vertical', vistas)]) {
-        assert.ok(pdf.includes(tr('Trompeta en Si♭')))
-        assert.ok(pdf.includes(tr('Escrita') + ' · ' + (sistema === 'latina' ? 'Domaj7' : 'Cmaj7')))
+        assert.ok(pdf.includes(tr('Trompeta') + ' · ' + tr('Tonalidad escrita')))
+        assert.ok(pdf.includes(tr('Arpegio · {{v0}}', { v0: sistema === 'latina' ? 'Domaj7' : 'Cmaj7' })))
         assert.ok(pdf.includes(sistema === 'latina' ? 'Sib3' : 'Bb3'))
         assert.ok(pdf.includes(secuencia.guia))
         assert.ok(pdf.includes('<b>3</b><small>' + secuencia.notas[1].nombre + '</small><i class="libre"></i><i class="libre"></i><i class="presionado"></i>'))
@@ -105,4 +105,18 @@ test('Repertorio y Pizarra imprimen la misma lectura, registro, grado y alternat
     }
   } finally { elegirIdioma('es'); elegirNotacion('americana') }
   assert.deepEqual({ tema, pizarra }, copia)
+})
+
+test('la trompeta reabre arpegios suspendidos y extendidos en el registro elegido', () => {
+  for (const calidad of ['sus2', '7sus4', 'maj9', '13']) {
+    const datos = { ...arpegio, calidad }
+    const guardado = leerNotas(guardarNotas({ acordes: [], arpegios: [datos] })).arpegios[0]
+    assert.equal(guardado.calidad, calidad)
+    assert.deepEqual(guardado.contexto, contexto)
+    const { notas } = adaptador.secuencia(guardado)
+    assert.ok(notas.every(n => n.pistones.length === 3))
+    assert.deepEqual(notas.map(n => n.midi), notas.map(n => n.midi).sort((a,b) => a-b))
+    assert.equal(notas.at(-1).midi - notas[0].midi, 12)
+    if (calidad === '13') assert.ok(notas.some(n => n.grado === 13))
+  }
 })

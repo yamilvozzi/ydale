@@ -1,3 +1,4 @@
+import { buscarPosicionesBajo } from './acordes.js'
 import { claseDeNota } from '../../teoria/notas.js'
 import { componerArpegio } from '../../teoria/acordes.js'
 import { componerEscala } from '../../teoria/escalas.js'
@@ -67,32 +68,7 @@ export function crearAdaptadorBajo({ id, diapason }) {
     })
   }
 
-  // Tríadas próximas en las tres cuerdas superiores. Evitar voces cerradas
-  // en el registro grave, extensiones grandes y bajos ajenos a la tríada.
-  function propuestasDelModal(acorde) {
-    if (acorde?.notas.length !== 3) return []
-    const resultados = []
-    for (let inicio = 5; inicio <= diapason.completos; inicio++) {
-      const voces = [2, 1, 0].map(cuerda => {
-        const opciones = []
-        for (let t = inicio; t <= Math.min(inicio + 3, diapason.completos); t++) {
-          const midi = diapason.alturas[cuerda] + t
-          const nota = acorde.notas.find(n => n.clase === midi % 12)
-          if (nota) opciones.push({ cuerda, traste: t, midi, nota: nota.nombre, clase: nota.clase,
-            esTonica: nota.clase === acorde.raiz.clase, esBajo: Boolean(acorde.bajo) && cuerda === 2 })
-        }
-        return opciones
-      })
-      for (const a of voces[0]) for (const d of voces[1]) for (const g of voces[2]) {
-        if (acorde.bajo && a.clase !== acorde.bajo.clase) continue
-        if (Math.min(a.traste, d.traste, g.traste) !== inicio || d.midi - a.midi < 3 || g.midi - d.midi < 3) continue
-        if (new Set([a.clase, d.clase, g.clase]).size !== 3) continue
-        if (inicio < 8 && Math.max(a.traste, d.traste, g.traste) - inicio > 2) continue
-        resultados.push({ principal: [g, d, a], completo: true })
-      }
-    }
-    return resultados.sort((a, b) => Number(b.principal[2].esTonica) - Number(a.principal[2].esTonica))
-  }
+  const propuestasDelModal = (acorde, filtros) => buscarPosicionesBajo(diapason, acorde, filtros)
 
   const contexto = { instrumento: id, afinacion: 'estandar' }
   return {

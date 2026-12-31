@@ -38,3 +38,8 @@ export function tituloInstrumental(datos, titulo) {
   if (esTrompeta(datos)) return tr(instrumentos[datos.contexto.instrumento].nombre) + ' · ' + tr('Concierto') + ' ' + titulo
   return esBajo(datos) ? titulo + ' · ' + tr(instrumentos[datos.contexto.instrumento].nombre) : titulo
 }
+
+export function instrumentoBreve(datos) {
+  if (esTrompeta(datos)) return tr('Trompeta')
+  return tr(esBajo(datos) ? 'Bajo' : 'Guitarra')
+}

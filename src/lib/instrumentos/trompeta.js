@@ -47,9 +47,11 @@ function secuencia(datos, vista = {}) {
   const inicio = registros.find(r => r.midi === vista.inicio) ??
     registros.find(r => r.midi >= 60 && !r.descendente) ?? registros[0]
   const base = inicio.real.octava - Number(inicio.descendente)
-  const pasos = [...formula, { ...formula[0], semitonos: 12, grado: 8 }]
-  const notas = pasos.map(({ grado, semitonos }) => {
-    const real = transponerAltura({ nota: tonica, octava: base }, { pasos: grado - 1, semitonos })
+  // Llevar las extensiones al mismo registro para leer toda la fórmula en una octava.
+  const pasos = tipo ? formula : [...formula].sort((a, b) => a.semitonos % 12 - b.semitonos % 12)
+  const recorrido = [...pasos, { semitonos: 12, grado: 8 }]
+  const notas = recorrido.map(({ grado, semitonos }) => {
+    const real = transponerAltura({ nota: tonica, octava: base }, { pasos: grado === 8 ? 7 : (grado - 1) % 7, semitonos: grado === 8 ? 12 : semitonos % 12 })
     const parte = escrita(real)
     const midi = alturaAbsoluta(parte)
     const opciones = digitaciones(midi)

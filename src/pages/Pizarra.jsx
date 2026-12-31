@@ -154,8 +154,8 @@ export default function Pizarra() {
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'bloque' })} aria-label={tr('+ Bloque')} className={botonAgregar}><Plus size={17} /> {tr('Bloque')}</button>
           {activo !== trompeta.id && <>
             <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'acorde' })} aria-label={tr('+ Acorde')} className={botonAgregar}><Plus size={17} /> {tr('Acorde')}</button>
-            <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'generador' })} className={botonAgregar}><WandSparkles size={17} /> {tr('Generador')}</button>
           </>}
+          <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'generador' })} className={botonAgregar}><WandSparkles size={17} /> {tr('Generador')}</button>
           <button type="button" onClick={() => setCirculoAbierto(true)} className={botonAgregar}><CircleDot size={17} /> {tr('Círculo de quintas')}</button>
           <button type="button" onClick={() => setTapAbierto(true)} className={botonAgregar}><Timer size={17} /> Tap Tempo</button>
         </div>
@@ -202,6 +202,7 @@ export default function Pizarra() {
       {editor?.tipo === 'generador' && <GeneradorAcordesModal
         onCerrar={() => setEditor(null)}
         onElegir={(datos) => alGuardar('acorde', datos)}
+        onArpegio={(datos, grafico) => alGuardar('arpegio', datos, grafico)}
         onEditar={(datos) => setEditor({ tipo: 'acorde', datos: { ...datos, esNuevo: true } })}
         errorGuardado={error}
       />}

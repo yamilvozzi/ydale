@@ -10,7 +10,7 @@ export function propuestaAEditable(acorde, propuesta, contexto) {
   const columnas = Math.max(TRASTES_PREDETERMINADOS, (pisadas.length ? Math.max(...pisadas) : inicio) - inicio + 1)
   const desde = esBajo(editable) ? Math.min(inicio, instrumentoDe(editable).ficha.diapason.completos - columnas + 1) : inicio
   const trastes = Array.from({ length: columnas }, (_, i) => desde + i)
-  editable.nombre = acorde.nombre
+  editable.nombre = propuesta.nombre ?? acorde.nombre
   editable.trastes = trastes.map(String)
   editable.posiciones = editable.posiciones.map(() => Array(columnas).fill('vacio'))
   if (propuesta.completo) {

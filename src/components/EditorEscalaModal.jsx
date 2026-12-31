@@ -48,11 +48,11 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
         </div>
 
         <div className="rounded-lg border border-borde bg-fondo/40 p-3 sm:p-5">
-          <div className="mb-5 flex items-center justify-between gap-3">
+          {!esTrompeta(borrador) && <div className="mb-5 flex items-center justify-between gap-3">
             <p className="text-sm text-butter">
               {tituloEscala(borrador)}
             </p>
-          </div>
+          </div>}
           <EscalaDiagrama {...vistaEditor} escala={borrador} />
         </div>
 

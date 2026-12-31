@@ -1,6 +1,6 @@
 # Evolución de YDALE hacia una aplicación multiinstrumento
 
-**Estado al 30 de diciembre de 2026.** Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Etapa 2B completada con cinco idiomas disponibles. 4A y 4B integradas en `main` (`3b58736`). Prototipo de la etapa 5 integrado en `main` (`56a1b6a`), pendiente de validación con trompetistas. Pre-6A implementada localmente. 6A continúa diferida.
+**Estado al 30 de diciembre de 2026.** Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Etapa 2B completada con cinco idiomas disponibles. 4A y 4B integradas en `main` (`3b58736`). Prototipo de la etapa 5 integrado en `main` (`56a1b6a`), pendiente de validación con trompetistas. Pre-6A integrada en `main` (`e2db585`). Ajustes de generadores y diagramas implementados localmente. 6A continúa diferida.
 
 ## Cómo usar este plan
 
@@ -28,7 +28,7 @@ Complejidad relativa según cantidad de capas afectadas, riesgo para los datos y
 | 4A · Implementada localmente | 3B, terminología inicial de 2A | Alta | Bajo de cuatro cuerdas. Validar registro, posiciones, patrones, selector y PDF con bajistas. |
 | 4B · Implementada localmente | 4A | Media | Bajo de cinco. Validar quinta cuerda y coexistencia de ambas variantes sin mezclar preferencias. |
 | 5 · Prototipo local | 3B, 4A y 4B | Alta | Prototipo de trompeta en Si♭ sujeto a validación. Cerrar solo con lectura escrita y de concierto verificadas por músicos en pantalla y PDF. |
-| Pre-6A · Implementada localmente | 5 | Media | Consolidar perfil, contexto local por cuenta y coherencia visual en escritorio y móvil. |
+| Pre-6A · Implementada | 5 | Media | Consolidar perfil, contexto local por cuenta y coherencia visual en escritorio y móvil. |
 | 6A · Diferida | Nombre aprobado, inventario de 0 y alternativa de bienvenida elegida | Media | Evaluar la renovación de marca en el origen vigente y la bienvenida pública con accesos para iniciar sesión y registrarse. Comprobar accesos, instalación y actualización. |
 | 6B · Opcional | 6A, continuidad de datos locales ensayada | Alta | Cambiar el dominio solo si aporta valor. Verificar ambos orígenes y ensayar reversión. |
 | 7A · Diferida | 3B, modelo de propiedad aprobado | Alta | Separar espacios personales, proyectos y arreglos. Probar que todo el legado siga siendo privado. |
@@ -143,7 +143,7 @@ El [diapasón](../src/lib/instrumentos/diapason.js) deriva alturas reales, regis
 
 - Configuración guarda principal y secundarios. Inicio muestra un selector con ambos configurados. Desde Pre-6A se recupera el último instrumento válido del navegador. En la creación se puede elegir otro instrumento sin cambiar el perfil. Cada representación conserva el suyo, incluso en canciones y pizarras mixtas.
 - Escalas, modos y arpegios usan tres posiciones combinables por octava, con inicios en 0, 4 y 8 para Do, cuatro trastes y una extensión. Las digitaciones de arpegios permiten mover notas a otra cuerda conservando la altura. CAGED queda reservado a guitarra.
-- El generador propone tríadas en La–Re–Sol desde el traste 5, con separación de al menos tres semitonos entre voces y diferencia de hasta dos trastes antes del 8 y tres desde el 8. Admite inversiones con bajo de la tríada. Las séptimas se trabajan como arpegios o dibujos manuales. El transporte físico busca conservar el registro, admite desplazamientos de octava y rechaza posiciones sin espacio.
+- En 4A, el generador proponía tríadas en La–Re–Sol desde el traste 5, con separación de al menos tres semitonos entre voces y diferencia de hasta dos trastes antes del 8 y tres desde el 8. Admitía inversiones con bajo de la tríada. Las séptimas se trabajaban como arpegios o dibujos manuales hasta los ajustes posteriores a Pre-6A. El transporte físico busca conservar el registro, admite desplazamientos de octava y rechaza posiciones sin espacio.
 
 **Compatibilidad.** Sin contexto se interpreta guitarra estándar. Cada diagrama nuevo declara `contexto` con `instrumento` y `afinacion`. Las escalas tienen una columna opcional. Al guardar contenido con contexto se usa Pizarra v2 (mismo límite de 1 MiB) o el documento completo `temas.arreglo_v2`, que prevalece sobre la copia histórica de `notas`. Abrir o imprimir no convierte el legado. Los borradores y la caché por cuenta usan claves v2 con lectura de respaldo de las anteriores. Las preferencias de bajo se guardan en `digitaciones_bajo4` por usuario, instrumento, afinación, versión de patrón, calidad y posición. Se mantiene la tabla de guitarra.
 
@@ -159,7 +159,7 @@ El [diapasón](../src/lib/instrumentos/diapason.js) deriva alturas reales, regis
 
 ### Etapa 4B · Bajo eléctrico de cinco cuerdas
 
-**Modelo compartido.** Los [dos modelos](../src/lib/instrumentos/bajo/modelo.js) usan el mismo adaptador. `bajo5` incorpora Si0 debajo de Mi1–La1–Re2–Sol2. El diapasón de 20 trastes cubre Si0–Si3 y mantiene Sol arriba. La quinta cuerda añade cinco alturas graves exclusivas y alternativas de igual altura desde Mi1 (quinta cuerda, traste 5). Las tres posiciones se calculan a partir de las alturas de las cinco cuerdas. Las tríadas automáticas siguen en La–Re–Sol para evitar voces cerradas en el registro más grave. El editor manual admite las cinco cuerdas. No se habilitan afinaciones alternativas.
+**Modelo compartido.** Los [dos modelos](../src/lib/instrumentos/bajo/modelo.js) usan el mismo adaptador. `bajo5` incorpora Si0 debajo de Mi1–La1–Re2–Sol2. El diapasón de 20 trastes cubre Si0–Si3 y mantiene Sol arriba. La quinta cuerda añade cinco alturas graves exclusivas y alternativas de igual altura desde Mi1 (quinta cuerda, traste 5). Las tres posiciones se calculan a partir de las alturas de las cinco cuerdas. En 4B, las tríadas automáticas seguían en La–Re–Sol para evitar voces cerradas en el registro más grave. El editor manual admite las cinco cuerdas. No se habilitan afinaciones alternativas.
 
 **Selección y datos.** Guitarra, bajo de cuatro y bajo de cinco pueden ser principales o secundarios. El selector de Inicio permite alternar entre los configurados. Cada elemento conserva instrumento y afinación al editarlo, transportarlo o imprimirlo. Se mantienen documentos v2, lectura v1 y caché por cuenta. La clave de digitación distingue ambas variantes incluso con la misma calidad y posición.
 
@@ -177,7 +177,7 @@ Seguir el procedimiento de respaldo y recuperación de 4A. Ensayar en Supabase d
 
 **Uso.** Seleccionar la trompeta en Configuración, Inicio o al crear una escala o arpegio. Se introduce la tónica de concierto. Volver a pulsar una tónica alterada alterna la grafía. La vista escrita sube una segunda mayor diatónica desde el original, con cambio de octava cuando corresponde. Si♭3 de concierto se lee Do4 escrito. El transporte explícito del documento sigue siendo una operación separada. Las letras, los cifrados de Estructura y los títulos originales permanecen en su tonalidad.
 
-La [vista común](../src/lib/vistaTrompeta.js) genera una octava completa, hacia abajo si la subida rebasa Do6. Cada columna indica nota, octava, intervalo, tres pistones en orden vertical y parcial. El botón ↻ recorre las alternativas. Registro, lectura, nota o grado principal y alternativa son controles de vista por tarjeta. Se imprimen según la selección activa y desde Pre-6A se recuperan localmente al recargar. El acorde se consulta como tríada o séptima arpegiada. Se omiten el generador de posiciones simultáneas, los patrones de cuerdas y el editor de digitaciones de diapasón. Se mantienen disponibles los elementos de otros instrumentos.
+La [vista común](../src/lib/vistaTrompeta.js) genera una octava completa, hacia abajo si la subida rebasa Do6. Cada columna indica nota, octava, intervalo, tres pistones en orden vertical y parcial. El botón ↻ recorre las alternativas. Registro, lectura, nota o grado principal y alternativa son controles de vista por tarjeta. Se imprimen según la selección activa y desde Pre-6A se recuperan localmente al recargar. El prototipo consultaba tríadas y séptimas como arpegios. Los ajustes posteriores a Pre-6A ampliaron la consulta al catálogo del generador. Se omiten el generador de posiciones simultáneas, los patrones de cuerdas y el editor de digitaciones de diapasón. Se mantienen disponibles los elementos de otros instrumentos.
 
 **Persistencia y publicación.** El contexto `{"instrumento":"trompetaBb","afinacion":"Bb"}` usa el formato v2 de 4A. Se mantienen las tablas de preferencias de cuerdas. La [migración de la etapa 5](../supabase/migrations/202612300003_trompeta.sql) amplía las restricciones de contexto y tónica de `escalas`. Admite las cinco grafías con bemol únicamente en trompeta. La prueba aislada detectó que la restricción original rechazaba Si♭. No se reescriben filas ni se modifican permisos o políticas.
 
@@ -204,6 +204,29 @@ El [almacenamiento local](../src/lib/espacioTrabajo.js) utiliza el espacio de la
 **Verificación.** 58 pruebas dirigidas superadas, incluidas las [pruebas de contexto local](../src/lib/espacioTrabajo.test.js), cinco idiomas, ambas notaciones, compatibilidad instrumental y PDF. Lint y compilación correctos. Continúa el aviso de Vite por tamaño del paquete principal. En Chromium con datos simulados se probaron recarga, salida y reingreso, cambio de cuenta, navegación, registro y digitaciones de trompeta, patrones de guitarra y bajo, edición, cancelación y reapertura de dos pizarras independientes. Se revisaron anchos de 360, 390 y 1280 píxeles.
 
 **Pendiente.** Verificar en un teléfono físico y con dos dispositivos reales la sincronización del perfil en Supabase de prueba. El último instrumento y las vistas se mantienen por navegador. Si se cambia el dominio en 6B, incluir estas claves en el ensayo de continuidad local. La identidad pública y la bienvenida siguen pendientes de 6A.
+
+### Ajustes posteriores a Pre-6A
+
+El [generador de bajo](../src/lib/instrumentos/bajo/acordes.js) busca dos, tres o cuatro voces sobre ambos bajos. Prioriza las fórmulas completas, conserva los grados que definen la calidad y respeta el bajo indicado. Puede omitir la quinta justa en una díada de tríada y usar, por ejemplo, tercera y séptima sin fundamental como referencia de un acorde de séptima. Conserva la suspensión y las quintas alteradas. El cifrado indica el bajo efectivo de una inversión. La lista de voces y los grados omitidos se ven durante la búsqueda. Cuando hay omisiones se vuelven a calcular a partir del diagrama guardado para la tarjeta y el PDF.
+
+La búsqueda restringe la apertura a dos trastes antes del octavo y a tres desde el octavo. Incluye las cuerdas al aire en ese cálculo. Exige al menos cinco semitonos entre voces cuando la inferior está por debajo de Mi2, y dos en el resto del registro. Los filtros permiten usar todas las cuerdas o un grupo contiguo. La tónica individual sirve de referencia. Estas reglas son conservadoras. Debe validarse con bajistas la comodidad por instrumento, en especial la separación de voces graves y las posiciones con cuerdas intermedias silenciadas.
+
+Repertorio y Pizarra comparten el selector de cuatro instrumentos. Inicialmente muestra el activo. La trompeta consulta las fórmulas del catálogo como arpegios y ordena las extensiones dentro de una octava, conservando sus grados. Un cifrado con bajo se arpegia desde la fundamental. Las tarjetas y los PDF distinguen el título musical y el instrumento. Los pistones presionados usan teal y las opciones muestran la dirección y el tipo de lectura con texto. La leyenda de pistones y las referencias de escala activadas se mantienen. Los arpegios extendidos de trompeta requieren un cliente actualizado para conservar su calidad al editar.
+
+### Afinaciones alternativas · Trabajo futuro
+
+Probar primero opciones habituales como Drop D y Mi♭ estándar en guitarra, Drop D en bajo de cuatro cuerdas y Si♭ estándar en bajo de cinco. Confirmar alcance y registro con instrumentistas antes de habilitarlas.
+
+| Nivel | Regla |
+|---|---|
+| Cuenta | Preferencia predeterminada por instrumento. Usar la afinación de fábrica cuando falte una preferencia válida. |
+| Canción | Excepción opcional por instrumento, aplicable solo al crear elementos dentro de la canción. |
+| Creación | La elección explícita prevalece sobre la excepción de canción y la preferencia de cuenta. |
+| Elemento guardado | Leer siempre su afinación efectiva. Conservarla al editar, copiar, transportar y exportar. El legado sin contexto mantiene guitarra estándar. |
+
+Los cambios de preferencia no reescriben diagramas ni digitaciones. Si se ofrece reafinar un elemento, crear una copia y confirmar explícitamente las posiciones resultantes. Validar patrones CAGED por afinación. Mostrar solo patrones comprobados y mantener las digitaciones personalizadas separadas por instrumento, afinación y versión. Generador, editor, transporte y PDF deben usar las alturas reales de cada cuerda y compartir la representación. Probar alturas, notas al aire, inversiones, patrones, compatibilidad y exportación en ambos cifrados.
+
+Definir cómo guardar las excepciones de canción y validar los identificadores admitidos por las restricciones de escalas y digitaciones. Ensayar en una base aislada la convivencia de documentos v1 y v2, la protección frente a clientes anteriores, los permisos y la reversión. Para estos ajustes se reutilizan los formatos actuales y las afinaciones disponibles.
 
 ### Instrumentos y afinaciones
 
@@ -382,6 +405,8 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 - [ ] **Publicación de 4A y 4B** Completar el ensayo de Supabase, los respaldos y las validaciones con bajista y teléfono físico.
 - [ ] **Contenido** Acordar qué documento es la fuente de letra cuando difieren Letra y Estructura. Mantener la compatibilidad al separar armonía, texto y arreglos.
 - [ ] **4–5** Validar configuraciones de bajo, patrones y alcance de acordes. Documentar entrevistas y validar registro, lectura y alternativas con trompetistas.
+- [x] **Ajustes posteriores a Pre-6A** Ampliar el generador de bajo, compartir selector y unificar tarjetas, trompeta y PDF.
+- [ ] **Afinaciones alternativas** Definir y probar su implementación en una tarea independiente.
 - [x] **Pre-6A** Consolidar el contexto local y los estilos compartidos. Validar la persistencia y la distribución con datos simulados.
 - [x] **5** Implementar el prototipo en Si♭ de tres pistones y probar la migración localmente.
 - [ ] **Publicación de 5** Ensayar la migración en Supabase de prueba y completar la validación instrumental.
@@ -406,5 +431,6 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | 2026-12-30 | 4B · sobre 4A local | 233 pruebas superadas, lint y compilación correctos. Persiste el aviso de tamaño de Vite. | Validar las dos migraciones en Supabase de prueba y el registro grave con bajista. |
 | 2026-12-30 | 5 · base `3b58736` | Prototipo de trompeta en Si♭. 237 pruebas, lint, compilación y PDF correctos. | Validar con trompetistas y ensayar SQL en Supabase de prueba. |
 | 2026-12-30 | Pre-6A · base `56a1b6a` | 58 pruebas dirigidas, lint, compilación y demo de escritorio y móvil emulado correctos. | Validar sincronización remota y teléfono físico antes de avanzar con la identidad. |
+| 2026-12-30 | Ajustes posteriores a Pre-6A · base `e2db585` | 242 pruebas, lint y compilación. Prueba local de los cuatro instrumentos y PDF en Repertorio y Pizarra. | Validar las nuevas posiciones con bajistas y abordar las afinaciones en una tarea independiente. |
 
 **Documentación relacionada.** [Estructura](estructura.md) · [Pizarra](pizarra.md) · [Setlists](setlists.md) · [Digitaciones](digitaciones-arpegios.md) · [Multiusuario](multiusuario.md) · [Publicación](publicacion.md).

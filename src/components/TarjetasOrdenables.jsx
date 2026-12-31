@@ -1,6 +1,9 @@
+import { resumenAcordeBajo } from '../lib/vistaAcordeBajo'
+import { tituloTrompeta } from '../lib/vistaTrompeta'
+import { vistaGraficoActual } from '../lib/vistaGraficoDiapason'
 import { vistaElemento } from '../lib/espacioTrabajo'
 import { esTrompeta } from '../lib/instrumentos/registro'
-import { tituloInstrumental } from '../lib/vistaGraficoDiapason'
+import { instrumentoBreve } from '../lib/vistaGraficoDiapason'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import { useContext, useRef, useState } from 'react'
@@ -33,11 +36,13 @@ function SignoEnarmonico({ bemol }) {
 }
 
 function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, contextoArrastre, onMover }) {
+  const resumen = tipo === 'acorde' ? resumenAcordeBajo(datos) : ''
   const esDiapason = tipo !== 'acorde'
   const contexto = useContext(ContextoVistasDiapasones)
   const vista = esDiapason ? vistaElemento(contexto?.vistas, datos) : undefined
   const visibles = datosConGrafia(datos, vista?.preferenciaEnarmonica)
-  const nombre = tituloInstrumental(datos, nombreTarjeta(tipo, visibles))
+  const grafico = vistaGraficoActual(datos.tonica + ':' + (datos.tipo ?? datos.calidad), vista?.grafico)
+  const nombre = esTrompeta(datos) ? tituloTrompeta(visibles, grafico.escrita) : nombreTarjeta(tipo, visibles)
   const referencia = tipo === 'arpegio' && datos.escalaReferencia
   const referenciaActiva = Boolean(vista?.referenciaActiva)
   const tonicaAlternativa = contexto && esDiapason ? tonicaEnarmonica(visibles.tonica) : undefined
@@ -72,7 +77,10 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
           </button>
         )}
       </div>}
-      <h3 className="tarjeta-nombre" title={nombre}>{esTrompeta(datos) ? tr('Trompeta en Si♭') : nombre}</h3>
+      <div className="min-w-0 text-center">
+        <h3 className="tarjeta-nombre">{nombre}</h3>
+        <p className="text-xs text-butter-muted">{instrumentoBreve(datos)}</p>
+      </div>
       {esDiapason && <div className="tarjeta-editar-sector">{editar}{eliminar}</div>}
     </header>
     <div
@@ -81,15 +89,16 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
       onMouseDown={arrastreDesdeDiagrama ? listeners?.onMouseDown : undefined}
       onTouchStart={arrastreDesdeDiagrama ? listeners?.onTouchStart : undefined}
     >
-      {tipo === 'escala' && <EscalaDiagrama conPatrones {...propsVista}
+      {tipo === 'escala' && <EscalaDiagrama conPatrones sinTitulo {...propsVista}
         escala={onResaltado || !contexto ? datos : { ...datos, resaltado: vista?.resaltado }} tonicaVisible={visibles.tonica}
         onResaltado={onResaltado ? resaltado => onResaltado({ ...datos, resaltado }) :
           contexto ? resaltado => cambiarVista({ resaltado }) : undefined} />}
-      {tipo === 'arpegio' && <ArpegioDiagrama conPatrones {...propsVista} arpegio={datos} arpegioVisible={visibles} mostrarReferencia={referenciaActiva}
+      {tipo === 'arpegio' && <ArpegioDiagrama conPatrones sinTitulo {...propsVista} arpegio={datos} arpegioVisible={visibles} mostrarReferencia={referenciaActiva}
         onAlternarReferencia={referencia ? () => cambiarVista({ referenciaActiva: !referenciaActiva }) : undefined}
         patronesActivos={referencia ? vista?.patrones ?? sinPatronesActivos : undefined}
         onPatrones={referencia ? patrones => cambiarVista({ patrones }) : undefined} />}
       {tipo === 'acorde' && <AcordeDiagrama acorde={datos} />}
+      {resumen && <p className="px-1 text-center text-xs text-butter-muted">{resumen}</p>}
     </div>
     {tipo === 'acorde' && <footer className="tarjeta-controles">{mover}{editar}{eliminar}</footer>}
   </article>

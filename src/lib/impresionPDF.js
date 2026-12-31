@@ -1,3 +1,4 @@
+import { resumenAcordeBajo } from './vistaAcordeBajo.js'
 import { vistaElemento } from './espacioTrabajo.js'
 import { vistaTrompeta } from './vistaTrompeta.js'
 import { esTrompeta } from './instrumentos/registro.js'
@@ -15,7 +16,7 @@ import { obtenerMarcadoresArpegio, tituloArpegio } from './arpegios.js'
 import { datosConGrafia } from './enarmoniaDiapason.js'
 import { crearCapaReferencia, nombreEscalaReferencia } from './referenciaArpegio.js'
 import { TIPOS_DIAPASON_PIZARRA } from './pizarra.js'
-import { tituloInstrumental, vistaDiapason, nombreAcordeResaltado, vistaGraficoActual } from './vistaGraficoDiapason.js'
+import { instrumentoBreve, vistaDiapason, nombreAcordeResaltado, vistaGraficoActual } from './vistaGraficoDiapason.js'
 
 const entidades = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const texto = valor => String(valor ?? '').replace(/[&<>"']/g, caracter => entidades[caracter])
@@ -62,7 +63,9 @@ const estilos = `
   .pistones { display: flex; justify-content: center; gap: 2mm; margin: 2mm 0 }
   .pistones div { display: grid; justify-items: center; gap: 1mm; min-width: 13mm; font-size: 10pt }
   .pistones i { border-radius: 50%; border: 1pt solid #222; width: 3.6mm; height: 3.6mm }
-  .pistones .presionado { border-width: 1.8mm }
+  .pistones .presionado { border: 1.8mm solid #00555a; print-color-adjust: exact }
+  .diagrama h3 { text-align: center; margin-bottom: 0 }
+  .diagrama-instrumento { text-align: center; color: #555; font-size: 8pt; margin-bottom: 1.5mm }
   .diagrama-escala { margin-inline: auto }
   .apaisado .diagrama-escala { max-width: 230mm }
   .fila-acordes .diagrama svg { max-height: 44mm }
@@ -150,15 +153,20 @@ function marcador(x, y, { nota, etiquetaIntervalo, gradoDestacado, esTonica, esO
   return `<g class="${clase}"${grado}>${exterior}${punto}${etiqueta ? rotulo(x, y, etiqueta) : ''}${esBajo ? rotulo(x + 13, y - 7, 'B', 'bajo') : ''}</g>`
 }
 
+function encabezadoDiagrama(datos, titulo, lectura) {
+  const etiqueta = instrumentoBreve(datos) + (lectura ? ' · ' + lectura : '')
+  return '<h3>' + texto(titulo) + '</h3><p class="diagrama-instrumento">' + texto(etiqueta) + '</p>'
+}
+
 function diagramaTrompeta(datos, grafico, referencia) {
-  const { titulo, original, notas, leyenda, guia } = vistaTrompeta(datos, grafico, referencia)
+  const { titulo, lectura, notas, leyenda, guia } = vistaTrompeta(datos, grafico, referencia)
   const columnas = notas.map(n => {
     const filas = n.pistones.map(p => '<i class="' + (p ? 'presionado' : 'libre') + '"></i>').join('')
     return '<div><b>' + texto(n.principal) + '</b><small>' + texto(n.secundaria) + '</small>' +
       filas + '<small>H' + n.parcial + '</small></div>'
   })
-  return '<figure class="diagrama diagrama-escala"><h3>' + texto(tr('Trompeta en Si♭') + ' · ' + titulo + (original ? ' (' + original + ')' : '')) +
-    '</h3><div class="pistones">' + columnas.join('') + '</div><p class="referencia">' + texto(leyenda) +
+  return '<figure class="diagrama diagrama-escala">' + encabezadoDiagrama(datos, titulo, lectura) +
+    '<div class="pistones">' + columnas.join('') + '</div><p class="referencia">' + texto(leyenda) +
     '</p>' + (guia ? '<p class="referencia">' + texto(tr('Escala de referencia') + ' · ' + guia) + '</p>' : '') + '</figure>'
 }
 
@@ -173,7 +181,7 @@ function diagramaEscala(escala, vista) {
   const adaptador = representacionDe(escala)
   const patrones = adaptador.patronesEscala(escala.tonica, escala.tipo, adaptador.diapason.completos)
   const vistaActual = vistaDiapason(adaptador, notas, grafico, patrones, grafico.patronesDestacados)
-  return diagramaDiapason(tituloInstrumental(escala, tituloEscala(visible)), vistaActual, acorde ? tr('Acorde destacado: {{v0}}', { v0: cifrado(acorde) }) : '')
+  return diagramaDiapason(escala, tituloEscala(visible), vistaActual, acorde ? tr('Acorde destacado: {{v0}}', { v0: cifrado(acorde) }) : '')
 }
 
 function diagramaArpegio(datos, vista, preferencias) {
@@ -189,10 +197,10 @@ function diagramaArpegio(datos, vista, preferencias) {
   const patrones = adaptador.patronesArpegio(datos, maximo, preferencias)
   const capaReferencia = referenciaActiva ? crearCapaReferencia(arpegio, notas, seleccion, maximo, preferencias) : undefined
   const referencia = referenciaActiva ? nombreEscalaReferencia(arpegio.escalaReferencia) : ''
-  return diagramaDiapason(tituloInstrumental(datos, tituloArpegio(arpegio)), vistaDiapason(adaptador, notas, grafico, patrones, seleccion, capaReferencia), tr('Composición: {{v0}}', { v0: composicion }), referencia)
+  return diagramaDiapason(datos, tituloArpegio(arpegio), vistaDiapason(adaptador, notas, grafico, patrones, seleccion, capaReferencia), tr('Composición: {{v0}}', { v0: composicion }), referencia)
 }
 
-function diagramaDiapason(titulo, { diapason, obtenerMarcador }, referencia, escalaReferencia) {
+function diagramaDiapason(datos, titulo, { diapason, obtenerMarcador }, referencia, escalaReferencia) {
   const ultima = diapason.cuerdas.length - 1
   const paso = 29
   const x = traste => 27 + traste * paso
@@ -213,11 +221,12 @@ function diagramaDiapason(titulo, { diapason, obtenerMarcador }, referencia, esc
   const puntos = diapason.referencias.flatMap(traste => diapason.puntos[traste].map(cuerda =>
     `<circle class="punto-traste" cx="${x(traste)}" cy="${(y(cuerda) + y(cuerda + 1)) / 2}" r="2.5" fill="#aaa"/>`,
   ))
-  return `<figure class="diagrama diagrama-escala"><h3>${texto(titulo)}</h3><svg viewBox="${inicio - margen} 0 ${fin - inicio + 2 * margen} ${y(ultima) + 14}" role="img" aria-label="${texto(titulo)}">${trastes.join('')}${numeros.join('')}${puntos.join('')}${cuerdas.join('')}</svg>${referencia ? `<p class="referencia">${texto(referencia)}</p>` : ''}${escalaReferencia ? `<p class="referencia">${tr('Escala de referencia')}: ${texto(escalaReferencia)}</p>` : ''}</figure>`
+  return `<figure class="diagrama diagrama-escala">${encabezadoDiagrama(datos, titulo)}<svg viewBox="${inicio - margen} 0 ${fin - inicio + 2 * margen} ${y(ultima) + 14}" role="img" aria-label="${texto(titulo)}">${trastes.join('')}${numeros.join('')}${puntos.join('')}${cuerdas.join('')}</svg>${referencia ? `<p class="referencia">${texto(referencia)}</p>` : ''}${escalaReferencia ? `<p class="referencia">${tr('Escala de referencia')}: ${texto(escalaReferencia)}</p>` : ''}</figure>`
 }
 
 function diagramaAcorde(acorde) {
-  const titulo = tituloInstrumental(acorde, cifrado(acorde.nombre) || tr('Acorde sin nombre'))
+  const titulo = cifrado(acorde.nombre) || tr('Acorde sin nombre')
+  const resumen = resumenAcordeBajo(acorde)
   const vista = vistaAcorde(acorde)
   const ultima = vista.filas.length - 1
   const x = indice => 49 + indice * 43
@@ -233,7 +242,7 @@ function diagramaAcorde(acorde) {
   })
   const trastes = linea(27.5, y(0), 27.5, y(ultima), 2) + vista.trastes.map((n, i) =>
     linea(x(i) + 21.5, y(0), x(i) + 21.5, y(ultima)) + rotulo(x(i), 9, n, 'traste')).join('')
-  return `<figure class="diagrama"><h3>${texto(titulo)}</h3><svg viewBox="0 0 ${fin + 8} ${y(ultima) + 14}" role="img" aria-label="${texto(titulo)}">${trastes}${cuerdas.join('')}</svg></figure>`
+  return `<figure class="diagrama">${encabezadoDiagrama(acorde, titulo)}<svg viewBox="0 0 ${fin + 8} ${y(ultima) + 14}" role="img" aria-label="${texto(titulo)}">${trastes}${cuerdas.join('')}</svg>${resumen ? '<p class="referencia">' + texto(resumen) + '</p>' : ''}</figure>`
 }
 
 function grupoAcordes(acordes, orientacion) {

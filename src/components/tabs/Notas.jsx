@@ -77,6 +77,7 @@ export default function Notas() {
     if (await persistirArpegios(actualizados, tr('No se pudo guardar el arpegio.'))) {
       confirmarVista(arpegio, editorArpegio, grafico)
       setEditorArpegio(null)
+      return true
     }
   }
 
@@ -98,17 +99,16 @@ export default function Notas() {
             className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
             <Plus size={17} /> {tr('Bloque')}
           </button>
-          {activo !== trompeta.id && <>
-            <button
-              type="button"
-              onClick={() => setGeneradorAbierto(true)}
-              disabled={ocupado}
-              className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
-            >
-              <WandSparkles size={17} />
-              {tr('Generador')}
-            </button>
-            <button
+          <button
+            type="button"
+            onClick={() => { setError(''); setGeneradorAbierto(true) }}
+            disabled={ocupado}
+            className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
+          >
+            <WandSparkles size={17} />
+            {tr('Generador')}
+          </button>
+          {activo !== trompeta.id && <button
               type="button"
               onClick={() => setEditor({})}
               disabled={ocupado}
@@ -116,8 +116,7 @@ export default function Notas() {
             >
               <Plus size={17} />
               {tr('Acorde')}
-            </button>
-          </>}
+            </button>}
         </div>
 
         {error && <p role="alert" className="mb-3 text-sm text-butter-muted">{error}</p>}
@@ -163,7 +162,10 @@ export default function Notas() {
 
       {generadorAbierto && <GeneradorAcordesModal
         onCerrar={() => setGeneradorAbierto(false)}
-        guardando={ocupado}
+        guardando={ocupado} errorGuardado={error}
+        onArpegio={async (datos, grafico) => {
+          if (await guardarArpegio(datos, grafico)) setGeneradorAbierto(false)
+        }}
         onElegir={async (acorde) => {
           if (await persistirAcordes([...notas.acordes, acorde])) setGeneradorAbierto(false)
         }}
