@@ -18,7 +18,7 @@ export function buscarPosicionesBajo(diapason, acorde, { grupo = 'auto', voces =
 
   const posiciones = []
   if (voces === '1') return candidatas.flat().sort((a, b) => a.midi - b.midi)
-    .map(nota => ({ principal: [nota] }))
+    .map(nota => ({ principal: [nota], nombre: acorde.raiz.nombre, completo: true }))
 
   // En una tríada, la tercera o la suspensión identifica la calidad. Se puede
   // omitir la quinta justa en una díada. Las quintas alteradas se conservan.

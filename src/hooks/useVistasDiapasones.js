@@ -1,3 +1,5 @@
+import { claveAcordeTrompeta } from '../lib/vistaTrompeta'
+import { esTrompeta } from '../lib/instrumentos/registro'
 import { useContext, useLayoutEffect, useState } from 'react'
 import { useCuenta } from '../context/cuenta'
 import { ContextoVistasDiapasones } from '../context/vistasDiapasones'
@@ -37,7 +39,9 @@ export function useVistasDiapasones(documento) {
     const distinto = anterior?.id && (anterior.tonica !== datos.tonica ||
       anterior.tipo !== datos.tipo || anterior.calidad !== datos.calidad)
     if (distinto) limpiarVista(datos.id)
-    if (grafico?.claveVista === datos.tonica + ':' + (datos.tipo ?? datos.calidad)) {
+    const clave = esTrompeta(datos) && typeof datos.nombre === 'string'
+      ? claveAcordeTrompeta(datos) : datos.tonica + ':' + (datos.tipo ?? datos.calidad)
+    if (grafico?.claveVista === clave) {
       actualizarVista(datos.id, { instrumento: datos.contexto?.instrumento ?? 'guitarra', grafico })
     }
   }

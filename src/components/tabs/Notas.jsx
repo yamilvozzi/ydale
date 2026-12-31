@@ -66,7 +66,9 @@ export default function Notas() {
   }
 
   async function eliminarAcorde(acorde) {
-    return persistirAcordes(notas.acordes.filter((actual) => actual.id !== acorde.id), false)
+    const resultado = await persistirAcordes(notas.acordes.filter(actual => actual.id !== acorde.id), false)
+    if (resultado) limpiarVista(acorde.id)
+    return resultado
   }
 
   const persistirArpegios = (arpegios, mensaje) => persistirNotas({ ...notas, arpegios }, false, mensaje)
@@ -77,7 +79,6 @@ export default function Notas() {
     if (await persistirArpegios(actualizados, tr('No se pudo guardar el arpegio.'))) {
       confirmarVista(arpegio, editorArpegio, grafico)
       setEditorArpegio(null)
-      return true
     }
   }
 
@@ -163,11 +164,12 @@ export default function Notas() {
       {generadorAbierto && <GeneradorAcordesModal
         onCerrar={() => setGeneradorAbierto(false)}
         guardando={ocupado} errorGuardado={error}
-        onArpegio={async (datos, grafico) => {
-          if (await guardarArpegio(datos, grafico)) setGeneradorAbierto(false)
-        }}
-        onElegir={async (acorde) => {
-          if (await persistirAcordes([...notas.acordes, acorde])) setGeneradorAbierto(false)
+        onElegir={async (datos, grafico) => {
+          const acorde = datos.id ? datos : { ...datos, id: globalThis.crypto.randomUUID() }
+          if (await persistirAcordes([...notas.acordes, acorde])) {
+            confirmarVista(acorde, null, grafico)
+            setGeneradorAbierto(false)
+          }
         }}
         onEditar={(acorde) => {
           setGeneradorAbierto(false)

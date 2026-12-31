@@ -1,3 +1,4 @@
+import { esTrompeta } from './instrumentos/registro.js'
 import { tr } from '../i18n/index.js'
 import { entradaMusical } from './notacion.js'
 import { normalizarAcorde } from './notasConAcordes.js'
@@ -124,6 +125,7 @@ export function colocarAcordeEnBloque(elementos, origen, destino) {
 }
 
 export function describirDigitacion(acorde) {
+  if (esTrompeta(acorde)) return tr('Referencia armónica')
   return acorde.posiciones.map(fila => {
     if (fila.includes('muteada')) return '×'
     if (fila.includes('aire')) return '0'
@@ -133,8 +135,10 @@ export function describirDigitacion(acorde) {
 
 export function variantesDigitacion({ nombre, digitacion }, acordes) {
   const variantes = digitacion ? [digitacion] : []
-  const huella = ({ trastes, posiciones, tonica, bajo, opcional }) =>
-    JSON.stringify([trastes, posiciones, tonica, bajo, opcional])
+  const huella = acorde => {
+    const { trastes, posiciones, tonica, bajo, opcional, contexto } = acorde
+    return JSON.stringify([contexto?.instrumento ?? 'guitarra', contexto?.afinacion ?? 'estandar', trastes, posiciones, tonica, bajo, opcional])
+  }
   const vistas = new Set(variantes.map(huella))
   const cotejar = cifrado => cifrado?.trim().replaceAll('♯', '#').replaceAll('♭', 'b')
     .replace(/\(([b#]\d+)\)/g, '$1').replace(/^[a-g]/, letra => letra.toUpperCase())

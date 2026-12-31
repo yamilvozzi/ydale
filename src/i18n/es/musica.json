@@ -196,5 +196,9 @@
   "Desde {{v0}} en descenso": "Desde {{v0}} en descenso",
   "Desde {{v0}} en ascenso": "Desde {{v0}} en ascenso",
   "Voces {{v0}} · Sin {{v1}}": "Voces {{v0}} · Sin {{v1}}",
-  "La tónica individual se muestra como referencia.": "La tónica individual se muestra como referencia."
+  "La tónica individual se muestra como referencia.": "La tónica individual se muestra como referencia.",
+  "Referencia armónica": "Referencia armónica",
+  "Referencia armónica · Una nota por vez": "Referencia armónica · Una nota por vez",
+  "Una voz": "Una voz",
+  "Ver voces": "Ver voces"
 }

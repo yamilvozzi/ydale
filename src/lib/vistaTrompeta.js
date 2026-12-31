@@ -1,3 +1,4 @@
+import { analizarCifrado, nombreCifrado } from './analisisAcordes.js'
 import { tr } from '../i18n/index.js'
 import { representacionDe } from './instrumentos/representacion.js'
 import { escrita } from './instrumentos/trompeta.js'
@@ -31,4 +32,18 @@ export function vistaTrompeta(datos, vista, referencia) {
       secundaria: vista.modo === 'Grados' ? altura(n[campo]) : etiquetaIntervalo(n.grado, n.semitonos),
     })),
   }
+}
+
+export const claveAcordeTrompeta = datos => 'acorde:' + datos.nombre
+
+export function vistaAcordeTrompeta(datos, vista = {}) {
+  const acorde = analizarCifrado(datos.nombre)
+  if (!acorde) return { titulo: cifrado(datos.nombre), notas: [] }
+  const campo = vista.escrita ? 'parte' : 'real'
+  const convertir = nota => convertirNota(nota, vista.escrita)
+  const titulo = cifrado(nombreCifrado({ ...acorde, raiz: convertir(acorde.raiz), bajo: acorde.bajo && convertir(acorde.bajo) }))
+  const notas = representacionDe(datos).notasAcorde(acorde, vista.alternativas).map(n => ({
+    ...n, nombre: altura(n[campo]), intervalo: n.grado === undefined ? tr('Bajo') : etiquetaIntervalo(n.grado, n.semitonos),
+  }))
+  return { titulo, notas, lectura: tr(vista.escrita ? 'Tonalidad escrita' : 'Tonalidad de concierto') }
 }

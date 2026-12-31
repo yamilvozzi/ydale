@@ -1,6 +1,6 @@
-import { resumenAcordeBajo } from './vistaAcordeBajo.js'
+import { resumenAcordeBajo, vocesAcordeBajo } from './vistaAcordeBajo.js'
 import { vistaElemento } from './espacioTrabajo.js'
-import { vistaTrompeta } from './vistaTrompeta.js'
+import { claveAcordeTrompeta, vistaAcordeTrompeta, vistaTrompeta } from './vistaTrompeta.js'
 import { esTrompeta } from './instrumentos/registro.js'
 import { cifrado } from './notacion.js'
 import { idioma, region, tr } from '../i18n/index.js'
@@ -61,7 +61,9 @@ const estilos = `
   .apaisado .fila-acordes > .diagrama { flex-basis: calc((100% - 6mm) / 3) }
   .diagrama svg { display: block; width: 100%; height: auto; overflow: visible }
   .pistones { display: flex; justify-content: center; gap: 2mm; margin: 2mm 0 }
-  .pistones div { display: grid; justify-items: center; gap: 1mm; min-width: 13mm; font-size: 10pt }
+  .pistones-acorde { flex-wrap: wrap; gap: 1mm }
+  .pistones > div { display: grid; justify-items: center; gap: 1mm; min-width: 13mm; font-size: 10pt }
+  .pistones-acorde > div { min-width: 11mm }
   .pistones i { border-radius: 50%; border: 1pt solid #222; width: 3.6mm; height: 3.6mm }
   .pistones .presionado { border: 1.8mm solid #00555a; print-color-adjust: exact }
   .diagrama h3 { text-align: center; margin-bottom: 0 }
@@ -153,18 +155,20 @@ function marcador(x, y, { nota, etiquetaIntervalo, gradoDestacado, esTonica, esO
   return `<g class="${clase}"${grado}>${exterior}${punto}${etiqueta ? rotulo(x, y, etiqueta) : ''}${esBajo ? rotulo(x + 13, y - 7, 'B', 'bajo') : ''}</g>`
 }
 
-function encabezadoDiagrama(datos, titulo, lectura) {
-  const etiqueta = instrumentoBreve(datos) + (lectura ? ' · ' + lectura : '')
+function encabezadoDiagrama(datos, titulo, detalle) {
+  const etiqueta = instrumentoBreve(datos) + (detalle ? ' · ' + detalle : '')
   return '<h3>' + texto(titulo) + '</h3><p class="diagrama-instrumento">' + texto(etiqueta) + '</p>'
+}
+
+function columnaPistones(nota, principal, secundaria) {
+  const filas = nota.pistones.map(p => '<i class="' + (p ? 'presionado' : 'libre') + '"></i>').join('')
+  return '<div><b>' + texto(principal) + '</b><small>' + texto(secundaria) + '</small>' +
+    filas + '<small>H' + nota.parcial + '</small></div>'
 }
 
 function diagramaTrompeta(datos, grafico, referencia) {
   const { titulo, lectura, notas, leyenda, guia } = vistaTrompeta(datos, grafico, referencia)
-  const columnas = notas.map(n => {
-    const filas = n.pistones.map(p => '<i class="' + (p ? 'presionado' : 'libre') + '"></i>').join('')
-    return '<div><b>' + texto(n.principal) + '</b><small>' + texto(n.secundaria) + '</small>' +
-      filas + '<small>H' + n.parcial + '</small></div>'
-  })
+  const columnas = notas.map(n => columnaPistones(n, n.principal, n.secundaria))
   return '<figure class="diagrama diagrama-escala">' + encabezadoDiagrama(datos, titulo, lectura) +
     '<div class="pistones">' + columnas.join('') + '</div><p class="referencia">' + texto(leyenda) +
     '</p>' + (guia ? '<p class="referencia">' + texto(tr('Escala de referencia') + ' · ' + guia) + '</p>' : '') + '</figure>'
@@ -224,9 +228,20 @@ function diagramaDiapason(datos, titulo, { diapason, obtenerMarcador }, referenc
   return `<figure class="diagrama diagrama-escala">${encabezadoDiagrama(datos, titulo)}<svg viewBox="${inicio - margen} 0 ${fin - inicio + 2 * margen} ${y(ultima) + 14}" role="img" aria-label="${texto(titulo)}">${trastes.join('')}${numeros.join('')}${puntos.join('')}${cuerdas.join('')}</svg>${referencia ? `<p class="referencia">${texto(referencia)}</p>` : ''}${escalaReferencia ? `<p class="referencia">${tr('Escala de referencia')}: ${texto(escalaReferencia)}</p>` : ''}</figure>`
 }
 
-function diagramaAcorde(acorde) {
+function diagramaAcordeTrompeta(acorde, vista) {
+  const grafico = vistaGraficoActual(claveAcordeTrompeta(acorde), vista?.grafico)
+  const { titulo, lectura, notas } = vistaAcordeTrompeta(acorde, grafico)
+  const columnas = notas.map(n => columnaPistones(n, n.nombre, n.intervalo))
+  return '<figure class="diagrama">' + encabezadoDiagrama(acorde, titulo, lectura) +
+    '<p class="diagrama-instrumento">' + texto(tr('Referencia armónica · Una nota por vez')) +
+    '</p><div class="pistones pistones-acorde">' + columnas.join('') + '</div></figure>'
+}
+
+function diagramaAcorde(acorde, vistas) {
+  if (esTrompeta(acorde)) return diagramaAcordeTrompeta(acorde, vistaElemento(vistas, acorde))
   const titulo = cifrado(acorde.nombre) || tr('Acorde sin nombre')
-  const resumen = resumenAcordeBajo(acorde)
+  const voces = vocesAcordeBajo(acorde)
+  const resumen = resumenAcordeBajo(acorde, voces)
   const vista = vistaAcorde(acorde)
   const ultima = vista.filas.length - 1
   const x = indice => 49 + indice * 43
@@ -242,20 +257,20 @@ function diagramaAcorde(acorde) {
   })
   const trastes = linea(27.5, y(0), 27.5, y(ultima), 2) + vista.trastes.map((n, i) =>
     linea(x(i) + 21.5, y(0), x(i) + 21.5, y(ultima)) + rotulo(x(i), 9, n, 'traste')).join('')
-  return `<figure class="diagrama">${encabezadoDiagrama(acorde, titulo)}<svg viewBox="0 0 ${fin + 8} ${y(ultima) + 14}" role="img" aria-label="${texto(titulo)}">${trastes}${cuerdas.join('')}</svg>${resumen ? '<p class="referencia">' + texto(resumen) + '</p>' : ''}</figure>`
+  return `<figure class="diagrama">${encabezadoDiagrama(acorde, titulo, voces.length === 1 ? tr('Una voz') : '')}<svg viewBox="0 0 ${fin + 8} ${y(ultima) + 14}" role="img" aria-label="${texto(titulo)}">${trastes}${cuerdas.join('')}</svg>${resumen ? '<p class="referencia">' + texto(resumen) + '</p>' : ''}</figure>`
 }
 
-function grupoAcordes(acordes, orientacion) {
+function grupoAcordes(acordes, orientacion, vistas) {
   const referencias = [
     acordes.some(a => a.tonica) && tr('Doble círculo: tónica'),
     acordes.some(a => a.opcional) && tr('Círculo discontinuo: nota opcional'),
     acordes.some(a => a.bajo) && tr('B: bajo'),
-    acordes.some(a => a.posiciones.some(fila => fila.includes('muteada'))) && tr('×: cuerda muteada'),
+    acordes.some(a => a.posiciones?.some(fila => fila.includes('muteada'))) && tr('×: cuerda muteada'),
   ].filter(Boolean)
   const columnas = orientacion === 'apaisado' ? 3 : 2
   const filas = []
   for (let i = 0; i < acordes.length; i += columnas) {
-    filas.push(`<div class="fila-acordes">${acordes.slice(i, i + columnas).map(diagramaAcorde).join('')}</div>`)
+    filas.push(`<div class="fila-acordes">${acordes.slice(i, i + columnas).map(acorde => diagramaAcorde(acorde, vistas)).join('')}</div>`)
   }
   return `${referencias.length ? `<p class="dato" style="margin-bottom:2mm;break-after:avoid">${referencias.join(' · ')}</p>` : ''}${filas.join('')}`
 }
@@ -269,7 +284,7 @@ export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vis
   const bloques = ordenarBloques(pizarra.elementos.filter(e => e.tipo === 'bloque').map(e => e.datos))
   const secciones = [
     bloques.length ? `<section><h2>${tr('Bloques musicales')}</h2>${bloques.map(imprimirBloquePizarra).join('')}</section>` : '',
-    acordes.length ? `<section><h2>${tr('Acordes')}</h2>${grupoAcordes(acordes, orientacion)}</section>` : '',
+    acordes.length ? `<section><h2>${tr('Acordes')}</h2>${grupoAcordes(acordes, orientacion, vistasDiapasones)}</section>` : '',
     diagramas.length ? `<section><h2>${tituloDiagramas}</h2>${diagramas.map(({ tipo, datos }) => {
       const vista = vistaElemento(vistasDiapasones, datos)
       return tipo === 'arpegio' ? diagramaArpegio(datos, vista, preferencias) : diagramaEscala(datos, vista)
@@ -296,20 +311,20 @@ export function contenidoTemaPDF(tema, escalas = []) {
   return { tema, escalas, acordes, arpegios, bloquesAcordes, bloques, estructuraIncompatible }
 }
 
-function diagramasTema(contenido, orientacion) {
+function diagramasTema(contenido, orientacion, vistasDiapasones) {
   const { acordes, bloquesAcordes = [] } = contenido
-  if (!bloquesAcordes.length) return grupoAcordes(acordes, orientacion)
+  if (!bloquesAcordes.length) return grupoAcordes(acordes, orientacion, vistasDiapasones)
   const porId = new Map(acordes.map(a => [a.id, a]))
   const bloques = ordenarBloques(bloquesAcordes).map(bloque => {
     const libre = bloque.tipo === 'libre'
     const partes = seccionesBloque(bloque).map((lista, i) => {
-      const diagramas = grupoAcordes(lista.map(a => porId.get(a.id)).filter(Boolean), orientacion)
+      const diagramas = grupoAcordes(lista.map(a => porId.get(a.id)).filter(Boolean), orientacion, vistasDiapasones)
       return libre ? diagramas : `<div><h3>${tr('Compás')} ${i + 1}</h3>${diagramas}</div>`
     }).join('')
     return `<article class="progresion"><h3><span>${texto(bloque.titulo || (libre ? tr('Libre') : tr('Bloque de acordes')))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${partes}</article>`
   }).join('')
   const sueltos = acordesSueltos(contenido)
-  return `${bloques}${sueltos.length ? `<h3>${tr('Acordes sueltos')}</h3>${grupoAcordes(sueltos, orientacion)}` : ''}`
+  return `${bloques}${sueltos.length ? `<h3>${tr('Acordes sueltos')}</h3>${grupoAcordes(sueltos, orientacion, vistasDiapasones)}` : ''}`
 }
 
 export const SECCIONES_PDF = [
@@ -395,7 +410,7 @@ export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vis
     escala: () => escalas.map(escala => diagramaEscala(escala, vistaElemento(vistasDiapasones, escala))).join(''),
     percusion: () => `<p class="pre">${texto(tema.percusion)}</p>`,
     acordes: () => arpegios.map(arpegio => diagramaArpegio(arpegio, vistaElemento(vistasDiapasones, arpegio), preferencias)).join('') +
-      diagramasTema(contenido, orientacion),
+      diagramasTema(contenido, orientacion, vistasDiapasones),
   }
   const cuerpo = SECCIONES_PDF.filter(([clave]) => disponibles[clave] && seleccion.includes(clave))
     .map(([clave, nombre]) => `<section><h2>${tr(nombre)}</h2>${secciones[clave]()}</section>`).join('')

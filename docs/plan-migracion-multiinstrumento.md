@@ -1,6 +1,6 @@
 # Evolución de YDALE hacia una aplicación multiinstrumento
 
-**Estado al 30 de diciembre de 2026.** Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Etapa 2B completada con cinco idiomas disponibles. 4A y 4B integradas en `main` (`3b58736`). Prototipo de la etapa 5 integrado en `main` (`56a1b6a`), pendiente de validación con trompetistas. Pre-6A integrada en `main` (`e2db585`). Ajustes de generadores y diagramas implementados localmente. 6A continúa diferida.
+**Estado al 30 de diciembre de 2026.** Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Etapa 2B completada con cinco idiomas disponibles. 4A y 4B integradas en `main` (`3b58736`). Prototipo de la etapa 5 integrado en `main` (`56a1b6a`), pendiente de validación con trompetistas. Pre-6A integrada en `main` (`e2db585`). Ajustes de generadores y diagramas integrados en `main` (`44e1673`). Correcciones de acordes implementadas localmente. 6A continúa diferida.
 
 ## Cómo usar este plan
 
@@ -209,9 +209,19 @@ El [almacenamiento local](../src/lib/espacioTrabajo.js) utiliza el espacio de la
 
 El [generador de bajo](../src/lib/instrumentos/bajo/acordes.js) busca dos, tres o cuatro voces sobre ambos bajos. Prioriza las fórmulas completas, conserva los grados que definen la calidad y respeta el bajo indicado. Puede omitir la quinta justa en una díada de tríada y usar, por ejemplo, tercera y séptima sin fundamental como referencia de un acorde de séptima. Conserva la suspensión y las quintas alteradas. El cifrado indica el bajo efectivo de una inversión. La lista de voces y los grados omitidos se ven durante la búsqueda. Cuando hay omisiones se vuelven a calcular a partir del diagrama guardado para la tarjeta y el PDF.
 
-La búsqueda restringe la apertura a dos trastes antes del octavo y a tres desde el octavo. Incluye las cuerdas al aire en ese cálculo. Exige al menos cinco semitonos entre voces cuando la inferior está por debajo de Mi2, y dos en el resto del registro. Los filtros permiten usar todas las cuerdas o un grupo contiguo. La tónica individual sirve de referencia. Estas reglas son conservadoras. Debe validarse con bajistas la comodidad por instrumento, en especial la separación de voces graves y las posiciones con cuerdas intermedias silenciadas.
+La búsqueda restringe la apertura a dos trastes antes del octavo y a tres desde el octavo. Incluye las cuerdas al aire en ese cálculo. Exige al menos cinco semitonos entre voces cuando la inferior está por debajo de Mi2, y dos en el resto del registro. Los filtros permiten usar todas las cuerdas o un grupo contiguo. Desde las correcciones de acordes, la tónica individual permite guardar y editar un diagrama de una voz. Estas reglas son conservadoras. Debe validarse con bajistas la comodidad por instrumento, en especial la separación de voces graves y las posiciones con cuerdas intermedias silenciadas.
 
-Repertorio y Pizarra comparten el selector de cuatro instrumentos. Inicialmente muestra el activo. La trompeta consulta las fórmulas del catálogo como arpegios y ordena las extensiones dentro de una octava, conservando sus grados. Un cifrado con bajo se arpegia desde la fundamental. Las tarjetas y los PDF distinguen el título musical y el instrumento. Los pistones presionados usan teal y las opciones muestran la dirección y el tipo de lectura con texto. La leyenda de pistones y las referencias de escala activadas se mantienen. Los arpegios extendidos de trompeta requieren un cliente actualizado para conservar su calidad al editar.
+Repertorio y Pizarra comparten el selector de cuatro instrumentos. Inicialmente muestra el activo. La trompeta consulta las fórmulas del catálogo en el generador. Desde las correcciones de acordes, este guarda referencias armónicas y los arpegios se crean en su propia herramienta. Las tarjetas y los PDF distinguen el título musical y el instrumento. Los pistones presionados usan teal y las opciones muestran la dirección y el tipo de lectura con texto. La leyenda de pistones y las referencias de escala activadas se mantienen. Los arpegios extendidos de trompeta requieren un cliente actualizado para conservar su calidad al editar.
+
+### Correcciones de acordes previas a 6A
+
+El generador guarda los acordes de trompeta como referencias armónicas en la colección de acordes v2. Guarda el cifrado de concierto, incluido el bajo si corresponde, junto con el contexto de trompeta. La representación calcula cada digitación de forma independiente, sin dirección ni secuencia. La lectura escrita y las alternativas activas se recuperan como preferencias locales y se aplican también al PDF. Los arpegios existentes conservan su tipo y sus datos.
+
+La referencia es una variante del formato v2 existente. Usa la identidad y el cifrado del acorde y prescinde de los campos propios del diapasón. El cliente actualizado lee los documentos anteriores. La restricción SQL ya admite el arreglo v2 y las pizarras v2. Los clientes anteriores esperan un diapasón para todos los acordes y pueden fallar al abrir un documento con una referencia de trompeta. Actualizar las pestañas y las PWA antes de guardar estas referencias y conservar los documentos v2 si fuera necesario recuperar una versión.
+
+La tónica individual de ambos bajos se guarda como un diagrama de cuerda con una sola nota. El título utiliza el nombre de la fundamental y la tarjeta y el PDF indican «Una voz». La edición usa el editor de cuerdas habitual. Las omisiones se muestran en el generador y pueden consultarse en las tarjetas guardadas con «Ver voces». El control de digitación alternativa de trompeta ocupa menos altura visual y mantiene un área pulsable de 44 px.
+
+Pasaron 48 pruebas dirigidas, lint y compilación. En la demo de Chromium se verificaron el guardado, la edición, la recarga, la lectura escrita y ambos PDF en escritorio y móvil emulado. Continúa el aviso de tamaño de Vite.
 
 ### Afinaciones alternativas · Trabajo futuro
 
@@ -432,5 +442,6 @@ La [demo](../scripts/probar.mjs) usa [datos simulados](../scripts/simulador.js) 
 | 2026-12-30 | 5 · base `3b58736` | Prototipo de trompeta en Si♭. 237 pruebas, lint, compilación y PDF correctos. | Validar con trompetistas y ensayar SQL en Supabase de prueba. |
 | 2026-12-30 | Pre-6A · base `56a1b6a` | 58 pruebas dirigidas, lint, compilación y demo de escritorio y móvil emulado correctos. | Validar sincronización remota y teléfono físico antes de avanzar con la identidad. |
 | 2026-12-30 | Ajustes posteriores a Pre-6A · base `e2db585` | 242 pruebas, lint y compilación. Prueba local de los cuatro instrumentos y PDF en Repertorio y Pizarra. | Validar las nuevas posiciones con bajistas y abordar las afinaciones en una tarea independiente. |
+| 2026-12-30 | Correcciones de acordes · base `44e1673` | Referencias de trompeta, diagramas de una voz, 48 pruebas dirigidas, lint, compilación y PDF correctos. | Actualizar los clientes al incorporar referencias v2. |
 
 **Documentación relacionada.** [Estructura](estructura.md) · [Pizarra](pizarra.md) · [Setlists](setlists.md) · [Digitaciones](digitaciones-arpegios.md) · [Multiusuario](multiusuario.md) · [Publicación](publicacion.md).

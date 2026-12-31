@@ -1,5 +1,6 @@
-import { resumenAcordeBajo } from '../lib/vistaAcordeBajo'
-import { tituloTrompeta } from '../lib/vistaTrompeta'
+import AcordeTrompeta from './AcordeTrompeta'
+import { resumenAcordeBajo, vocesAcordeBajo } from '../lib/vistaAcordeBajo'
+import { claveAcordeTrompeta, tituloTrompeta, vistaAcordeTrompeta } from '../lib/vistaTrompeta'
 import { vistaGraficoActual } from '../lib/vistaGraficoDiapason'
 import { vistaElemento } from '../lib/espacioTrabajo'
 import { esTrompeta } from '../lib/instrumentos/registro'
@@ -36,13 +37,18 @@ function SignoEnarmonico({ bemol }) {
 }
 
 function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, contextoArrastre, onMover }) {
-  const resumen = tipo === 'acorde' ? resumenAcordeBajo(datos) : ''
   const esDiapason = tipo !== 'acorde'
+  const referenciaTrompeta = !esDiapason && esTrompeta(datos)
+  const voces = esDiapason ? [] : vocesAcordeBajo(datos)
+  const resumen = resumenAcordeBajo(datos, voces)
+  const arrastreDiagrama = arrastreDesdeDiagrama && !referenciaTrompeta
   const contexto = useContext(ContextoVistasDiapasones)
-  const vista = esDiapason ? vistaElemento(contexto?.vistas, datos) : undefined
+  const vista = (esDiapason || referenciaTrompeta) ? vistaElemento(contexto?.vistas, datos) : undefined
   const visibles = datosConGrafia(datos, vista?.preferenciaEnarmonica)
-  const grafico = vistaGraficoActual(datos.tonica + ':' + (datos.tipo ?? datos.calidad), vista?.grafico)
-  const nombre = esTrompeta(datos) ? tituloTrompeta(visibles, grafico.escrita) : nombreTarjeta(tipo, visibles)
+  const claveVista = referenciaTrompeta ? claveAcordeTrompeta(datos) : datos.tonica + ':' + (datos.tipo ?? datos.calidad)
+  const grafico = vistaGraficoActual(claveVista, vista?.grafico)
+  const nombre = referenciaTrompeta ? vistaAcordeTrompeta(datos, grafico).titulo :
+    esTrompeta(datos) ? tituloTrompeta(visibles, grafico.escrita) : nombreTarjeta(tipo, visibles)
   const referencia = tipo === 'arpegio' && datos.escalaReferencia
   const referenciaActiva = Boolean(vista?.referenciaActiva)
   const tonicaAlternativa = contexto && esDiapason ? tonicaEnarmonica(visibles.tonica) : undefined
@@ -79,15 +85,15 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
       </div>}
       <div className="min-w-0 text-center">
         <h3 className="tarjeta-nombre">{nombre}</h3>
-        <p className="text-xs text-butter-muted">{instrumentoBreve(datos)}</p>
+        <p className="text-xs text-butter-muted">{instrumentoBreve(datos)}{voces.length === 1 && ' · ' + tr('Una voz')}</p>
       </div>
       {esDiapason && <div className="tarjeta-editar-sector">{editar}{eliminar}</div>}
     </header>
     <div
       className={esDiapason ? 'min-w-0' : 'min-w-0 overflow-x-auto'}
-      data-arrastrable={arrastreDesdeDiagrama || undefined}
-      onMouseDown={arrastreDesdeDiagrama ? listeners?.onMouseDown : undefined}
-      onTouchStart={arrastreDesdeDiagrama ? listeners?.onTouchStart : undefined}
+      data-arrastrable={arrastreDiagrama || undefined}
+      onMouseDown={arrastreDiagrama ? listeners?.onMouseDown : undefined}
+      onTouchStart={arrastreDiagrama ? listeners?.onTouchStart : undefined}
     >
       {tipo === 'escala' && <EscalaDiagrama conPatrones sinTitulo {...propsVista}
         escala={onResaltado || !contexto ? datos : { ...datos, resaltado: vista?.resaltado }} tonicaVisible={visibles.tonica}
@@ -97,10 +103,14 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
         onAlternarReferencia={referencia ? () => cambiarVista({ referenciaActiva: !referenciaActiva }) : undefined}
         patronesActivos={referencia ? vista?.patrones ?? sinPatronesActivos : undefined}
         onPatrones={referencia ? patrones => cambiarVista({ patrones }) : undefined} />}
-      {tipo === 'acorde' && <AcordeDiagrama acorde={datos} />}
-      {resumen && <p className="px-1 text-center text-xs text-butter-muted">{resumen}</p>}
+      {referenciaTrompeta && <AcordeTrompeta acorde={datos} sinTitulo {...propsVista} />}
+      {tipo === 'acorde' && !referenciaTrompeta && <AcordeDiagrama acorde={datos} />}
     </div>
-    {tipo === 'acorde' && <footer className="tarjeta-controles">{mover}{editar}{eliminar}</footer>}
+    {resumen && <details className="px-1 text-center text-xs text-butter-muted">
+      <summary className="mx-auto w-fit cursor-pointer py-2">{tr('Ver voces')}</summary>
+      <p>{resumen}</p>
+    </details>}
+    {tipo === 'acorde' && <footer className="tarjeta-controles">{mover}{!referenciaTrompeta && editar}{eliminar}</footer>}
   </article>
 }
 

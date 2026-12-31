@@ -1,4 +1,5 @@
-import { esBajo } from '../lib/instrumentos/registro'
+import AcordeTrompeta from './AcordeTrompeta'
+import { esBajo, esTrompeta } from '../lib/instrumentos/registro'
 import { tituloInstrumental } from '../lib/vistaGraficoDiapason'
 import { cifrado, entradaMusical } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
@@ -61,7 +62,7 @@ export default function ModalAcordeBloque({
 
   return <DialogoPizarra titulo={cifrado(nombreAcordeBloque(entrada))} tituloMusical onCerrar={onCerrar}>
     {variantes.length > 1 && <fieldset className="mb-3 grid gap-1.5">
-      <legend className="mb-1 text-xs text-butter-muted">{tr(variantes.some(esBajo) ? 'Digitaciones' : 'Digitaciones · trastes de 1.ª a 6.ª cuerda')}</legend>
+      <legend className="mb-1 text-xs text-butter-muted">{tr(variantes.some(a => esBajo(a) || esTrompeta(a)) ? 'Digitaciones' : 'Digitaciones · trastes de 1.ª a 6.ª cuerda')}</legend>
       {variantes.map((acorde, indice) => <button key={indice} type="button" aria-pressed={variante === indice}
         onClick={() => setVariante(indice)}
         className={`${botonPizarra} flex flex-wrap items-center justify-between gap-x-2 text-left aria-pressed:border-butter-muted aria-pressed:bg-teal`}>
@@ -71,7 +72,7 @@ export default function ModalAcordeBloque({
     </fieldset>}
     {vista === digitacion && fuenteEliminada && <p className="text-xs text-butter-muted">{tr('La digitación está guardada en el bloque. Su acorde original ya no está en la Pizarra.')}</p>}
     {vista ? <div className="mb-3 overflow-x-auto rounded-lg border border-borde bg-fondo p-3 pb-1">
-      <div className="mx-auto w-fit max-w-full"><AcordeDiagrama acorde={vista} /></div>
+      <div className="mx-auto w-fit max-w-full">{esTrompeta(vista) ? <AcordeTrompeta acorde={vista} sinTitulo /> : <AcordeDiagrama acorde={vista} />}</div>
       {vista.bajo && <p className="pb-1 text-center text-xs text-butter-muted">{tr('Bajo en cuerda')} {vista.bajo.cuerda + 1}</p>}
     </div> : <p className="mb-3 text-sm text-butter-muted">{tr('Este acorde no tiene diagrama.')}</p>}
     {onElegir && vista && vista !== digitacion && <button type="button" onClick={() => aplicar(() => onElegir(vista))}

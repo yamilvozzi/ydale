@@ -95,7 +95,7 @@ export default function Pizarra() {
   function alGuardar(tipo, datos, grafico) {
     const elemento = grafico && !datos.id ? { ...datos, id: globalThis.crypto.randomUUID() } : datos
     if (guardar(tipo, elemento)) {
-      if (tipo === 'arpegio' || tipo === 'escala') confirmarVista(elemento, editor.datos, grafico)
+      if (grafico || tipo === 'arpegio' || tipo === 'escala') confirmarVista(elemento, editor.datos, grafico)
       setEditor(null)
     }
   }
@@ -201,8 +201,7 @@ export default function Pizarra() {
       </ContextoVistasDiapasones.Provider>
       {editor?.tipo === 'generador' && <GeneradorAcordesModal
         onCerrar={() => setEditor(null)}
-        onElegir={(datos) => alGuardar('acorde', datos)}
-        onArpegio={(datos, grafico) => alGuardar('arpegio', datos, grafico)}
+        onElegir={(datos, grafico) => alGuardar('acorde', datos, grafico)}
         onEditar={(datos) => setEditor({ tipo: 'acorde', datos: { ...datos, esNuevo: true } })}
         errorGuardado={error}
       />}

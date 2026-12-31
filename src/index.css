@@ -498,6 +498,7 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   min-height: 32px;
   place-items: center;
 }
+.digitacion-alternativa::before { inset-block: 8px; }
 .escala-control::before { inset: 0; }
 @media (max-width: 39.999rem), (any-pointer: coarse) {
   .escala-control { min-height: 44px; }

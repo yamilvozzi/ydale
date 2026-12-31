@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react'
+import PistonesTrompeta, { LecturaTrompeta } from './PistonesTrompeta'
 import { useState } from 'react'
 import { tr } from '../i18n/index.js'
 import { instrumentoBreve, vistaGraficoActual } from '../lib/vistaGraficoDiapason'
@@ -18,11 +18,7 @@ export default function TrompetaDiagrama({ datos, original, vistaGrafico, onVist
       <p className="text-xs text-butter-muted">{instrumentoBreve(datos)}</p>
     </div>}
     <div className="flex flex-wrap items-center justify-center gap-2">
-      <select className={control} aria-label={tr('Lectura')} value={vista.escrita ? 'parte' : 'real'}
-        onChange={e => cambiar({ escrita: e.target.value === 'parte' })}>
-        <option value="real">{tr('Tonalidad de concierto')}</option>
-        <option value="parte">{tr('Tonalidad escrita')}</option>
-      </select>
+      <LecturaTrompeta className={control} escrita={vista.escrita} onChange={escrita => cambiar({ escrita })} />
       <select className={control} aria-label={tr('Registro y dirección')} value={inicio}
         onChange={e => cambiar({ inicio: Number(e.target.value) })}>
         {registros.map(r => <option key={r.valor} value={r.valor}>{r.texto}</option>)}
@@ -38,18 +34,8 @@ export default function TrompetaDiagrama({ datos, original, vistaGrafico, onVist
       {notas.map(n => <li key={n.midi + ':' + n.grado} className="flex min-w-14 flex-col items-center gap-1 rounded-lg border border-borde bg-fondo/50 px-1 py-2">
         <strong className="text-sm">{n.principal}</strong>
         <span className="text-xs text-butter-muted">{n.secundaria}</span>
-        <span className="my-1 grid gap-1.5" aria-label={tr('Pistones')} role="group">
-          {n.pistones.map((presionado, i) => <span key={i} role="img"
-            aria-label={(i + 1) + ' · ' + tr(presionado ? 'Presionado' : 'Libre')}
-            className={'size-4 rounded-full border-2 border-butter-muted ' + (presionado ? 'bg-[color-mix(in_srgb,var(--color-teal)_72%,var(--color-butter))]' : '')} />)}
-        </span>
-        <span className="text-xs text-butter-muted">H{n.parcial}</span>
-        {n.opciones.length > 1 && <button className="boton-funcion inline-flex min-w-11 items-center justify-center gap-1 rounded-lg px-1 text-xs"
-          type="button" aria-pressed={Boolean(vista.alternativas?.[n.midi])} aria-label={tr('Cambiar digitación') + ' · ' + n.nombre}
-          onClick={() => cambiar({ alternativas: { ...vista.alternativas,
-            [n.midi]: ((vista.alternativas?.[n.midi] ?? 0) + 1) % n.opciones.length } })}>
-          <RefreshCw aria-hidden="true" size={12} /> {(vista.alternativas?.[n.midi] ?? 0) + 1}/{n.opciones.length}
-        </button>}
+        <PistonesTrompeta nota={n} alternativa={vista.alternativas?.[n.midi]}
+          onAlternar={valor => cambiar({ alternativas: { ...vista.alternativas, [n.midi]: valor } })} />
       </li>)}
     </ol>
     <p className="text-xs text-butter-muted">{leyenda}</p>

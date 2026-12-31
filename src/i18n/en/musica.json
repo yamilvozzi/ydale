@@ -196,5 +196,9 @@
   "Desde {{v0}} en descenso": "Descending from {{v0}}",
   "Desde {{v0}} en ascenso": "Ascending from {{v0}}",
   "Voces {{v0}} · Sin {{v1}}": "Voices {{v0}} · Omits {{v1}}",
-  "La tónica individual se muestra como referencia.": "The root note is shown for reference."
+  "La tónica individual se muestra como referencia.": "The root note is shown for reference.",
+  "Referencia armónica": "Harmonic reference",
+  "Referencia armónica · Una nota por vez": "Harmonic reference · One note at a time",
+  "Una voz": "One voice",
+  "Ver voces": "Show voices"
 }
