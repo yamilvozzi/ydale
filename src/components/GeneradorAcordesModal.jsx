@@ -166,7 +166,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
       autoFocus
       aria-labelledby={`${id}-titulo`}
       onCancel={(evento) => { evento.preventDefault(); if (abierto) setAbierto(false); else if (!guardando) onCerrar() }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-6xl overflow-y-auto superficie-modal p-4 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:p-6"
+      className={`fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] ${trompeta ? 'max-w-lg' : 'max-w-6xl'} overflow-y-auto superficie-modal p-4 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:p-6`}
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id={`${id}-titulo`} className="text-lg modal-titulo">{tr('Generador de acordes')}</h2>
@@ -174,7 +174,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
       </div>
 
       <Instrumento datos={{ contexto }} disabled={guardando} onChange={cambiarInstrumento} />
-      <fieldset disabled={guardando} className={`mb-3 grid min-w-0 items-start gap-3 ${trompeta ? 'max-w-sm' : esBajo
+      <fieldset disabled={guardando} className={`mb-3 grid min-w-0 items-start gap-3 ${trompeta ? 'grid-cols-1' : esBajo
         ? 'sm:grid-cols-3' : 'grid-cols-2 min-[400px]:grid-cols-[minmax(0,1fr)_10.25rem] lg:grid-cols-[minmax(9rem,1fr)_10.5rem_minmax(17rem,1.75fr)_10.5rem] lg:gap-x-5'}`}>
         <div className="min-w-0">
           <label htmlFor={`${id}-busqueda`} className="mb-1 block text-xs uppercase tracking-wide text-butter-muted">{tr('ACORDE')}</label>

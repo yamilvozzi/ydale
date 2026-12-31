@@ -60,13 +60,13 @@ function TemaAbierto({ id }) {
             <div className="min-w-0 text-center">
               <h1 className="text-lg break-words text-butter">{tema.nombre}</h1>
               {tema.artista && (
-                <p className="text-xs text-butter-muted break-words">{tema.artista}</p>
+                <p className="text-sm text-butter-muted break-words">{tema.artista}</p>
               )}
             </div>
             <div className="flex justify-end"><BotonExportarPDF onClick={() => setExportar(true)} /></div>
           </div>
 
-          <nav aria-label={tr('Secciones del tema')} className="tema-pestanas mt-2 border-b border-borde">
+          <nav aria-label={tr('Secciones del tema')} className="tema-pestanas mt-1 border-b border-borde">
             {SECCIONES.map((s) => (
               <NavLink
                 key={s.ruta}

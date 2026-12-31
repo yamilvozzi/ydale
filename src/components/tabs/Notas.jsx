@@ -1,7 +1,6 @@
-import { trompeta } from '../../lib/instrumentos/trompeta'
+import { HerramientasAcordes } from '../HerramientasMusicales'
 import { cifrado } from '../../lib/notacion.js'
 import { tr } from '../../i18n/index.js'
-import { Plus, WandSparkles } from 'lucide-react'
 import { useContext, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import AcordesRepertorio from '../AcordesRepertorio'
@@ -18,7 +17,7 @@ import { useCuenta } from '../../context/cuenta'
 import { guardarNotasTema } from '../../lib/estructura'
 
 export default function Notas() {
-  const { cliente: supabase, activo } = useCuenta()
+  const { cliente: supabase } = useCuenta()
   const { tema, actualizarCampoLocal } = useOutletContext()
   const notas = leerNotas(notasActivas(tema))
   const { limpiarVista, confirmarVista } = useContext(ContextoVistasDiapasones)
@@ -91,33 +90,12 @@ export default function Notas() {
   return (
     <div className="flex flex-col gap-6">
       <section>
-        <div role="group" aria-label={tr('Herramientas de acordes')} className="columna-encabezado mb-3 flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={() => { setError(''); setEditorArpegio({}) }} disabled={ocupado}
-            aria-label={tr('+ Arpegio')} className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
-            <Plus size={17} /> {tr('Arpegio')}
-          </button>
-          <button type="button" onClick={() => setModalBloque({ tipo: 'crear' })} disabled={ocupado}
-            className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
-            <Plus size={17} /> {tr('Bloque')}
-          </button>
-          <button
-            type="button"
-            onClick={() => { setError(''); setGeneradorAbierto(true) }}
-            disabled={ocupado}
-            className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
-          >
-            <WandSparkles size={17} />
-            {activo === trompeta.id ? tr('Acorde') : tr('Generador')}
-          </button>
-          {activo !== trompeta.id && <button
-              type="button"
-              onClick={() => setEditor({})}
-              disabled={ocupado}
-              className="boton-funcion flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
-            >
-              <Plus size={17} />
-              {tr('Acorde')}
-            </button>}
+        <div role="group" aria-label={tr('Herramientas de acordes')} className="grupo-herramientas mb-3">
+          <HerramientasAcordes disabled={ocupado}
+            onArpegio={() => { setError(''); setEditorArpegio({}) }}
+            onBloque={() => setModalBloque({ tipo: 'crear' })}
+            onAcorde={() => setEditor({})}
+            onGenerador={() => { setError(''); setGeneradorAbierto(true) }} />
         </div>
 
         {error && <p role="alert" className="mb-3 text-sm text-butter-muted">{error}</p>}

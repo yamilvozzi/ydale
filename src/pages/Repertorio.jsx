@@ -51,7 +51,7 @@ export default function Repertorio() {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+    <div className="min-h-dvh flex flex-col px-4 sm:px-6 lg:px-8 pt-3 pb-8">
       <EncabezadoSeccion titulo={tr('REPERTORIO')} acciones={
         <BotonAccionEncabezado icono={Plus} etiqueta={tr('Nuevo tema')} onClick={() => setModalAbierto(true)} />
       } />

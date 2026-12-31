@@ -78,7 +78,7 @@ export default function SeccionTextoEditable({
               aria-label={tr('Guardar')}
               className="p-2 rounded-lg bg-teal hover:bg-green transition-colors disabled:opacity-50"
             >
-              <Check size={18} className="text-butter" />
+              <Check size={18} />
             </button>
           </div>
         )}

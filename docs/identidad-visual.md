@@ -12,18 +12,22 @@ La personalidad es contemporánea, creativa, sobria y cercana. El rigor se expre
 
 Combinar el ritmo del diseño editorial contemporáneo con la precisión de un instrumento digital. Dar prioridad a la música y comprobar que se pueda leer a cierta distancia. Usar jerarquías tipográficas, espacio negativo, líneas finas y composiciones equilibradas. Reservar los contenedores para agrupar información o delimitar una acción.
 
-Manrope se sirve localmente. Los textos usan peso 400, los controles 500 y los títulos y selecciones 600. Respetar las fuentes monoespaciadas donde la posición de los acordes depende del ancho de los caracteres. El nombre público está en `src/marca.js` y el tratamiento del logotipo en la clase .marca-logo. Conservar los iconos actuales durante esta prueba. Más adelante se evaluarán bocetos, trazos manuales y construcción geométrica como referencias para una iconografía propia.
+Manrope se sirve localmente. Los textos usan peso 400, los controles 500 y los títulos y selecciones 600. Respetar las fuentes monoespaciadas donde la posición de los acordes depende del ancho de los caracteres.
+
+En esta segunda prueba, Questrial 400 se reserva para el logotipo y el título principal de Inicio. Se sirve localmente con su licencia OFL en `src/fonts/questrial`. El nombre público sigue en `src/marca.js`. En `src/index.css`, `.marca-logo` compone Ostinato en minúsculas y `.titulo-inicio` conserva las mayúsculas y minúsculas del proyecto. Si existe un proyecto, ocupa el lugar de la marca. El nombre de la persona sigue debajo cuando está configurado. Conservar los iconos actuales durante esta prueba. Más adelante se evaluarán bocetos, trazos manuales y construcción geométrica como referencias para una iconografía propia.
 
 ## Personalidad y color
 
 | Módulo | Uso y criterio | Base · texto · acento claros | Base · texto · acento oscuros |
 | --- | --- | --- | --- |
-| Global | Acceso, carga, Inicio y Configuración. Fondo neutro para situarse. | #F2EFE8 · #303937 · #90AAA3 | #1C2020 · #EDECE4 · #95AFA9 |
+| Global | Acceso, carga, Inicio y Configuración. Fondo neutro para situarse. | #F6F2E9 · #37342F · #AAA391 | #232220 · #F1EDE5 · #B9B3A5 |
 | Repertorio | Biblioteca musical. Orden, clasificación y lectura rápida de cada canción. | #EAE6D9 · #3B493D · #A6AD98 | #242D27 · #E6E6D8 · #94A68C |
 | Pizarra | Taller creativo. Mayor libertad para experimentar, comparar y estudiar. | #DAE8E6 · #174C50 · #6BA7A3 | #172F32 · #DFECE8 · #6BA7A3 |
 | Setlists | Preparación y ejecución. Reconocer el orden de un vistazo y navegar con rapidez en vivo. | #EFE1D5 · #694431 · #BD987C | #352923 · #F0E1D5 · #CE9D7F |
 
-Se oscureció ligeramente la tinta de Setlists claro para mejorar la lectura de textos pequeños. En Inicio cada acceso anticipa el color del módulo con una línea superior, superficie teñida, icono y flecha. La barra de Pizarra reúne creación, consulta, transposición y acciones de documento. Exportar aparece al tener contenido. Se mantienen el acceso directo, los nombres accesibles y los controles de 44 px de alto. En pantallas estrechas se omiten los signos de suma repetidos.
+La prueba usa blanco hueso y grafito cálido como neutros globales. Los tres módulos conservan sus seis combinaciones. En Inicio cada tarjeta anticipa el color del módulo con una línea superior, superficie teñida, icono y flecha. Configuración y Cerrar sesión comparten iconos con texto y un separador fino. El selector de instrumento sigue dependiendo del perfil.
+
+El objetivo de contraste para texto normal es 4,5:1. Para comprobarlo, calcular la luminancia sRGB de las mezclas finales en ambos modos. En esta iteración, sobre la base y la superficie de tarjeta o modal, el mínimo para texto secundario es 5,5:1. La variable `--lectura` aclara ligeramente la letra de las canciones y el texto de los modales en oscuro. Los divisores de grupo usan `--separador`. Los estados deshabilitados y las notas de referencia atenuadas se evalúan por separado.
 
 ## Cómo ajustar la exploración
 
@@ -40,7 +44,11 @@ La siguiente evaluación debe comprobar la lectura en un atril, la identificaci�
 
 ## Referencias de componentes y PWA
 
-Repertorio, Pizarra y Setlists comparten EncabezadoSeccion, con título centrado de 20 px y separador fino. Canciones y eventos conservan sus encabezados. Las pestañas de una canción usan aria-current para indicar la sección activa con texto, degradado y línea inferior. Los botones de icono reservan un área de 44 × 44 px.
+Repertorio, Pizarra y Setlists comparten `EncabezadoSeccion`. Dos laterales iguales mantienen el título de 20 px centrado entre Atrás y las acciones. Canciones y eventos reservan espacio para artista, fecha o lugar. Los botones de icono mantienen al menos 44 × 44 px.
+
+En Pizarra, Abrir, Guardar y Exportar PDF preceden al separador y a Vaciar, que conserva su confirmación. Sin contenido, Exportar queda deshabilitado. En teléfonos las acciones pasan a una línea propia. La barra musical reúne creación, consulta y transposición en una fila desde 62 rem, con separadores verticales. En anchos menores se reorganiza por grupos. Las ocho herramientas habilitadas usan la misma tinta y el mismo peso 500.
+
+Repertorio reutiliza los componentes de `HerramientasMusicales` para Escala, Arpegio, Bloque, Acorde, Generador y Tap Tempo según corresponda al instrumento y la pestaña. Letra y Estructura conservan el lápiz. La pestaña activa usa `aria-current`, peso 600 y una línea de 3 px en el color de realce del módulo.
 
 La nota musical provisional se genera desde el SVG de scripts/generate-icons.mjs con Sharp. Para actualizar los iconos después de modificar el SVG, usá estos comandos.
 

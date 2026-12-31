@@ -115,8 +115,9 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
 }
 
 export function ListaTarjetasOrdenables({ tipo, items, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, ocupada, contextoArrastre, onMover }) {
-  return <SortableContext items={items} strategy={tipo === 'acorde' ? rectSortingStrategy : verticalListSortingStrategy}>
-    <div role="group" aria-label={tr(grupos[tipo])} aria-busy={ocupada} className={tipo === 'acorde' ? 'flex min-w-0 flex-wrap items-start gap-3' : 'flex min-w-0 flex-col gap-4'}>
+  const enFilas = tipo === 'acorde' || items.some(esTrompeta)
+  return <SortableContext items={items} strategy={enFilas ? rectSortingStrategy : verticalListSortingStrategy}>
+    <div role="group" aria-label={tr(grupos[tipo])} aria-busy={ocupada} className={enFilas ? 'flex min-w-0 flex-wrap items-start gap-3' : 'flex min-w-0 flex-col gap-4'}>
       {items.map(datos => <Tarjeta key={datos.id} tipo={tipo === 'diapason' ? datos.tipoElemento : tipo} datos={datos} disabled={disabled}
         onEditar={onEditar} onEliminar={onEliminar} onResaltado={onResaltado} arrastreDesdeDiagrama={arrastreDesdeDiagrama}
         contextoArrastre={contextoArrastre} onMover={onMover}

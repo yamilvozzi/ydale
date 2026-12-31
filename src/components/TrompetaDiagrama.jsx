@@ -12,7 +12,7 @@ export default function TrompetaDiagrama({ datos, original, vistaGrafico, onVist
   const vista = vistaGraficoActual(claveVista, onVistaGrafico ? vistaGrafico : local)
   const cambiar = cambios => (onVistaGrafico ?? guardar)({ ...vista, ...cambios, claveVista })
   const { titulo, notas, registros, inicio, leyenda, guia } = vistaTrompeta(datos, vista, mostrarReferencia)
-  return <div className="space-y-3 text-center">
+  return <div className="recorrido-trompeta space-y-3 text-center">
     {!sinTitulo && <div>
       <h3 className="tarjeta-nombre">{titulo}</h3>
       <p className="text-xs text-butter-muted">{instrumentoBreve(datos)}</p>
@@ -30,7 +30,7 @@ export default function TrompetaDiagrama({ datos, original, vistaGrafico, onVist
       {onAlternarReferencia && <button className="boton-funcion boton-funcion-compacto escala-control rounded-lg px-3 text-xs" type="button" aria-pressed={mostrarReferencia}
         onClick={onAlternarReferencia}>{tr('Escala de referencia')}</button>}
     </div>
-    <ol className="mx-auto flex max-w-64 sm:max-w-2xl flex-wrap justify-center gap-1.5">
+    <ol className="mx-auto flex max-w-2xl flex-wrap justify-center gap-1.5">
       {notas.map(n => <li key={n.midi + ':' + n.grado} className="flex min-w-14 flex-col items-center gap-1 rounded-lg border border-borde bg-fondo/50 px-1 py-2">
         <strong className="text-sm">{n.principal}</strong>
         <span className="text-xs text-butter-muted">{n.secundaria}</span>

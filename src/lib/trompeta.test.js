@@ -6,7 +6,7 @@ import { contextoInicial } from './instrumentos/registro.js'
 import { alturaAbsoluta, NOTAS } from './teoria/notas.js'
 import { TIPOS_ESCALA } from './escalas.js'
 import { SEPTIMAS_ARPEGIO, TRIADAS_ARPEGIO } from './arpegios.js'
-import { vistaTrompeta } from './vistaTrompeta.js'
+import { vistaAcordeTrompeta, vistaTrompeta } from './vistaTrompeta.js'
 import { leerPerfil } from './perfil.js'
 import { guardarNotas, leerNotas } from './notasConAcordes.js'
 import { documentoPizarra, normalizarPizarra, transponerPizarra } from './pizarra.js'
@@ -40,6 +40,24 @@ test('trompeta en Si bemol, registro escrito y parciales de las digitaciones de 
   assert.deepEqual(codigos(74), ['100','101'])
   assert.deepEqual(codigos(76), ['000','110','001'])
   assert.deepEqual([60,72,84].map(m => digitaciones(m)[0].parcial), [2,4,8])
+})
+
+test('la referencia conserva los grados del acorde y sus pistones al cambiar de lectura, sin trazar un arpegio', () => {
+  const acorde = { nombre: 'Bbmaj9', contexto }
+  const alternativas = { 64: 1, 67: 1 }
+  const real = vistaAcordeTrompeta(acorde, { alternativas })
+  const parte = vistaAcordeTrompeta(acorde, { alternativas, escrita: true })
+  assert.equal(parte.titulo, 'Cmaj9')
+  assert.deepEqual(real.notas.map(n => n.nombre), ['Bb3', 'D4', 'F4', 'A4', 'C4'])
+  assert.deepEqual(parte.notas.map(n => n.nombre), ['C4', 'E4', 'G4', 'B4', 'D4'])
+  assert.deepEqual(parte.notas.map(n => n.grado), [1, 3, 5, 7, 9])
+  for (const [i, nota] of parte.notas.entries()) {
+    assert.equal(alturaAbsoluta(real.notas[i].real) + 2, nota.midi)
+    assert.deepEqual(nota.pistones, real.notas[i].pistones)
+    assert.equal(nota.parcial, real.notas[i].parcial)
+  }
+  const recorrido = vistaTrompeta({ ...arpegio, calidad: 'maj9' }, { escrita: true, alternativas })
+  assert.deepEqual(recorrido.notas.map(n => n.nombre), ['C4', 'D4', 'E4', 'G4', 'B4', 'C5'])
 })
 
 test('cada escala y arpegio de trompeta recorre una octava íntegra en cada registro sin doble transporte', () => {

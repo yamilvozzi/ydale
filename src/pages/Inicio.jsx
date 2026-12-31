@@ -23,21 +23,24 @@ export default function Inicio() {
   return (
     <main className="flex min-h-dvh flex-col items-center px-4 pb-6 pt-3 sm:px-6 sm:pt-5">
       <div className="columna-encabezado border-b border-borde pb-3">
-        <div className="flex items-center justify-end gap-2">
+        <div className="inicio-barra">
           <InstrumentoActivo />
-          <button type="button" aria-label={tr('Configuración')} title={tr('Configuración')} onClick={() => configurar(true)}
-            className="boton-funcion accion-inicio">
-            <Settings aria-hidden="true" size={18} /><span className="hidden sm:inline">{tr('Configuración')}</span>
-          </button>
-          <button type="button" aria-label={tr('Cerrar sesión')} title={tr('Cerrar sesión')}
-            className="boton-funcion accion-inicio text-butter-muted" onClick={salir} disabled={saliendo}>
-            <LogOut aria-hidden="true" size={18} /><span className="hidden sm:inline">{saliendo ? tr('Cerrando sesión…') : tr('Cerrar sesión')}</span>
-          </button>
+          <div className="inicio-acciones">
+            <button type="button" aria-label={tr('Configuración')} title={tr('Configuración')} onClick={() => configurar(true)}
+              className="herramienta">
+              <Settings aria-hidden="true" size={18} /><span>{tr('Configuración')}</span>
+            </button>
+            <span className="divisor-vertical" aria-hidden="true" />
+            <button type="button" aria-label={tr('Cerrar sesión')} title={tr('Cerrar sesión')}
+              className="herramienta" onClick={salir} disabled={saliendo}>
+              <LogOut aria-hidden="true" size={18} /><span>{saliendo ? tr('Cerrando sesión…') : tr('Cerrar sesión')}</span>
+            </button>
+          </div>
         </div>
         {error && <p role="alert" className="mt-2 text-right text-sm text-butter-muted">{error}</p>}
       </div>
       <header className="mt-auto w-full max-w-2xl pt-8 text-center">
-        <h1 className="break-words text-3xl font-semibold tracking-tight sm:text-4xl">{perfil.proyecto || <Logo />}</h1>
+        <h1 className="titulo-inicio">{perfil.proyecto || <Logo />}</h1>
         {perfil.nombre && <p className="mt-2 break-words text-butter-muted">{perfil.nombre}</p>}
       </header>
       {configurando && <Configuracion onCerrar={() => configurar(false)} />}

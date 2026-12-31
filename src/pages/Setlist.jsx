@@ -72,21 +72,22 @@ export default function Setlist() {
 
   const ocupado = pendientes !== null
   const items = pendientes ?? setlist?.items ?? []
-  const atras = <Link to="/setlists" onClick={e => { if (bloqueo.current) e.preventDefault() }} aria-disabled={ocupado} className="accion-plana inline-flex min-h-11 w-fit items-center gap-1 rounded-lg px-2 text-sm"><ChevronLeft size={20} /> {tr('ATRÁS')}</Link>
-  return <main className="min-h-dvh flex flex-col px-4 sm:px-6 lg:px-8 pt-6 pb-8">
-    {atras}
+  const atras = <Link to="/setlists" onClick={e => { if (bloqueo.current) e.preventDefault() }} aria-disabled={ocupado} className="accion-plana inline-flex min-h-11 min-w-11 justify-center w-fit items-center gap-1 rounded-lg px-2 text-sm"><ChevronLeft size={20} /> <span className="sr-only sm:not-sr-only">{tr('ATRÁS')}</span></Link>
+  return <main className="min-h-dvh flex flex-col px-4 sm:px-6 lg:px-8 pt-3 pb-8">
+    {(cargando || error || !setlist) && atras}
     {cargando ? <p className="mt-8 text-center text-butter-muted">{tr('Cargando…')}</p>
       : error ? <div role="alert" className="mt-6 text-butter-muted"><p>{error}</p><button onClick={recargar} className="mt-3 min-h-11 rounded-lg border border-borde px-4">{tr('REINTENTAR')}</button></div>
         : !setlist ? <p className="mt-8 text-center text-butter-muted">{tr('No se encontró el setlist.')}</p>
           : <div className="mx-auto w-full max-w-3xl">
-            <header className="my-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
-              <h1 className="min-w-0 break-words text-xl text-butter">{setlist.title}</h1>
-              <div className="flex h-7 items-center">
+            <header className="cabecera-seccion cabecera-evento mb-4">
+              {atras}
+              <h1 className="min-w-0 wrap-anywhere text-center text-lg text-butter">{setlist.title}</h1>
+              <div className="acciones-seccion">
                 <BotonAccionEncabezado icono={edicion ? Check : Pencil} etiqueta={edicion ? tr('Terminar edición') : tr('Editar setlist')} disabled={ocupado} onClick={() => setEdicion(!edicion)} />
                 <BotonExportarPDF disabled={ocupado || conflicto} onClick={() => setExportar(true)} />
               </div>
-              <div className="col-span-2 min-w-0 text-sm text-butter-muted">
-                <p className="mt-1">{fechaSetlist(setlist.date)}</p>
+              <div className="col-span-3 min-w-0 text-center text-sm text-butter-muted">
+                <p>{fechaSetlist(setlist.date)}</p>
                 {setlist.place && <p className="break-words">{setlist.place}</p>}
               </div>
             </header>

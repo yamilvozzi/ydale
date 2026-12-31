@@ -35,7 +35,7 @@ export default function Setlists() {
     navegar(`/setlists/${nuevo.id}`, { state: { agregarCanciones: true } })
   }
 
-  return <main className="min-h-dvh flex flex-col px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+  return <main className="min-h-dvh flex flex-col px-4 sm:px-6 lg:px-8 pt-3 pb-8">
     <EncabezadoSeccion titulo="SETLISTS" acciones={
       <BotonAccionEncabezado icono={Plus} etiqueta={tr('Nuevo setlist')} onClick={() => setModal({})} />
     } />

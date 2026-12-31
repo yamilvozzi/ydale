@@ -1,9 +1,9 @@
 /* La raíz recibe el módulo de la ruta. Los accesos de Inicio lo definen localmente. */
 :root {
   color-scheme: dark;
-  --base: #1c2020;
-  --tinta: #edece4;
-  --acento: #95afa9;
+  --base: #232220;
+  --tinta: #f1ede5;
+  --acento: #b9b3a5;
   --peligro: #f0a99f;
   --piston: #54aaa6;
   --cifrado: #f3a574;
@@ -16,9 +16,9 @@
 
 [data-modo="claro"] {
   color-scheme: light;
-  --base: #f2efe8;
-  --tinta: #303937;
-  --acento: #90aaa3;
+  --base: #f6f2e9;
+  --tinta: #37342f;
+  --acento: #aaa391;
   --peligro: #933a32;
   --piston: #00666a;
   --cifrado: #903e10;
@@ -38,20 +38,23 @@
 :root, [data-modulo] {
   --color-fondo: var(--base);
   --color-butter: var(--tinta);
-  --color-superficie: color-mix(in srgb, var(--base) 95%, white);
-  --color-borde: color-mix(in srgb, var(--base) 78%, var(--tinta));
-  --color-butter-muted: color-mix(in srgb, var(--tinta) 74%, var(--base));
-  --color-teal: color-mix(in srgb, var(--acento) 32%, var(--base));
+  --color-superficie: color-mix(in srgb, var(--base) 93%, white);
+  --color-borde: color-mix(in srgb, var(--base) 74%, var(--tinta));
+  --color-butter-muted: color-mix(in srgb, var(--tinta) 82%, var(--base));
+  --color-teal: color-mix(in srgb, var(--acento) 29%, var(--base));
   --color-green: color-mix(in srgb, var(--acento) 23%, var(--base));
-  --realce: color-mix(in srgb, var(--acento) 65%, var(--tinta));
+  --realce: color-mix(in srgb, var(--acento) 56%, var(--tinta));
   --accion: color-mix(in srgb, var(--acento) 78%, var(--tinta));
+  --separador: color-mix(in srgb, var(--tinta) 40%, var(--base));
+  --lectura: color-mix(in srgb, var(--tinta) 64%, white);
   --color-nota-tonica: var(--cifrado);
 }
 [data-modo="claro"], [data-modo="claro"] [data-modulo] {
-  --color-superficie: color-mix(in srgb, var(--base) 48%, white);
-  --color-butter-muted: color-mix(in srgb, var(--tinta) 88%, var(--base));
-  --color-teal: color-mix(in srgb, var(--acento) 44%, white);
+  --lectura: var(--tinta);
+  --color-superficie: color-mix(in srgb, var(--base) 43%, white);
+  --color-butter-muted: color-mix(in srgb, var(--tinta) 92%, var(--base));
+  --color-teal: color-mix(in srgb, var(--acento) 38%, white);
   --color-green: color-mix(in srgb, var(--acento) 32%, white);
   --accion: color-mix(in srgb, var(--acento) 10%, var(--tinta));
-  --realce: color-mix(in srgb, var(--acento) 24%, var(--tinta));
+  --realce: color-mix(in srgb, var(--acento) 21%, var(--tinta));
 }

@@ -1,9 +1,8 @@
 import { cifrado } from '../../lib/notacion.js'
 import { tr } from '../../i18n/index.js'
-import { Plus } from 'lucide-react'
 import { useContext, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import BotonAccionEncabezado from '../BotonAccionEncabezado'
+import { AgregarEscala } from '../HerramientasMusicales'
 import EditorEscalaModal from '../EditorEscalaModal'
 import TarjetasOrdenables from '../TarjetasOrdenables'
 import ConfirmarEliminacionModal from '../ConfirmarEliminacionModal'
@@ -30,8 +29,8 @@ export default function Escala() {
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4">
-        <div className="columna-encabezado flex justify-end">
-          <BotonAccionEncabezado icono={Plus} etiqueta={tr('Agregar escala')} onClick={() => setEditor({})} disabled={guardando} />
+        <div className="grupo-herramientas">
+          <AgregarEscala onClick={() => setEditor({})} disabled={guardando} />
         </div>
 
         {cargando ? (

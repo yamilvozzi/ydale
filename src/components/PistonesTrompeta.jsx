@@ -10,6 +10,7 @@ export function LecturaTrompeta({ escrita, onChange, className = 'campo-control 
 }
 
 export default function PistonesTrompeta({ nota, alternativa = 0, onAlternar }) {
+  const contador = (alternativa + 1) + '/' + nota.opciones.length
   return <>
     <span className="my-1 grid gap-1.5" aria-label={tr('Pistones')} role="group">
       {nota.pistones.map((presionado, i) => <span key={i} role="img"
@@ -17,10 +18,11 @@ export default function PistonesTrompeta({ nota, alternativa = 0, onAlternar }) 
         className={'size-4 rounded-full border-2 border-butter-muted ' + (presionado ? 'bg-[var(--piston)]' : '')} />)}
     </span>
     <span className="text-xs text-butter-muted">H{nota.parcial}</span>
-    {nota.opciones.length > 1 && <button className="boton-funcion boton-funcion-compacto digitacion-alternativa inline-flex min-w-11 items-center justify-center gap-1 rounded-lg px-1 text-[11px]"
-      type="button" aria-pressed={Boolean(alternativa)} aria-label={tr('Cambiar digitación') + ' · ' + nota.nombre}
+    {nota.opciones.length > 1 && <button type="button" className="digitacion-alternativa"
+      data-alternativa={alternativa > 0 || undefined} title={tr('Cambiar digitación')}
+      aria-label={[tr('Cambiar digitación'), nota.nombre, contador].join(' · ')}
       onClick={() => onAlternar((alternativa + 1) % nota.opciones.length)}>
-      <RefreshCw aria-hidden="true" size={11} /> {alternativa + 1}/{nota.opciones.length}
+      <span><RefreshCw aria-hidden="true" size={12} />{contador}</span>
     </button>}
   </>
 }
