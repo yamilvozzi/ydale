@@ -1,4 +1,9 @@
 {
+  "Apariencia": "Appearance",
+  "Claro": "Light",
+  "Oscuro": "Dark",
+  "Creación": "Create",
+  "Consulta": "Reference",
   "Instrumentos secundarios": "Secondary instruments",
   "cantidadTemas_one": "{{count}} song",
   "cantidadTemas_other": "{{count}} songs",

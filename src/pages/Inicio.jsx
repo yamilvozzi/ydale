@@ -41,16 +41,16 @@ export default function Inicio() {
         {perfil.nombre && <p className="mt-2 break-words text-butter-muted">{perfil.nombre}</p>}
       </header>
       {configurando && <Configuracion onCerrar={() => configurar(false)} />}
-      <nav aria-label={tr('Navegación principal')} className="mb-auto mt-8 grid w-full max-w-2xl gap-4 lg:max-w-4xl lg:grid-cols-3">
+      <nav aria-label={tr('Navegación principal')} className="inicio-accesos mb-auto mt-10">
         {[
           { ruta: '/repertorio', nombre: tr('REPERTORIO'), Icono: Guitar },
           { ruta: '/pizarra', nombre: tr('PIZARRA MUSICAL'), Icono: NotebookPen },
           { ruta: '/setlists', nombre: 'SETLISTS', Icono: ListMusic },
         ].map(({ ruta, nombre, Icono }) => (
-          <Link key={ruta} to={ruta} className="boton-funcion group flex items-center gap-4 rounded-xl px-5 py-6 sm:px-6 sm:py-8 focus-visible:outline-2 focus-visible:outline-butter">
-            <Icono size={28} className="text-butter-muted group-hover:text-butter" />
-            <span className="min-w-0 flex-1 break-words text-sm tracking-wide">{nombre}</span>
-            <ChevronRight size={20} className="text-butter-muted" />
+          <Link key={ruta} to={ruta} data-modulo={ruta.slice(1)}>
+            <Icono size={26} strokeWidth={1.6} aria-hidden="true" />
+            <span>{nombre}</span>
+            <ChevronRight size={20} aria-hidden="true" />
           </Link>
         ))}
       </nav>

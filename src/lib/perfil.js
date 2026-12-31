@@ -17,6 +17,7 @@ export function leerPerfil(usuario) {
   }
   return {
     nombre: texto(datos?.nombre), proyecto: texto(datos?.proyecto),
+    apariencia: datos?.apariencia === 'claro' ? 'claro' : 'oscuro',
     idioma: idiomaValido(datos?.idioma), notacion: datos?.notacion === 'latina' ? 'latina' : 'americana',
     principal, secundarios, afinaciones,
   }

@@ -1,31 +1,54 @@
-# Identidad visual y PWA
+# Ostinato · Guía de identidad y diseño
 
-`public/logo.png` y `public/icon.png` son los originales y no se modifican.
-Sólo Inicio muestra `src/components/Logo.jsx`; el acceso por PIN usa el nombre
-YDALE en texto. La presentación del logo usa
-una ventana de proporción 1,35:1 y ancho adaptable de 176 a 216 px (altura de
-aproximadamente 130 a 160 px). `object-fit: cover` recorta el fondo superior e
-inferior sin deformar las letras; la posición vertical al 54% conserva el nombre
-y su subrayado. El contenedor reserva la proporción antes de descargar la imagen.
-Los bordes tienen radios ligeramente asimétricos y un desvanecido de 4–5 px,
-con una sombra exterior tenue. El centro conserva los colores de la fuente.
+Esta guía recoge decisiones visuales en exploración. El nombre, el logotipo, las paletas y la tipografía pueden cambiar. La evolución de la arquitectura se registra por separado en [el plan de migración](plan-migracion-multiinstrumento.md).
 
-Repertorio, Pizarra y la biblioteca de Setlists usan
-`src/components/EncabezadoSeccion.jsx`: título H1 centrado, en mayúsculas,
-Varela Round de 20 px, peso normal y color butter. El encabezado comparte el
-acceso ATRÁS, 16 px entre éste y el título, 16 px bajo el texto hasta la línea
-`border-b border-borde` y 16 px entre el encabezado y el contenido. Las fichas
-de canciones y los eventos conservan sus propios encabezados.
+## A quién acompaña
 
-Para regenerar los iconos después de actualizar la imagen maestra:
+Ostinato es un espacio de trabajo musical personal, multiinstrumento y potencialmente colaborativo. Está pensado para músicos independientes, estudiantes, pequeñas bandas, talleres y ensambles. Debe ayudar a aprender, experimentar, componer y organizar música, desde la práctica en casa hasta una clase, un ensayo o una presentación en vivo.
+
+La personalidad es contemporánea, creativa, sobria y cercana. El rigor se expresa en la precisión de un intervalo, la legibilidad de un acorde o la certeza de qué se va a guardar. El lenguaje evita el tono académico y la solemnidad.
+
+## Dirección visual
+
+Combinar el ritmo del diseño editorial contemporáneo con la precisión de un instrumento digital. Dar prioridad a la música y comprobar que se pueda leer a cierta distancia. Usar jerarquías tipográficas, espacio negativo, líneas finas y composiciones equilibradas. Reservar los contenedores para agrupar información o delimitar una acción.
+
+Manrope se sirve localmente. Los textos usan peso 400, los controles 500 y los títulos y selecciones 600. Respetar las fuentes monoespaciadas donde la posición de los acordes depende del ancho de los caracteres. El nombre público está en `src/marca.js` y el tratamiento del logotipo en la clase .marca-logo. Conservar los iconos actuales durante esta prueba. Más adelante se evaluarán bocetos, trazos manuales y construcción geométrica como referencias para una iconografía propia.
+
+## Personalidad y color
+
+| Módulo | Uso y criterio | Base · texto · acento claros | Base · texto · acento oscuros |
+| --- | --- | --- | --- |
+| Global | Acceso, carga, Inicio y Configuración. Fondo neutro para situarse. | #F2EFE8 · #303937 · #90AAA3 | #1C2020 · #EDECE4 · #95AFA9 |
+| Repertorio | Biblioteca musical. Orden, clasificación y lectura rápida de cada canción. | #EAE6D9 · #3B493D · #A6AD98 | #242D27 · #E6E6D8 · #94A68C |
+| Pizarra | Taller creativo. Mayor libertad para experimentar, comparar y estudiar. | #DAE8E6 · #174C50 · #6BA7A3 | #172F32 · #DFECE8 · #6BA7A3 |
+| Setlists | Preparación y ejecución. Reconocer el orden de un vistazo y navegar con rapidez en vivo. | #EFE1D5 · #694431 · #BD987C | #352923 · #F0E1D5 · #CE9D7F |
+
+Se oscureció ligeramente la tinta de Setlists claro para mejorar la lectura de textos pequeños. En Inicio cada acceso anticipa el color del módulo con una línea superior, superficie teñida, icono y flecha. La barra de Pizarra reúne creación, consulta, transposición y acciones de documento. Exportar aparece al tener contenido. Se mantienen el acceso directo, los nombres accesibles y los controles de 44 px de alto. En pantallas estrechas se omiten los signos de suma repetidos.
+
+## Cómo ajustar la exploración
+
+1. En src/paletas.css, cambiar las tres variables de la combinación deseada (--base, --tinta y --acento). data-modo selecciona claro u oscuro. data-modulo identifica la sección. App asigna la ruta de canción a Repertorio. Los enlaces de Inicio declaran su propio módulo y heredan el modo.
+2. Ajustar las mezclas comunes para superficies, bordes, texto secundario, acción principal y realce. Los nombres heredados de Tailwind como butter y teal funcionan como alias de interfaz. Las reglas de componentes y distribución están en src/index.css.
+3. Mantener separadas las señales musicales. La tónica sigue siendo naranja, los grados conservan lila, verde y amarillo, los pistones presionados siguen en teal y los bloques de estructura mantienen sus colores. Combinar contraste con contorno, posición, texto o estado seleccionado. Conservar los avisos y acciones destructivas reconocibles entre módulos.
+4. Revisar ambos modos en teléfono y escritorio, en particular los formularios, el foco de teclado, las selecciones y los gráficos. Los PDF tienen sus propios estilos para papel blanco y conservan la misma composición.
+
+## Preferencia y límites
+
+Configuración guarda el modo en perfilMusical.apariencia al confirmar. Los perfiles sin valor válido usan oscuro. Una copia del último modo en ydale:apariencia-acceso permite pintar la pantalla inicial antes de recuperar la cuenta. Si cambia de usuario, prevalece su perfil. Sin almacenamiento local, el arranque vuelve a oscuro hasta recuperar la preferencia. El color de arranque de una PWA instalada puede depender del sistema y del manifest.
+
+La siguiente evaluación debe comprobar la lectura en un atril, la identificación por módulo sin depender únicamente del color y la rapidez para transponer o exportar con una mano. Validar también el contraste a plena luz y en escenarios oscuros antes de fijar las paletas.
+
+## Referencias de componentes y PWA
+
+Repertorio, Pizarra y Setlists comparten EncabezadoSeccion, con título centrado de 20 px y separador fino. Canciones y eventos conservan sus encabezados. Las pestañas de una canción usan aria-current para indicar la sección activa con texto, degradado y línea inferior. Los botones de icono reservan un área de 44 × 44 px.
+
+La nota musical provisional se genera desde el SVG de scripts/generate-icons.mjs con Sharp. Para actualizar los iconos después de modificar el SVG, usá estos comandos.
 
 ```sh
 npm ci
 npm run generate:icons
 npm run build
 ```
-
-El generador usa Sharp/Lanczos3 y conserva las proporciones de la fuente:
 
 | Uso | Archivos en public | Tamaños |
 | --- | --- | --- |
@@ -36,24 +59,13 @@ El generador usa Sharp/Lanczos3 y conserva las proporciones de la fuente:
 | Favicon PNG | icons/ydale-favicon-16.png, icons/ydale-favicon-32.png | 16, 32 |
 | Favicon ICO | favicon.ico | 16, 32, 48 |
 
-Cada tamaño se rasteriza desde el original. Los maskable agregan un fondo opaco
-tomado del borde de la fuente y contienen toda la imagen en un cuadrado de lado
-56%: sus esquinas quedan dentro del círculo seguro de radio 40% definido por la
-[especificación de iconos maskable](https://web.dev/articles/maskable-icon).
-El head declara los iconos y metadatos de instalación de
+Mantener la nota dentro del [círculo seguro de Android](https://web.dev/articles/maskable-icon). El head declara los iconos y metadatos de instalación de
 [Safari/iOS](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html).
 Vite PWA genera el manifest y su enlace; no editar el manifest de dist a mano.
 
-Las cinco pestañas comparten `.pestana-tema`: `aria-current="page"` activa texto
-blanco, un degradado teal vertical en el 68% inferior y una línea de 2 px.
-Una máscara horizontal desvanece los laterales. Los pseudo-elementos no capturan
-eventos ni cubren el texto. `.accion-icono` mantiene un área mínima de 44 × 44 px
-con dibujos de 14 × 14 px en repertorio, texto editable, escalas y acordes.
-
 El build requiere las variables públicas de Supabase. Para probarlo en un origen
 HTTPS autorizado y revisar el acceso con Google, consultá la [guía multiusuario](multiusuario.md).
-El service worker actualiza su caché, incluido el logo original (su tamaño exige
-un límite de precaché de 3 MiB por archivo). Si una instalación conserva el icono
+Si una instalación conserva el icono
 anterior, respaldá los datos locales antes de volver a instalarla. Algunos sistemas
 conservan el icono del lanzador independientemente de la caché web.
 Comprobar la instalación final en un Android y un iPhone físicos.

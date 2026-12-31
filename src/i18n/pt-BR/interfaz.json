@@ -1,4 +1,9 @@
 {
+  "Apariencia": "Aparência",
+  "Claro": "Claro",
+  "Oscuro": "Escuro",
+  "Creación": "Criação",
+  "Consulta": "Consulta",
   "Instrumentos secundarios": "Instrumentos secundários",
   "cantidadTemas_one": "{{count}} música",
   "cantidadTemas_other": "{{count}} músicas",

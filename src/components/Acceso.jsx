@@ -63,6 +63,10 @@ function ComprobarCuenta({ cuenta, usuario, children }) {
       seleccionar({ id: activo, principal: perfil.principal })
     }
   }, [activo, perfil.principal, cuenta.espacio, seleccion])
+  useLayoutEffect(() => {
+    document.documentElement.dataset.modo = perfil.apariencia
+    try { localStorage.setItem('ydale:apariencia-acceso', perfil.apariencia) } catch { /* Sólo en memoria */ }
+  }, [perfil.apariencia])
   const [preferencias, aplicar] = useState(null)
   useLayoutEffect(() => {
     elegirNotacion(perfil.notacion)

@@ -105,7 +105,7 @@ export default function Repertorio() {
                   <button
                     onClick={(e) => { e.stopPropagation(); setTemaAEliminar(t) }}
                     aria-label={tr('Eliminar {{v0}}', { v0: t.nombre })}
-                    className="accion-icono rounded-lg text-butter-muted hover:text-red-400 transition-colors"
+                    className="accion-icono rounded-lg text-butter-muted hover:text-[var(--peligro)] transition-colors"
                   >
                     <Trash2 />
                   </button>

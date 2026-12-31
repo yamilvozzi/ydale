@@ -1,3 +1,4 @@
+import { Sun, Moon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { idiomas } from '../i18n/index.js'
@@ -46,6 +47,17 @@ export default function Configuracion({ onCerrar }) {
             <option value="latina">{t('Latina (Do, Re, Mi)')}</option>
           </select></label>
         </div>
+        <fieldset className="min-w-0">
+          <legend className="mb-1">{t('Apariencia')}</legend>
+          <div className="opciones-modo">
+            {[['claro', 'Claro', Sun], ['oscuro', 'Oscuro', Moon]].map(([modo, titulo, Icono]) =>
+              <label key={modo}>
+                <input type="radio" className="sr-only" name="apariencia" value={modo}
+                  checked={datos.apariencia === modo} onChange={cambiar('apariencia')} />
+                <Icono size={17} aria-hidden="true" />{t(titulo)}
+              </label>)}
+          </div>
+        </fieldset>
         <div className="grid min-w-0 gap-3 border-t border-borde pt-4 sm:grid-cols-2">
           <label>{t('Instrumento principal')}<select disabled={disponibles.length === 1} className={campo}
             value={datos.principal} onChange={evento => editar({ ...datos, principal: evento.target.value,

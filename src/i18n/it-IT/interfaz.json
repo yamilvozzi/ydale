@@ -1,4 +1,9 @@
 {
+  "Apariencia": "Aspetto",
+  "Claro": "Chiaro",
+  "Oscuro": "Scuro",
+  "Creación": "Creazione",
+  "Consulta": "Consultazione",
   "Instrumentos secundarios": "Strumenti secondari",
   "cantidadTemas_one": "{{count}} brano",
   "cantidadTemas_other": "{{count}} brani",

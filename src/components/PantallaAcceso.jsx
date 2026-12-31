@@ -104,7 +104,7 @@ export function FormularioAcceso({ modo, cambiarModo, enviar, google, ocupado, a
     <h1 ref={titulo} tabIndex={-1} className="text-[1.75rem] leading-tight tracking-tight text-butter focus:outline-hidden md:text-3xl">{tr(titulos[modo])}</h1>
     {modo === 'entrar' && <>
       <button type="button" onClick={google} disabled={Boolean(ocupado)}
-        className={`inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-[#8e918f] bg-[#131314] px-3 text-sm text-[#e3e3e3] transition-colors hover:bg-[#242424] disabled:opacity-55 ${foco}`}>
+        className={`inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-butter-muted bg-superficie px-3 text-sm text-butter transition-colors hover:bg-borde disabled:opacity-55 ${foco}`}>
         {ocupado === 'google' ? <LoaderCircle className="size-5 motion-safe:animate-spin" aria-hidden="true" />
           : <img src={`${import.meta.env.BASE_URL}icons/google-g.svg`} alt="" width="20" height="20" />}
         {ocupado === 'google' ? tr('Abriendo Google…') : tr('Continuar con Google')}

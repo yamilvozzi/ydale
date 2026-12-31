@@ -14,7 +14,7 @@ export default function PistonesTrompeta({ nota, alternativa = 0, onAlternar }) 
     <span className="my-1 grid gap-1.5" aria-label={tr('Pistones')} role="group">
       {nota.pistones.map((presionado, i) => <span key={i} role="img"
         aria-label={(i + 1) + ' · ' + tr(presionado ? 'Presionado' : 'Libre')}
-        className={'size-4 rounded-full border-2 border-butter-muted ' + (presionado ? 'bg-[color-mix(in_srgb,var(--color-teal)_72%,var(--color-butter))]' : '')} />)}
+        className={'size-4 rounded-full border-2 border-butter-muted ' + (presionado ? 'bg-[var(--piston)]' : '')} />)}
     </span>
     <span className="text-xs text-butter-muted">H{nota.parcial}</span>
     {nota.opciones.length > 1 && <button className="boton-funcion boton-funcion-compacto digitacion-alternativa inline-flex min-w-11 items-center justify-center gap-1 rounded-lg px-1 text-[11px]"

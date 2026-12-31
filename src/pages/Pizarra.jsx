@@ -34,7 +34,7 @@ function nombreElemento({ tipo, datos }) {
   if (tipo === 'arpegio') return tituloArpegio(datos)
   return cifrado(datos.nombre) || tr('Sin nombre')
 }
-const botonAgregar = 'boton-funcion flex items-center gap-2 rounded-lg px-2.5 py-2.5 text-sm'
+const botonAgregar = 'herramienta'
 
 function comprobarCambioLocal(resultado) {
   if (!resultado) throw new Error(tr('No se pudo cambiar la pizarra en este dispositivo. Revisá el almacenamiento local.'))
@@ -146,9 +146,8 @@ export default function Pizarra() {
         <BotonAccionEncabezado icono={FolderOpen} etiqueta={tr('Abrir pizarra')} onClick={() => setBibliotecaAbierta(true)} />
         <BotonAccionEncabezado icono={Save} etiqueta={tr('Guardar pizarra')} disabled={lecturaFallida || (!proyecto && !pendiente)} onClick={() => setModalProyecto({ modo: 'guardar' })} />
       </>} />
-      <div className="pizarra-herramientas border-b border-butter-muted pb-3">
-        <div role="group" aria-label={tr('Funciones de pizarra')} className="pizarra-funciones">
-          <button type="button" disabled={lecturaFallida} onClick={() => setRepertorioAbierto(true)} className="boton-funcion flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs tracking-wide"><BookOpen size={17} /> {tr('REPERTORIO')}</button>
+      <div role="group" aria-label={tr('Funciones de pizarra')} className="pizarra-herramientas">
+        <div role="group" aria-label={tr('Creación')} className="pizarra-creacion">
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'escala' })} aria-label={tr('+ Escala')} className={botonAgregar}><Plus size={17} /> {tr('Escala')}</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'arpegio' })} aria-label={tr('+ Arpegio')} className={botonAgregar}><Plus size={17} /> {tr('Arpegio')}</button>
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'bloque' })} aria-label={tr('+ Bloque')} className={botonAgregar}><Plus size={17} /> {tr('Bloque')}</button>
@@ -156,6 +155,9 @@ export default function Pizarra() {
             <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'acorde' })} aria-label={tr('+ Acorde')} className={botonAgregar}><Plus size={17} /> {tr('Acorde')}</button>
           </>}
           <button type="button" disabled={lecturaFallida} onClick={() => setEditor({ tipo: 'generador' })} className={botonAgregar}><WandSparkles size={17} /> {activo === trompeta.id ? tr('Acorde') : tr('Generador')}</button>
+        </div>
+        <div role="group" aria-label={tr('Consulta')} className="pizarra-consulta">
+          <button type="button" disabled={lecturaFallida} onClick={() => setRepertorioAbierto(true)} className={botonAgregar}><BookOpen size={17} /> {tr('Repertorio')}</button>
           <button type="button" onClick={() => setCirculoAbierto(true)} className={botonAgregar}><CircleDot size={17} /> {tr('Círculo de quintas')}</button>
           <button type="button" onClick={() => setTapAbierto(true)} className={botonAgregar}><Timer size={17} /> Tap Tempo</button>
         </div>
@@ -163,19 +165,20 @@ export default function Pizarra() {
           <div role="group" aria-label={tr('Transposición global')} className="pizarra-transposicion">
             <button type="button" disabled={lecturaFallida || !elementos.length} onClick={() => transponerConVistas(() => transponer(-1))}
               aria-label={tr('Bajar toda la pizarra un semitono')} title={tr('Bajar todo un semitono')}
-              className="boton-funcion min-w-11 rounded-lg px-2.5 text-base"
+              className="min-w-11 rounded-lg px-2 text-base"
             >-1</button>
             <button type="button" disabled={lecturaFallida} onClick={() => transponerConVistas(reiniciarTransposicion)}
               aria-label={tr('Restablecer transposición a cero: desplazamiento actual {{v0}}{{v1}} semitonos', { v0: desplazamiento > 0 ? '+' : '', v1: desplazamiento })}
-              title={tr('Restablecer transposición a 0')} className="boton-funcion min-w-11 rounded-lg px-2.5 text-sm tabular-nums"
+              title={tr('Restablecer transposición a 0')} className="min-w-11 rounded-lg px-2 text-sm tabular-nums"
             ><span aria-live="polite" aria-atomic="true">{desplazamiento > 0 ? '+' : ''}{desplazamiento}</span></button>
             <button type="button" disabled={lecturaFallida || !elementos.length} onClick={() => transponerConVistas(() => transponer(1))}
               aria-label={tr('Subir toda la pizarra un semitono')} title={tr('Subir todo un semitono')}
-              className="boton-funcion min-w-11 rounded-lg px-2.5 text-base"
+              className="min-w-11 rounded-lg px-2 text-base"
             >+1</button>
           </div>
           <div className="pizarra-vaciado">
-            <button type="button" disabled={!elementos.length && !proyecto && !lecturaFallida && !desplazamiento} onClick={pedirVaciado} className="boton-funcion boton-funcion-destructiva flex items-center gap-2 rounded-lg px-2.5 py-2.5 text-xs"><Trash2 size={16} /> {tr('VACIAR PIZARRA')}</button>
+            {elementos.length > 0 && <BotonExportarPDF onClick={() => setExportar({ pizarra: pizarra.datos, proyecto, vistasDiapasones })} />}
+            <button type="button" disabled={!elementos.length && !proyecto && !lecturaFallida && !desplazamiento} onClick={pedirVaciado} className="herramienta vaciar" title={tr('VACIAR PIZARRA')} aria-label={tr('VACIAR PIZARRA')}><Trash2 size={17} /></button>
           </div>
         </div>
       </div>
@@ -185,9 +188,6 @@ export default function Pizarra() {
         <p role="status" className="min-w-0 break-words text-sm text-butter-muted">
           {proyecto ? <>{proyecto.titulo}{pendiente ? tr(' · Cambios sin guardar') : tr(' · Guardada')}</> : tr('Borrador local · Cambios sin guardar')}
         </p>
-        {elementos.length > 0 && <div className="shrink-0 self-start">
-          <BotonExportarPDF onClick={() => setExportar({ pizarra: pizarra.datos, proyecto, vistasDiapasones })} />
-        </div>}
       </div>}
       {error && !editor && !repertorioAbierto && <p role="alert" className="text-sm text-butter-muted">{error}</p>}
       {!elementos.length && !lecturaFallida && <p className="text-sm italic text-butter-muted">{tr('Pizarra vacía.')}</p>}

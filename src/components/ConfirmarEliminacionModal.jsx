@@ -55,7 +55,7 @@ export default function ConfirmarEliminacionModal({ mensaje, titulo, onCancelar,
       {error && <p role="alert" className="mt-3 text-sm text-butter-muted">{tr('No se pudo completar la acción. Probá de nuevo.')}</p>}
       <div className="mt-5 flex justify-end gap-2">
         <button ref={cancelar} type="button" disabled={ocupado} onClick={onCancelar} className="boton-secundario px-4 py-2 text-xs">{tr('CANCELAR')}</button>
-        <button type="button" disabled={ocupado} onClick={confirmar} className={`rounded-lg px-4 py-2 text-xs text-butter disabled:opacity-50 ${destructiva ? 'bg-red-700 hover:bg-red-800' : 'bg-teal hover:bg-green'}`}>{etiquetaConfirmar}</button>
+        <button type="button" disabled={ocupado} onClick={confirmar} className={`rounded-lg px-4 py-2 text-xs disabled:opacity-50 ${destructiva ? 'text-white bg-red-700 hover:bg-red-800' : 'text-butter bg-teal hover:bg-green'}`}>{etiquetaConfirmar}</button>
       </div>
     </dialog>
   )

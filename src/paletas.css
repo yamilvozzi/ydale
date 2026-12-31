@@ -1,0 +1,57 @@
+/* La raíz recibe el módulo de la ruta. Los accesos de Inicio lo definen localmente. */
+:root {
+  color-scheme: dark;
+  --base: #1c2020;
+  --tinta: #edece4;
+  --acento: #95afa9;
+  --peligro: #f0a99f;
+  --piston: #54aaa6;
+  --cifrado: #f3a574;
+  --velo: rgb(0 0 0 / 64%);
+  background-color: var(--base);
+}
+[data-modulo="repertorio"] { --base: #242d27; --tinta: #e6e6d8; --acento: #94a68c; }
+[data-modulo="pizarra"] { --base: #172f32; --tinta: #dfece8; --acento: #6ba7a3; }
+[data-modulo="setlists"] { --base: #352923; --tinta: #f0e1d5; --acento: #ce9d7f; }
+
+[data-modo="claro"] {
+  color-scheme: light;
+  --base: #f2efe8;
+  --tinta: #303937;
+  --acento: #90aaa3;
+  --peligro: #933a32;
+  --piston: #00666a;
+  --cifrado: #903e10;
+  --velo: rgb(25 32 30 / 35%);
+}
+[data-modo="claro"][data-modulo="repertorio"], [data-modo="claro"] [data-modulo="repertorio"] {
+  --base: #eae6d9; --tinta: #3b493d; --acento: #a6ad98;
+}
+[data-modo="claro"][data-modulo="pizarra"], [data-modo="claro"] [data-modulo="pizarra"] {
+  --base: #dae8e6; --tinta: #174c50; --acento: #6ba7a3;
+}
+[data-modo="claro"][data-modulo="setlists"], [data-modo="claro"] [data-modulo="setlists"] {
+  --base: #efe1d5; --tinta: #694431; --acento: #bd987c;
+}
+
+/* Alias para las utilidades existentes de Tailwind. Recalcular en cada acceso. */
+:root, [data-modulo] {
+  --color-fondo: var(--base);
+  --color-butter: var(--tinta);
+  --color-superficie: color-mix(in srgb, var(--base) 95%, white);
+  --color-borde: color-mix(in srgb, var(--base) 78%, var(--tinta));
+  --color-butter-muted: color-mix(in srgb, var(--tinta) 74%, var(--base));
+  --color-teal: color-mix(in srgb, var(--acento) 32%, var(--base));
+  --color-green: color-mix(in srgb, var(--acento) 23%, var(--base));
+  --realce: color-mix(in srgb, var(--acento) 65%, var(--tinta));
+  --accion: color-mix(in srgb, var(--acento) 78%, var(--tinta));
+  --color-nota-tonica: var(--cifrado);
+}
+[data-modo="claro"], [data-modo="claro"] [data-modulo] {
+  --color-superficie: color-mix(in srgb, var(--base) 48%, white);
+  --color-butter-muted: color-mix(in srgb, var(--tinta) 88%, var(--base));
+  --color-teal: color-mix(in srgb, var(--acento) 44%, white);
+  --color-green: color-mix(in srgb, var(--acento) 32%, white);
+  --accion: color-mix(in srgb, var(--acento) 10%, var(--tinta));
+  --realce: color-mix(in srgb, var(--acento) 24%, var(--tinta));
+}

@@ -7,6 +7,9 @@ import App from './App.jsx'
 import Acceso from './components/Acceso.jsx'
 import PreferenciasDigitacionesProvider from './context/PreferenciasDigitacionesProvider.jsx'
 
+// La hoja compilada ya está disponible al ejecutar el módulo.
+document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).backgroundColor
+
 registerSW({
   immediate: true,
   onRegisteredSW(_url, registro) {

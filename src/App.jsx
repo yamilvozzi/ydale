@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import { useCuenta } from './context/cuenta'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Repertorio from './pages/Repertorio'
@@ -19,7 +20,19 @@ function PrimeraSeccionTema() {
 
 export default function App() {
   // Actualizar las etiquetas cuando cambian las preferencias en otra pestaña.
-  useCuenta()
+  const { perfil } = useCuenta()
+  const ruta = useLocation().pathname.split('/')[1].toLowerCase()
+  const modulo = ruta === 'tema' ? 'repertorio' : ruta
+  useLayoutEffect(() => {
+    const raiz = document.documentElement
+    const barra = document.querySelector('meta[name="theme-color"]')
+    raiz.dataset.modulo = modulo
+    barra.content = getComputedStyle(raiz).backgroundColor
+    return () => {
+      delete raiz.dataset.modulo
+      barra.content = getComputedStyle(raiz).backgroundColor
+    }
+  }, [modulo, perfil.apariencia])
   return (
     <Routes>
       <Route path="/" element={<Inicio />} />

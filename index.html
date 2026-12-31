@@ -14,6 +14,14 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="__NOMBRE_APP__" />
     <meta name="description" content="__DESCRIPCION_APP__" />
+    <script>
+      try {
+        if (localStorage.getItem('ydale:apariencia-acceso') === 'claro') {
+          document.documentElement.dataset.modo = 'claro'
+        }
+      } catch { /* Sin almacenamiento se usa el modo oscuro. */ }
+    </script>
+    <link rel="stylesheet" href="/src/paletas.css" />
     <title>__NOMBRE_APP__</title>
   </head>
   <body>
