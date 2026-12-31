@@ -1,3 +1,4 @@
+import { guardarVistas, leerVistas } from '../lib/espacioTrabajo'
 import { trompeta } from '../lib/instrumentos/trompeta'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
@@ -40,7 +41,7 @@ function comprobarCambioLocal(resultado) {
 }
 
 export default function Pizarra() {
-  const { pizarras: pizarrasDB, activo } = useCuenta()
+  const { pizarras: pizarrasDB, activo, espacio } = useCuenta()
   const pizarra = usePizarra()
   const { elementos, proyecto, pendiente, error, lecturaFallida, guardar, eliminar, vaciar, transponer, cargarTema, desplazamiento, reiniciarTransposicion } = pizarra
   const acordes = elementos.filter(({ tipo }) => tipo === 'acorde').map(({ datos }) => datos)
@@ -53,7 +54,25 @@ export default function Pizarra() {
   const [bibliotecaAbierta, setBibliotecaAbierta] = useState(false)
   const [modalProyecto, setModalProyecto] = useState(null)
   const [exportar, setExportar] = useState(null)
-  const { vistas: vistasDiapasones, setVistas: setVistasDiapasones, actualizarVista, limpiarVista } = useVistasDiapasones()
+  const { vistas: vistasDiapasones, setVistas: setVistasDiapasones, actualizarVista, limpiarVista, confirmarVista } = useVistasDiapasones(proyecto ? 'pizarra:' + proyecto.id : 'borrador')
+
+  async function guardarComo(ficha) {
+    const nueva = await pizarrasDB.crear(ficha, pizarra.datos)
+    const resultado = pizarra.confirmarGuardado(nueva)
+    if (resultado) setVistasDiapasones(actual => actual, 'pizarra:' + nueva.id)
+    return resultado
+  }
+
+  function desvincular(id) {
+    pizarra.desvincularProyecto(id)
+    if (proyecto?.id === id) setVistasDiapasones(actual => actual, 'borrador')
+    guardarVistas(espacio, 'pizarra:' + id, new Map())
+  }
+
+  function exportarBiblioteca(datos) {
+    const vistas = datos.proyecto.id === proyecto?.id ? vistasDiapasones : leerVistas(espacio, 'pizarra:' + datos.proyecto.id)
+    setExportar({ ...datos, vistasDiapasones: vistas })
+  }
 
   function transponerConVistas(accion) {
     const resultado = accion()
@@ -73,19 +92,17 @@ export default function Pizarra() {
     })
   }
 
-  function alGuardar(tipo, datos) {
-    if (guardar(tipo, datos)) {
-      if (datos.id && (tipo === 'arpegio' ||
-          (tipo === 'escala' && elementos.find(e => e.datos.id === datos.id)?.datos.tonica !== datos.tonica))) {
-        limpiarVista(datos.id)
-      }
+  function alGuardar(tipo, datos, grafico) {
+    const elemento = grafico && !datos.id ? { ...datos, id: globalThis.crypto.randomUUID() } : datos
+    if (guardar(tipo, elemento)) {
+      if (tipo === 'arpegio' || tipo === 'escala') confirmarVista(elemento, editor.datos, grafico)
       setEditor(null)
     }
   }
 
   function vaciarConVistas() {
     const resultado = vaciar()
-    if (resultado) setVistasDiapasones(new Map())
+    if (resultado) setVistasDiapasones(new Map(), 'borrador')
     return resultado
   }
 
@@ -103,7 +120,6 @@ export default function Pizarra() {
   async function pedirApertura(destino) {
     async function abrir() {
       comprobarCambioLocal(pizarra.abrirProyecto(await pizarrasDB.leer(destino.id)))
-      setVistasDiapasones(new Map())
       setBibliotecaAbierta(false)
     }
     if (pendiente) setModalProyecto({ modo: 'pendientes', onContinuar: abrir })
@@ -113,7 +129,7 @@ export default function Pizarra() {
   function cargarDesdeRepertorio(musica) {
     function cargar() {
       const resultado = cargarTema(musica)
-      if (resultado) setVistasDiapasones(new Map())
+      if (resultado) setVistasDiapasones(new Map(), 'borrador')
       return resultado
     }
     if (!pendiente) return cargar()
@@ -179,10 +195,10 @@ export default function Pizarra() {
         <ContenidoPizarra pizarra={pizarra} bloques={bloques} acordes={acordes}
           onEditar={(tipo, datos) => setEditor({ tipo, datos })}
           onEliminar={(tipo, datos) => setConfirmacion({ elemento: { tipo, datos } })} />
+        {editor?.tipo === 'bloque' && <ModalBloqueMusical onGuardar={datos => guardar('bloque', datos)} onCerrar={() => setEditor(null)} error={error} />}
+        {editor?.tipo === 'escala' && <EditorEscalaModal key={editor.datos?.id ?? 'nueva'} escala={editor.datos} onCerrar={() => setEditor(null)} onGuardar={(datos, grafico) => alGuardar('escala', datos, grafico)} errorGuardado={error} />}
+        {editor?.tipo === 'arpegio' && <EditorArpegioModal arpegio={editor.datos} onCerrar={() => setEditor(null)} onGuardar={(datos, grafico) => alGuardar('arpegio', datos, grafico)} errorGuardado={error} />}
       </ContextoVistasDiapasones.Provider>
-      {editor?.tipo === 'bloque' && <ModalBloqueMusical onGuardar={datos => guardar('bloque', datos)} onCerrar={() => setEditor(null)} error={error} />}
-      {editor?.tipo === 'escala' && <EditorEscalaModal key={editor.datos?.id ?? 'nueva'} escala={editor.datos} onCerrar={() => setEditor(null)} onGuardar={(datos) => alGuardar('escala', datos)} errorGuardado={error} />}
-      {editor?.tipo === 'arpegio' && <EditorArpegioModal arpegio={editor.datos} onCerrar={() => setEditor(null)} onGuardar={datos => alGuardar('arpegio', datos)} errorGuardado={error} />}
       {editor?.tipo === 'generador' && <GeneradorAcordesModal
         onCerrar={() => setEditor(null)}
         onElegir={(datos) => alGuardar('acorde', datos)}
@@ -194,10 +210,10 @@ export default function Pizarra() {
       {tapAbierto && <TapTempoModal onCerrar={() => setTapAbierto(false)} />}
       {repertorioAbierto && <RepertorioPizarraModal onCerrar={() => setRepertorioAbierto(false)} onCargar={cargarDesdeRepertorio} contieneElementos={elementos.length > 0 && !pendiente} errorGuardado={error} />}
       {bibliotecaAbierta && <BibliotecaPizarrasModal onCerrar={() => setBibliotecaAbierta(false)} onAbrir={pedirApertura}
-        onRenombrar={pizarra.renombrarProyecto} onEliminar={pizarra.desvincularProyecto} onExportar={setExportar} />}
+        onRenombrar={pizarra.renombrarProyecto} onEliminar={desvincular} onExportar={exportarBiblioteca} />}
       {modalProyecto && <ModalProyectoPizarra {...modalProyecto} proyecto={proyecto} onCerrar={() => setModalProyecto(null)}
         onGuardar={async () => pizarra.confirmarGuardado(await pizarrasDB.guardar(proyecto, pizarra.datos))}
-        onGuardarFicha={async ficha => pizarra.confirmarGuardado(await pizarrasDB.crear(ficha, pizarra.datos))} />}
+        onGuardarFicha={guardarComo} />}
       {exportar && <ModalExportarPDF tipo="pizarra" datos={exportar} onCerrar={() => setExportar(null)} />}
       {confirmacion && <ConfirmarEliminacionModal
         preguntaComoTitulo={confirmacion.todo}

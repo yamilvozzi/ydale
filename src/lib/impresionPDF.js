@@ -1,3 +1,4 @@
+import { vistaElemento } from './espacioTrabajo.js'
 import { vistaTrompeta } from './vistaTrompeta.js'
 import { esTrompeta } from './instrumentos/registro.js'
 import { cifrado } from './notacion.js'
@@ -261,7 +262,7 @@ export function imprimirPizarra(pizarra, proyecto, orientacion = 'apaisado', vis
     bloques.length ? `<section><h2>${tr('Bloques musicales')}</h2>${bloques.map(imprimirBloquePizarra).join('')}</section>` : '',
     acordes.length ? `<section><h2>${tr('Acordes')}</h2>${grupoAcordes(acordes, orientacion)}</section>` : '',
     diagramas.length ? `<section><h2>${tituloDiagramas}</h2>${diagramas.map(({ tipo, datos }) => {
-      const vista = vistasDiapasones?.get(datos.id)
+      const vista = vistaElemento(vistasDiapasones, datos)
       return tipo === 'arpegio' ? diagramaArpegio(datos, vista, preferencias) : diagramaEscala(datos, vista)
     }).join('')}</section>` : '',
   ]
@@ -382,9 +383,9 @@ export function imprimirTema(contenido, seleccion, orientacion = 'vertical', vis
   const secciones = {
     letra: () => letraTema(contenido, orientacion),
     estructura: () => `<div class="${dosColumnas ? 'columnas' : ''}">${bloques.map((bloque, i) => `<article class="bloque"><h3><span>${i + 1}. ${texto(nombreBloque(bloque))}</span><span class="repite">×${bloque.repeticiones}</span></h3>${bloque.letra || bloque.anclas?.length ? letraAnclada(bloque.letra, bloque.anclas, ancho - 3) : ''}${bloque.nota ? `<p class="dato pre indicacion">${texto(bloque.nota)}</p>` : ''}</article>`).join('')}</div>`,
-    escala: () => escalas.map(escala => diagramaEscala(escala, vistasDiapasones?.get(escala.id))).join(''),
+    escala: () => escalas.map(escala => diagramaEscala(escala, vistaElemento(vistasDiapasones, escala))).join(''),
     percusion: () => `<p class="pre">${texto(tema.percusion)}</p>`,
-    acordes: () => arpegios.map(arpegio => diagramaArpegio(arpegio, vistasDiapasones?.get(arpegio.id), preferencias)).join('') +
+    acordes: () => arpegios.map(arpegio => diagramaArpegio(arpegio, vistaElemento(vistasDiapasones, arpegio), preferencias)).join('') +
       diagramasTema(contenido, orientacion),
   }
   const cuerpo = SECCIONES_PDF.filter(([clave]) => disponibles[clave] && seleccion.includes(clave))

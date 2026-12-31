@@ -1,3 +1,4 @@
+import { useVistaEditor } from '../hooks/useVistasDiapasones'
 import { esTrompeta } from '../lib/instrumentos/registro'
 import Instrumento from './Instrumento'
 import { useInstrumentoNuevo } from '../hooks/useInstrumentoNuevo'
@@ -18,6 +19,7 @@ const grupos = [
 
 export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, errorGuardado, guardando = false }) {
   const contexto = useInstrumentoNuevo()
+  const vistaEditor = useVistaEditor(arpegio)
   const [borrador, setBorrador] = useState(() => normalizarArpegio(arpegio?.id ? arpegio : { ...arpegio, contexto: contexto() }))
   const [referenciaActiva, setReferenciaActiva] = useState(() => Boolean(borrador.escalaReferencia))
   const [escala, setEscala] = useState(() => borrador.escalaReferencia ?? crearEscala())
@@ -43,9 +45,9 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
       {personalizando && <EditorDigitacionesArpegio arpegio={borrador}
         tipo={tr([...TRIADAS_ARPEGIO, ...SEPTIMAS_ARPEGIO].find(opcion => opcion.calidad === borrador.calidad).etiqueta)}
         salida={salida} onSalir={() => setPersonalizando(false)} />}
-      <form hidden={personalizando} onSubmit={evento => { evento.preventDefault(); if (!guardando) onGuardar(vistaPrevia) }}>
+      <form hidden={personalizando} onSubmit={evento => { evento.preventDefault(); if (!guardando) onGuardar(vistaPrevia, vistaEditor.vistaGrafico) }}>
         <fieldset disabled={guardando} className="min-w-0">
-          <Instrumento datos={borrador} onChange={arpegio?.id ? null : contexto => setBorrador({ ...borrador, contexto })} />
+          <Instrumento datos={borrador} onChange={arpegio?.id ? null : contexto => { vistaEditor.onVistaGrafico(null); setBorrador({ ...borrador, contexto }) }} />
           <div className="mb-4 grid gap-3 sm:mb-5 sm:gap-5 lg:grid-cols-[1fr_2fr]">
             <SelectorTonica concierto={esTrompeta(borrador)} titulo={tr('Fundamental')} tonica={borrador.tonica}
               onChange={tonica => setBorrador(actual => ({ ...actual, tonica }))} />
@@ -95,7 +97,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
             )}
           </div>
           <div className="arpegio-vista-previa rounded-lg border border-borde bg-fondo/40 p-3 sm:p-5">
-            <ArpegioDiagrama arpegio={vistaPrevia} mostrarReferencia={referenciaActiva} />
+            <ArpegioDiagrama {...vistaEditor} arpegio={vistaPrevia} mostrarReferencia={referenciaActiva} />
           </div>
           {!esTrompeta(borrador) && <button ref={acceso} type="button" onClick={() => setPersonalizando(true)}
             className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-butter-muted hover:text-butter focus-visible:outline-2 focus-visible:outline-butter">

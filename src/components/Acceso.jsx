@@ -1,3 +1,4 @@
+import { leerActivo, guardarActivo } from '../lib/espacioTrabajo'
 import { leerPerfil } from '../lib/perfil.js'
 import { elegirNotacion } from '../lib/notacion.js'
 import { elegirIdioma, tr } from '../i18n/index.js'
@@ -47,10 +48,21 @@ function estadoDeSesion(sesion, anterior) {
 
 function ComprobarCuenta({ cuenta, usuario, children }) {
   const perfil = leerPerfil(usuario)
-  const [seleccion, seleccionar] = useState(null)
-  const activo = seleccion?.principal === perfil.principal && perfil.secundarios.includes(seleccion.id)
+  const [seleccion, seleccionar] = useState(() => ({
+    principal: perfil.principal, id: leerActivo(cuenta.espacio, perfil),
+  }))
+  const activo = seleccion.principal === perfil.principal && perfil.secundarios.includes(seleccion.id)
     ? seleccion.id : perfil.principal
-  const cambiarInstrumento = id => seleccionar({ id, principal: perfil.principal })
+  const cambiarInstrumento = id => {
+    guardarActivo(cuenta.espacio, perfil.principal, id)
+    seleccionar({ id, principal: perfil.principal })
+  }
+  useLayoutEffect(() => {
+    if (seleccion.id !== activo || seleccion.principal !== perfil.principal) {
+      guardarActivo(cuenta.espacio, perfil.principal, activo)
+      seleccionar({ id: activo, principal: perfil.principal })
+    }
+  }, [activo, perfil.principal, cuenta.espacio, seleccion])
   const [preferencias, aplicar] = useState(null)
   useLayoutEffect(() => {
     elegirNotacion(perfil.notacion)
@@ -121,7 +133,6 @@ export default function Acceso({ children }) {
   const [estadoInicial] = useState(() => {
     const guardada = autenticacion && leerSesionGuardada()
     if (navigator.onLine === false) return estadoDeSesion(guardada)
-    if (guardada && !sesionVigente(guardada)) return null
     return undefined
   })
   const [estado, setEstado] = useState(estadoInicial)

@@ -46,7 +46,7 @@ export function useEscalas(temaId) {
       if (errorGuardado || !data?.id || (datos.id && data.id !== datos.id)) throw new Error(tr('Guardado sin confirmar'))
       const guardada = normalizarEscala(data)
       setEscalas(actual => datos.id ? actual.map(escala => escala.id === datos.id ? guardada : escala) : [...actual, guardada])
-      return true
+      return guardada
     } catch {
       alert(tr('No se pudo guardar la escala. Revisá la conexión e intentá de nuevo.'))
       return false

@@ -6,7 +6,7 @@ import { representar } from '../lib/notacion.js'
 import { useCuenta } from '../context/cuenta'
 import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPizarra'
 
-const campo = 'mt-1 block w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 text-base text-butter disabled:text-butter-muted'
+const campo = 'campo-control mt-1 block w-full text-base'
 
 export default function Configuracion({ onCerrar }) {
   const { t } = useTranslation()
@@ -37,7 +37,7 @@ export default function Configuracion({ onCerrar }) {
       <fieldset disabled={ocupado} className="grid min-w-0 gap-4 text-sm text-butter-muted">
         <label>{t('Tu nombre')}<input className={campo} maxLength={80} value={datos.nombre} onChange={cambiar('nombre')} /></label>
         <label>{t('Banda o proyecto musical')}<input className={campo} maxLength={120} value={datos.proyecto} onChange={cambiar('proyecto')} /></label>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           <label>{t('Idioma')}<select className={campo} value={datos.idioma} onChange={cambiar('idioma')}>
             {Object.entries(idiomas).map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
           </select></label>
@@ -46,7 +46,7 @@ export default function Configuracion({ onCerrar }) {
             <option value="latina">{t('Latina (Do, Re, Mi)')}</option>
           </select></label>
         </div>
-        <div className="grid gap-3 border-t border-borde pt-4 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-3 border-t border-borde pt-4 sm:grid-cols-2">
           <label>{t('Instrumento principal')}<select disabled={disponibles.length === 1} className={campo}
             value={datos.principal} onChange={evento => editar({ ...datos, principal: evento.target.value,
               secundarios: datos.secundarios.filter(id => id !== evento.target.value) })}>
@@ -60,11 +60,11 @@ export default function Configuracion({ onCerrar }) {
             </option>)}
           </select></label>
         </div>
-        {disponibles.length > 1 && <fieldset>
-          <legend>{t('Instrumentos secundarios')}</legend>
+        {disponibles.length > 1 && <fieldset className="min-w-0 border-t border-borde pt-1">
+          <legend className="pr-2">{t('Instrumentos secundarios')}</legend>
           {disponibles.filter(([id]) => id !== datos.principal).map(([id, opcion]) =>
-            <label key={id} className="flex min-h-11 items-center gap-2">
-              <input type="checkbox" checked={datos.secundarios.includes(id)}
+            <label key={id} className="flex min-h-11 cursor-pointer items-center gap-3 text-butter">
+              <input type="checkbox" className="size-4" checked={datos.secundarios.includes(id)}
                 onChange={evento => editar({ ...datos, secundarios: evento.target.checked
                   ? [...datos.secundarios, id] : datos.secundarios.filter(actual => actual !== id) })} />
               {t(opcion.nombre)}

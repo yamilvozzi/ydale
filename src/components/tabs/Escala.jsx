@@ -13,15 +13,16 @@ import { ContextoVistasDiapasones } from '../../context/vistasDiapasones'
 
 export default function Escala() {
   const { tema } = useOutletContext()
-  const { limpiarVista } = useContext(ContextoVistasDiapasones)
+  const { limpiarVista, confirmarVista } = useContext(ContextoVistasDiapasones)
   const { escalas, cargando, guardando, error, guardarEscala, eliminarEscala, reordenarEscalas } =
     useEscalas(tema.id)
   const [editor, setEditor] = useState(null)
   const [escalaAEliminar, setEscalaAEliminar] = useState(null)
 
-  async function alGuardar(escala) {
-    if (await guardarEscala(escala)) {
-      if (editor.id && (editor.tonica !== escala.tonica || editor.tipo !== escala.tipo)) limpiarVista(editor.id)
+  async function alGuardar(escala, grafico) {
+    const guardada = await guardarEscala(escala)
+    if (guardada) {
+      confirmarVista(guardada, editor, grafico)
       setEditor(null)
     }
   }

@@ -1,9 +1,10 @@
+import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { tr } from '../i18n/index.js'
 import { vistaGraficoActual } from '../lib/vistaGraficoDiapason'
 import { vistaTrompeta } from '../lib/vistaTrompeta'
 
-const control = 'boton-funcion min-h-10 rounded-lg px-2 text-xs'
+const control = 'campo-control px-2 text-xs sm:text-sm'
 
 export default function TrompetaDiagrama({ datos, original, vistaGrafico, onVistaGrafico, mostrarReferencia, onAlternarReferencia }) {
   const [local, guardar] = useState(null)
@@ -26,7 +27,7 @@ export default function TrompetaDiagrama({ datos, original, vistaGrafico, onVist
         onChange={e => cambiar({ modo: e.target.value })}>
         {['Notas','Grados'].map(m => <option key={m} value={m}>{tr(m)}</option>)}
       </select>
-      {onAlternarReferencia && <button className={control} type="button" aria-pressed={mostrarReferencia}
+      {onAlternarReferencia && <button className="boton-funcion boton-funcion-compacto escala-control rounded-lg px-3 text-xs" type="button" aria-pressed={mostrarReferencia}
         onClick={onAlternarReferencia}>{tr('Escala de referencia')}</button>}
     </div>
     <p className="text-sm font-semibold">{titulo}{concierto && <span className="block text-xs font-normal text-butter-muted">{concierto}</span>}</p>
@@ -40,11 +41,11 @@ export default function TrompetaDiagrama({ datos, original, vistaGrafico, onVist
             className={'size-4 rounded-full border-2 border-butter ' + (presionado ? 'bg-butter' : '')} />)}
         </span>
         <span className="text-xs text-butter-muted">H{n.parcial}</span>
-        {n.opciones.length > 1 && <button className="min-h-9 rounded-md border border-borde bg-superficie px-2 text-xs"
-          type="button" aria-label={tr('Cambiar digitación') + ' · ' + n.nombre}
+        {n.opciones.length > 1 && <button className="boton-funcion inline-flex min-w-11 items-center justify-center gap-1 rounded-lg px-1 text-xs"
+          type="button" aria-pressed={Boolean(vista.alternativas?.[n.midi])} aria-label={tr('Cambiar digitación') + ' · ' + n.nombre}
           onClick={() => cambiar({ alternativas: { ...vista.alternativas,
             [n.midi]: ((vista.alternativas?.[n.midi] ?? 0) + 1) % n.opciones.length } })}>
-          ↻ {(vista.alternativas?.[n.midi] ?? 0) + 1}/{n.opciones.length}
+          <RefreshCw aria-hidden="true" size={12} /> {(vista.alternativas?.[n.midi] ?? 0) + 1}/{n.opciones.length}
         </button>}
       </li>)}
     </ol>

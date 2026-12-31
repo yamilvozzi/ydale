@@ -27,7 +27,7 @@ function TemaAbierto({ id }) {
   const origen = origenTema(location.search)
   const { tema, cargando, actualizarCampoLocal } = useTema(id)
   const [exportar, setExportar] = useState(false)
-  const vistasDiapasones = useVistasDiapasones()
+  const vistasDiapasones = useVistasDiapasones('tema:' + id)
 
   if (cargando) {
     return <div className="min-h-dvh flex items-center justify-center text-butter-muted">{tr('Cargando…')}</div>
@@ -37,7 +37,7 @@ function TemaAbierto({ id }) {
     return (
       <div className="min-h-dvh flex flex-col items-center justify-center gap-4 text-butter-muted">
         <p>{tr('No se encontró el tema.')}</p>
-        <Link to={origen.ruta} state={location.state} className="text-teal">{origen.etiqueta}</Link>
+        <Link to={origen.ruta} state={location.state} className="text-butter underline underline-offset-4">{origen.etiqueta}</Link>
       </div>
     )
   }

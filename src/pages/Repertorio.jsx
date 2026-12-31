@@ -63,7 +63,7 @@ export default function Repertorio() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder={tr('Buscar tema o artista…')}
-            className="block w-full bg-superficie border border-borde rounded-lg pl-10 pr-4 py-3 text-butter placeholder-butter-muted focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
+            className="campo-control block w-full bg-superficie pl-10 pr-4 py-3 placeholder-butter-muted"
           />
         </div>
 

@@ -1,3 +1,4 @@
+import { useVistaEditor } from '../hooks/useVistasDiapasones'
 import { esTrompeta } from '../lib/instrumentos/registro'
 import Instrumento from './Instrumento'
 import { useInstrumentoNuevo } from '../hooks/useInstrumentoNuevo'
@@ -10,13 +11,14 @@ import { AccionesEditorDiapason, SelectorTipoEscala, SelectorTonica } from './Co
 
 export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardando = false, errorGuardado = '' }) {
   const contexto = useInstrumentoNuevo()
+  const vistaEditor = useVistaEditor(escala)
   const [borrador, setBorrador] = useState(() =>
     normalizarEscala(escala ?? { ...crearEscala(), contexto: contexto() })
   )
 
   function enviar(e) {
     e.preventDefault()
-    onGuardar(borrador)
+    onGuardar(borrador, vistaEditor.vistaGrafico)
   }
 
   return (
@@ -37,7 +39,7 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
           </button>
         </div>
 
-        <Instrumento datos={borrador} disabled={guardando} onChange={escala ? null : contexto => setBorrador({ ...borrador, contexto })} />
+        <Instrumento datos={borrador} disabled={guardando} onChange={escala ? null : contexto => { vistaEditor.onVistaGrafico(null); setBorrador({ ...borrador, contexto }) }} />
         <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_2fr]">
           <SelectorTonica concierto={esTrompeta(borrador)} titulo={tr('Tónica')} tonica={borrador.tonica}
             onChange={tonica => setBorrador({ ...borrador, tonica })} />
@@ -51,7 +53,7 @@ export default function EditorEscalaModal({ escala, onCerrar, onGuardar, guardan
               {tituloEscala(borrador)}
             </p>
           </div>
-          <EscalaDiagrama escala={borrador} />
+          <EscalaDiagrama {...vistaEditor} escala={borrador} />
         </div>
 
         {errorGuardado && <p role="alert" className="mt-4 text-sm text-butter-muted">{errorGuardado}</p>}

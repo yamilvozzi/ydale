@@ -5,9 +5,9 @@ import { MINIMO_CONTRASENA, validarAcceso } from '../lib/accesoCorreo'
 import Logo from './Logo'
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter'
-export const botonAcceso = `min-h-12 w-full rounded-xl bg-teal px-4 text-sm text-butter transition-colors hover:bg-green disabled:opacity-55 ${foco}`
+export const botonAcceso = `min-h-12 w-full rounded-lg bg-teal px-4 text-sm text-butter transition-colors hover:bg-green disabled:opacity-55 ${foco}`
 const enlace = `inline-flex min-h-11 items-center rounded-sm text-sm text-butter underline decoration-butter-muted underline-offset-4 hover:decoration-butter disabled:opacity-55 ${foco}`
-const campo = 'min-h-12 w-full rounded-xl border border-butter-muted/40 bg-fondo px-3.5 text-base text-butter transition-colors placeholder:text-butter-muted focus:border-butter focus:outline-hidden aria-invalid:border-nota-tonica'
+const campo = 'campo-control min-h-12 w-full px-3.5 text-base transition-colors placeholder:text-butter-muted focus:border-butter focus:outline-hidden aria-invalid:border-nota-tonica'
 
 const titulos = {
   entrar: 'Iniciar sesión',

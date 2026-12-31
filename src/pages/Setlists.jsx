@@ -41,7 +41,7 @@ export default function Setlists() {
     } />
     {(error || errorAccion) && <div role="alert" className="mb-4 text-sm text-butter-muted">
       <p>{error || errorAccion}</p>
-      <button onClick={() => { setErrorAccion(''); recargar() }} className="mt-2 min-h-11 rounded-lg border border-borde px-3 hover:bg-superficie">{tr('REINTENTAR')}</button>
+      <button onClick={() => { setErrorAccion(''); recargar() }} className="boton-funcion mt-2 rounded-lg px-3">{tr('REINTENTAR')}</button>
     </div>}
     {cargando ? <p className="mt-8 text-center text-butter-muted">{tr('Cargando…')}</p>
       : !error && (setlists.length ? <ul className="mx-auto flex w-full max-w-6xl flex-wrap justify-center gap-3">

@@ -1,3 +1,4 @@
+import { vistaElemento } from '../lib/espacioTrabajo'
 import { esTrompeta } from '../lib/instrumentos/registro'
 import { tituloInstrumental } from '../lib/vistaGraficoDiapason'
 import { cifrado } from '../lib/notacion.js'
@@ -34,13 +35,13 @@ function SignoEnarmonico({ bemol }) {
 function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, contextoArrastre, onMover }) {
   const esDiapason = tipo !== 'acorde'
   const contexto = useContext(ContextoVistasDiapasones)
-  const vista = esDiapason ? contexto?.vistas.get(datos.id) : undefined
+  const vista = esDiapason ? vistaElemento(contexto?.vistas, datos) : undefined
   const visibles = datosConGrafia(datos, vista?.preferenciaEnarmonica)
   const nombre = tituloInstrumental(datos, nombreTarjeta(tipo, visibles))
   const referencia = tipo === 'arpegio' && datos.escalaReferencia
   const referenciaActiva = Boolean(vista?.referenciaActiva)
   const tonicaAlternativa = contexto && esDiapason ? tonicaEnarmonica(visibles.tonica) : undefined
-  const cambiarVista = cambios => contexto?.actualizarVista(datos.id, cambios)
+  const cambiarVista = cambios => contexto?.actualizarVista(datos.id, { ...cambios, instrumento: datos.contexto?.instrumento ?? 'guitarra' })
   const propsVista = contexto ? { vistaGrafico: vista?.grafico, onVistaGrafico: grafico => cambiarVista({ grafico }) } : {}
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, isOver } =
     useSortable({ id: datos.id, disabled, data: { tipo, nombre, ...contextoArrastre } })

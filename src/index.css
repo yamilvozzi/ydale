@@ -20,6 +20,17 @@
   --color-nota-tonica: #d9824b;
 }
 
+@layer base {
+  :root { color-scheme: dark; }
+  body { font-family: var(--font-sans); }
+  button:enabled, select:enabled { cursor: pointer; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-teal); }
+  :where(button, a, select, input, textarea):focus-visible {
+    outline: 2px solid var(--color-butter-muted);
+    outline-offset: 2px;
+  }
+}
+
 body {
   background-color: var(--color-fondo);
   color: var(--color-butter);
@@ -28,6 +39,15 @@ body {
 /* Referencias compartidas: funciones como Inicio, tarjetas como Setlists.
    Las medidas y la tipografía siguen definidas en cada componente. */
 @layer components {
+  .campo-control {
+    @apply min-h-11 min-w-0 rounded-lg border bg-fondo px-3 py-2 text-butter;
+    border-color: color-mix(in srgb, var(--color-butter-muted) 38%, var(--color-borde));
+  }
+  .campo-control:disabled { color: var(--color-butter-muted); opacity: .85; }
+  .campo-control:focus-visible { border-color: var(--color-butter); }
+  .accion-inicio {
+    @apply inline-flex min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm;
+  }
   .superficie-modal {
     @apply rounded-xl border border-borde bg-superficie text-butter shadow-2xl;
     scrollbar-color: color-mix(in srgb, var(--color-butter-muted) 65%, var(--color-borde)) var(--color-superficie);
@@ -36,7 +56,7 @@ body {
     background: rgb(0 0 0 / 70%);
   }
   .boton-secundario {
-    @apply rounded-lg border;
+    @apply min-h-11 rounded-lg border;
     border-color: color-mix(in srgb, var(--color-borde) 88%, var(--color-butter));
     background: color-mix(in srgb, var(--color-superficie) 92%, var(--color-butter));
     color: color-mix(in srgb, var(--color-butter) 84%, var(--color-superficie));
@@ -54,7 +74,7 @@ body {
     background: color-mix(in srgb, var(--color-superficie) 95%, var(--color-butter));
   }
   .boton-funcion {
-    --boton-contorno: var(--color-borde);
+    --boton-contorno: color-mix(in srgb, var(--color-borde) 85%, var(--color-butter-muted));
     --boton-fondo: var(--color-superficie);
     --boton-acento: var(--color-teal);
     min-height: 44px;
@@ -67,6 +87,10 @@ body {
     --boton-contorno: var(--boton-acento);
     --boton-fondo: color-mix(in srgb, var(--boton-acento) 20%, transparent);
     color: var(--color-butter);
+  }
+  .boton-funcion[aria-pressed="true"] {
+    --boton-fondo: var(--color-teal);
+    --boton-contorno: color-mix(in srgb, var(--color-teal) 60%, var(--color-butter));
   }
   .boton-funcion:disabled { opacity: 0.4; }
   .boton-funcion:focus-visible,
@@ -110,7 +134,7 @@ body {
     border: 2px solid var(--color-borde);
     background: var(--color-superficie);
   }
-  .tarjeta-enlace:hover { border-color: var(--color-teal); }
+  .tarjeta-enlace:is(:hover, :focus-within) { border-color: var(--color-teal); }
 }
 
 /* Mismo máximo que los encabezados originales de las tres secciones. */
@@ -132,7 +156,7 @@ body {
 .pizarra-transposicion { display: flex; gap: 0.25rem; }
 .pizarra-vaciado > button { justify-content: center; }
 @media (max-width: 39.999rem) {
-  .pizarra-funciones > button { gap: 0.25rem; padding: 0.375rem 0.25rem; font-size: 0.8125rem; line-height: 1.15; white-space: normal; }
+  .pizarra-funciones > button { min-width: 0; overflow-wrap: anywhere; gap: 0.25rem; padding: 0.375rem 0.25rem; font-size: 0.8125rem; line-height: 1.15; white-space: normal; }
   .pizarra-funciones > button > svg { width: 14px; height: 14px; }
   .pizarra-funciones > button:first-child { font-size: 0.6875rem; letter-spacing: 0.02em; }
   .pizarra-utilidades { gap: 0.375rem; }
@@ -265,8 +289,8 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
 }
 
 .accion-icono > svg {
-  width: 14px;
-  height: 14px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
 }
 
@@ -528,9 +552,9 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   color: #8fa8a2;
   cursor: pointer;
 }
-.tarjeta-control > svg { width: 13px; height: 13px; }
+.tarjeta-control > svg { width: 16px; height: 16px; }
 .tarjeta-eliminar { color: #c18f8b; }
-.tarjeta-control:hover { color: var(--color-butter); }
+.tarjeta-control:hover { background: var(--color-fondo); color: var(--color-butter); }
 .tarjeta-eliminar:hover { color: #ddb0ab; }
 .tarjeta-control:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 .tarjeta-control:disabled { opacity: 0.45; cursor: default; }
@@ -690,7 +714,7 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   padding: 0.5rem;
 }
 /* Sólo los títulos principales de los modales; conserva tipografía y medidas. */
-.modal-titulo { color: var(--color-butter); text-transform: uppercase; }
+.modal-titulo { font-weight: 400; letter-spacing: .04em; overflow-wrap: anywhere; color: var(--color-butter); text-transform: uppercase; }
 .circulo-modal-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .circulo-modal-pie { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; text-align: center; }
 .circulo-quintas {

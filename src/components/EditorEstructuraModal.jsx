@@ -7,7 +7,7 @@ import { actualizarLetraConAnclas, asignarAcorde } from '../lib/anclasEstructura
 import { copiarAcordesDesde, duplicarBloque, moverAcordeEnLinea } from '../lib/herramientasEstructura'
 import LetraConAcordes from './LetraConAcordes'
 
-const campo = 'min-h-11 w-full rounded-lg border border-borde bg-fondo px-3 py-2 text-sm text-butter placeholder:text-butter-muted focus:border-teal focus:outline-none disabled:opacity-50'
+const campo = 'campo-control w-full text-sm placeholder:text-butter-muted disabled:opacity-50'
 const etiqueta = 'flex min-w-0 flex-col gap-1 text-xs text-butter-muted'
 const acento = {
   intro: 'border-s-[#a9cfc7]', verso: 'border-s-[#9fc7e6]', pre_estribillo: 'border-s-[#cfb9e9]',

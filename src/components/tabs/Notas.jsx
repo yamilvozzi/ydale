@@ -21,7 +21,7 @@ export default function Notas() {
   const { cliente: supabase, activo } = useCuenta()
   const { tema, actualizarCampoLocal } = useOutletContext()
   const notas = leerNotas(notasActivas(tema))
-  const { limpiarVista } = useContext(ContextoVistasDiapasones)
+  const { limpiarVista, confirmarVista } = useContext(ContextoVistasDiapasones)
   const arpegios = notas.arpegios ?? []
   const [editorArpegio, setEditorArpegio] = useState(null)
   const [arpegioAEliminar, setArpegioAEliminar] = useState(null)
@@ -71,11 +71,11 @@ export default function Notas() {
 
   const persistirArpegios = (arpegios, mensaje) => persistirNotas({ ...notas, arpegios }, false, mensaje)
 
-  async function guardarArpegio(datos) {
+  async function guardarArpegio(datos, grafico) {
     const arpegio = normalizarArpegio({ ...datos, id: datos.id ?? globalThis.crypto.randomUUID() })
     const actualizados = datos.id ? arpegios.map(actual => actual.id === datos.id ? arpegio : actual) : [...arpegios, arpegio]
     if (await persistirArpegios(actualizados, tr('No se pudo guardar el arpegio.'))) {
-      if (datos.id) limpiarVista(datos.id)
+      confirmarVista(arpegio, editorArpegio, grafico)
       setEditorArpegio(null)
     }
   }

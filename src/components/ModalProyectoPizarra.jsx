@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import DialogoPizarra, { botonPizarra, botonPrincipalPizarra } from './DialogoPizarra'
 import { fechaLocal, mensajeProyectoPizarra } from '../lib/proyectosPizarra'
 
-const campo = 'min-h-11 w-full min-w-0 rounded-lg border border-borde bg-fondo p-2.5 text-base text-butter focus:border-teal focus:outline-none'
+const campo = 'campo-control w-full text-base'
 
 export default function ModalProyectoPizarra({ modo, proyecto, onGuardar, onGuardarFicha, onContinuar, onCerrar }) {
   const [paso, setPaso] = useState(modo === 'pendientes' ? 'pendientes' : modo === 'guardar' && proyecto ? 'opciones' : 'ficha')
