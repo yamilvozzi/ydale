@@ -18,7 +18,7 @@ export function clienteDeCuenta(usuarioId, accederSesion) {
     espacioDigitacionesAnterior: `ydale-digitaciones:${url}:cache:${usuarioId}`,
     cliente: createClient(url, anonKey, {
       accessToken: async () => accederSesion().access_token,
-      global: { headers: { 'X-Client-Info': 'ydale-v2' }, fetch: fetchDeCuenta({ espacio, accederSesion }) },
+      global: { headers: { 'X-Client-Info': 'ydale-v3' }, fetch: fetchDeCuenta({ espacio, accederSesion }) },
     }),
   }
 }

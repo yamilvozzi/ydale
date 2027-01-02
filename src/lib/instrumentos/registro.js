@@ -1,8 +1,9 @@
+import { saxoTenor } from './saxoTenor.js'
 import { trompeta } from './trompeta.js'
 import { bajo4, bajo5 } from './bajo/modelo.js'
 import { guitarra } from './guitarra/modelo.js'
 
-export const instrumentos = { guitarra, bajo4, bajo5, [trompeta.id]: trompeta }
+export const instrumentos = { guitarra, bajo4, bajo5, [trompeta.id]: trompeta, [saxoTenor.id]: saxoTenor }
 const legado = Object.freeze({ instrumento: 'guitarra', afinacion: 'estandar' })
 
 // Sólo al crear. Se copian identificadores, nunca una referencia al perfil mutable.
@@ -42,3 +43,6 @@ export function conContexto(datos) {
 }
 
 export const esTrompeta = datos => datos?.contexto?.instrumento === trompeta.id
+
+export const esSaxo = datos => datos?.contexto?.instrumento === saxoTenor.id
+export const esViento = datos => esTrompeta(datos) || esSaxo(datos)

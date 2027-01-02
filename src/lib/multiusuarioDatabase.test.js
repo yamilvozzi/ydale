@@ -202,7 +202,7 @@ test('la asignación conserva el inventario, falla sin identidad válida y aísl
   }
 })
 
-test('4A, 4B y 5 preservan v1, bloquean escrituras incompatibles y aíslan los bajos por cuenta', async () => {
+test('4A, 4B, 5 y 5B preservan v1, bloquean escrituras incompatibles y aíslan los bajos por cuenta', async () => {
   const db = new PGlite()
   try {
     await preparar(db)
@@ -253,13 +253,30 @@ test('4A, 4B y 5 preservan v1, bloquean escrituras incompatibles y aíslan los b
     await assert.rejects(db.exec("update public.escalas set tonica='Bb' where contexto->>'instrumento'='bajo4'"), { code: '23514' })
     assert.deepEqual(await consulta("select tonica from public.escalas where contexto->>'instrumento'='trompetaBb'"), [{ tonica: 'Bb' }])
     await assert.rejects(db.exec("update public.escalas set contexto=null where contexto is not null"), { code: '23514' })
+    await db.exec('reset role')
+    await db.exec(await leer('migrations/202612300004_saxo_tenor.sql'))
+    await sesion(propietario)
+    const cliente = version => db.exec(`select set_config('request.headers','{"x-client-info":"ydale-v${version}"}',false)`)
+    const contexto = '{"instrumento":"saxoTenorBb","afinacion":"Bb"}'
+    await cliente(3)
+    await db.exec(`insert into public.escalas (tema_id,tonica,tipo,contexto) values ('${cancion}','Bb','mayor','${contexto}');
+      update public.temas set arreglo_v2='{"version":2,"texto":"texto original","acordes":[{"nombre":"C","contexto":${contexto}}]}';
+      select public.ydale_actualizar_pizarra('${pizarra}',2,'{"version":2,"elementos":[{"tipo":"acorde","datos":{"contexto":${contexto}}}]}');`)
+    await cliente(2)
+    for (const sql of [
+      `update public.temas set arreglo_v2='{"version":2,"texto":"","acordes":[]}'`,
+      "delete from public.escalas where contexto->>'instrumento'='saxoTenorBb'",
+      `select public.ydale_actualizar_pizarra('${pizarra}',3,'{"version":2,"elementos":[]}')`,
+    ]) await assert.rejects(db.exec(sql), { code: '40001' })
+    await cliente(3)
+    assert.equal((await consulta("select contexto from public.escalas where contexto->>'instrumento'='saxoTenorBb'")).length, 1)
     await sesion(invitado)
     assert.deepEqual(await consulta('select * from public.digitaciones_bajo4'), [])
     assert.deepEqual(await consulta('select * from public.temas'), [])
     await sesion(propietario)
     await db.exec("select set_config('request.headers','{}',false)")
     await assert.rejects(db.exec("update public.temas set notas='v1'"), { code: '40001' })
-    await assert.rejects(db.exec(`select public.ydale_actualizar_pizarra('${pizarra}',2,'${contenido}')`), { code: '40001' })
+    await assert.rejects(db.exec(`select public.ydale_actualizar_pizarra('${pizarra}',3,'${contenido}')`), { code: '40001' })
     assert.deepEqual(await consulta('select contexto from public.escalas'), [{ contexto: null }])
     assert.deepEqual(await consulta('select * from public.pizarras'), [])
     assert.equal((await consulta('select notas from public.temas'))[0].notas, 'texto original')

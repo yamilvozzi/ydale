@@ -1,3 +1,4 @@
+import { saxoTenor, llaves } from './saxoTenor.js'
 import { interpretarAcorde } from '../analisisAcordes.js'
 import { claseDeNota } from '../teoria/notas.js'
 import { trompeta, pistones } from './trompeta.js'
@@ -7,6 +8,7 @@ import { instrumentoDe, contextoInicial } from './registro.js'
 import { estandar } from './guitarra/adaptador.js'
 
 const adaptadores = {
+  [saxoTenor.id]: { Bb: llaves },
   [trompeta.id]: { Bb: pistones },
   guitarra: { estandar },
   bajo4: { estandar: crearAdaptadorBajo(bajo4) },

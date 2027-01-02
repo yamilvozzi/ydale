@@ -1,4 +1,4 @@
-import PistonesTrompeta, { LecturaTrompeta } from './PistonesTrompeta'
+import DigitacionViento, { LecturaTrompeta } from './DigitacionViento'
 import { useState } from 'react'
 import { tr } from '../i18n/index.js'
 import { instrumentoBreve, vistaGraficoActual } from '../lib/vistaGraficoDiapason'
@@ -30,11 +30,11 @@ export default function TrompetaDiagrama({ datos, original, vistaGrafico, onVist
       {onAlternarReferencia && <button className="boton-funcion boton-funcion-compacto escala-control rounded-lg px-3 text-xs" type="button" aria-pressed={mostrarReferencia}
         onClick={onAlternarReferencia}>{tr('Escala de referencia')}</button>}
     </div>
-    <ol className="mx-auto flex max-w-2xl flex-wrap justify-center gap-1.5">
+    <ol className="mx-auto flex max-w-3xl flex-wrap justify-center gap-1.5">
       {notas.map(n => <li key={n.midi + ':' + n.grado} className="flex min-w-14 flex-col items-center gap-1 rounded-lg border border-borde bg-fondo/50 px-1 py-2">
         <strong className="text-sm">{n.principal}</strong>
         <span className="text-xs text-butter-muted">{n.secundaria}</span>
-        <PistonesTrompeta nota={n} alternativa={vista.alternativas?.[n.midi]}
+        <DigitacionViento nota={n} alternativa={vista.alternativas?.[n.midi]}
           onAlternar={valor => cambiar({ alternativas: { ...vista.alternativas, [n.midi]: valor } })} />
       </li>)}
     </ol>

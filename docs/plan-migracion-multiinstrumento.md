@@ -1,6 +1,6 @@
 # Evolución de YDALE hacia una aplicación multiinstrumento
 
-**Estado al 30 de diciembre de 2026.** Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Etapa 2B completada con cinco idiomas disponibles. 4A y 4B integradas en `main` (`3b58736`). Prototipo de la etapa 5 integrado en `main` (`56a1b6a`), pendiente de validación con trompetistas. Pre-6A integrada en `main` (`e2db585`). Ajustes de generadores y diagramas integrados en `main` (`44e1673`). Correcciones de acordes implementadas localmente. 6A continúa diferida.
+**Estado de implementación.** Etapa 5B implementada localmente, pendiente de publicación y validación instrumental. Etapa 3B integrada en `main` (`d469404`). Las etapas 1A, 1B y 2A se integraron en `d107616`. La auditoría técnica describe la revisión inicial `716c596`. Etapa 2B completada con cinco idiomas disponibles. 4A y 4B integradas en `main` (`3b58736`). Prototipo de la etapa 5 integrado en `main` (`56a1b6a`), pendiente de validación con trompetistas. Pre-6A integrada en `main` (`e2db585`). Ajustes de generadores y diagramas integrados en `main` (`44e1673`). Correcciones de acordes implementadas localmente. 6A continúa diferida.
 
 ## Cómo usar este plan
 
@@ -28,6 +28,7 @@ Complejidad relativa según cantidad de capas afectadas, riesgo para los datos y
 | 4A · Implementada localmente | 3B, terminología inicial de 2A | Alta | Bajo de cuatro cuerdas. Validar registro, posiciones, patrones, selector y PDF con bajistas. |
 | 4B · Implementada localmente | 4A | Media | Bajo de cinco. Validar quinta cuerda y coexistencia de ambas variantes sin mezclar preferencias. |
 | 5 · Prototipo local | 3B, 4A y 4B | Alta | Prototipo de trompeta en Si♭ sujeto a validación. Cerrar solo con lectura escrita y de concierto verificadas por músicos en pantalla y PDF. |
+| 5B · Prototipo local | 5 | Alta | Saxofón tenor en Si♭. Verificar la migración en Supabase de prueba y validar llaves, comodidad y lectura con saxofonistas. |
 | Pre-6A · Implementada | 5 | Media | Consolidar perfil, contexto local por cuenta y coherencia visual en escritorio y móvil. |
 | 6A · Diferida | Nombre aprobado, inventario de 0 y alternativa de bienvenida elegida | Media | Evaluar la renovación de marca en el origen vigente y la bienvenida pública con accesos para iniciar sesión y registrarse. Comprobar accesos, instalación y actualización. |
 | 6B · Opcional | 6A, continuidad de datos locales ensayada | Alta | Cambiar el dominio solo si aporta valor. Verificar ambos orígenes y ensayar reversión. |
@@ -186,6 +187,23 @@ Comprobar qué migraciones de 4A y 4B ya están instaladas. Ensayar en Supabase 
 **Resultados locales.** 237 pruebas correctas, lint y compilación correctos con el aviso de tamaño de Vite. Las [pruebas de trompeta](../src/lib/trompeta.test.js) cubren parciales, octavas, conversión reversible, 17 grafías, 10 escalas, 9 familias de arpegios, documentos mixtos y ambos PDF con cinco idiomas y dos notaciones. PGlite verificó las restricciones y la conservación del legado. En la demo aislada de Chromium se probaron los cuatro instrumentos, creación y reapertura, vistas de escritorio y móvil emulado, lectura escrita y generación de ambos PDF.
 
 **Validación pendiente.** Probar con trompetistas el registro cómodo, las digitaciones alternativas, la utilidad de mostrar H y la claridad de los recorridos descendentes. Revisar la lectura escrita frente al cifrado de concierto en ensayo, móvil físico y papel. Evaluar más adelante una vista lateral de pistones. Esta primera versión no incluye pentagrama, audio ni técnica de respiración o articulación.
+
+### Etapa 5B · Saxofón tenor en Si♭
+
+El [adaptador del tenor](../src/lib/instrumentos/saxoTenor.js) comparte con la trompeta los [recorridos monofónicos y las referencias armónicas](../src/lib/instrumentos/viento.js). La música sigue en alturas de concierto. Al escribir la parte se suman ocho pasos diatónicos y catorce semitonos. Do4 escrito suena Si♭2, una octava por debajo de la trompeta. El registro escrito Si♭3–Fa6 corresponde a La♭2–Mi♭5. El recorrido invierte la dirección si excedería el límite superior. El acorde muestra una nota por grado en un registro de consulta, mientras el arpegio ordena los sonidos y cierra la octava.
+
+Se consultaron [Yamaha](https://www.yamaha.com/en/musical_instrument_guide/saxophone/play/play002.html) y las tablas de [primera](https://www.wfg.woodwind.org/sax/sax_bas_1.html) y [segunda octava](https://www.wfg.woodwind.org/sax/sax_bas_2.html) de Woodwind Fingering Guide. La [geometría original](../src/lib/llavesSaxo.js) muestra únicamente las llaves accionadas por el músico. Se comparte entre pantalla y papel. Incluye alternativas de Fa♯ cromático, Si♭ Bis, lateral y 1+1, Do lateral y Fa6 frontal. La llave de octava interviene desde Re5. El Fa♯6 queda pendiente de confirmar el modelo y su mecanismo. Se excluyen altissimo y multifónicos.
+
+**Compatibilidad y publicación**
+
+- El contexto es `{"instrumento":"saxoTenorBb","afinacion":"Bb"}`. Continúan los documentos v1 y v2. Los controles de lectura, registro, grados y alternativa por altura escrita son locales por cuenta y elemento. El borrador local escribe en `:pizarra:v3` y, en ausencia de esa copia, sigue leyendo v2 y la clave histórica. Guardar trabajos pendientes antes de alternar versiones para evitar copias divergentes.
+- Antes de publicar, respaldar y verificar las migraciones hasta 202612300003. Ensayar [202612300004_saxo_tenor.sql](../supabase/migrations/202612300004_saxo_tenor.sql) en Supabase de prueba con dos cuentas y confirmar el paso de `X-Client-Info: ydale-v3` por PostgREST. Aplicarla con autorización **antes** de distribuir el cliente v3. La cabecera identifica compatibilidad, la autorización sigue dependiendo de las políticas de cuenta.
+- La migración amplía las restricciones de escala, admite v2 y v3 y bloquea cambios y borrados de registros con saxo desde clientes anteriores, incluidas las RPC de pizarras. Puede bloquear la edición completa de una canción en un cliente antiguo. Actualizar también las PWA abiertas. La protección de documentos no cubre cambios de perfil realizados por aplicaciones antiguas.
+- Para revertir, detener escrituras, respaldar nuevamente y mantener las protecciones SQL si hay documentos de saxo. Recuperar esos documentos con un cliente compatible. Antes de restaurar las restricciones anteriores comprobar que no queden contextos de saxo en escalas, arreglos ni pizarras. Conservar los borradores locales v3. No convertir ni borrar datos automáticamente.
+
+**Resultados locales y pendientes**
+
+250 pruebas correctas, lint y compilación. PGlite aislado verificó restricciones y rechazo de escrituras antiguas. Se probaron registros y grafías, reapertura, lectura, cinco idiomas, ambas notaciones y PDF de Repertorio y Pizarra. Se revisaron escritorio y móvil emulado en Chromium. Pendientes la impresión física y la validación con saxofonistas de la disposición de palma, meñiques, Bis, orden de alternativas, afinación y claridad de la llave de octava. Evaluar una consulta directa por nota escrita o real y octava. Requiere un selector de altura absoluta y una presentación propia para evitar confundirla con la raíz de un acorde.
 
 ### Pre-6A · Consolidación funcional y visual
 

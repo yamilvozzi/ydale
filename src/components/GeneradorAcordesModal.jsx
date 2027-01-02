@@ -1,7 +1,7 @@
 import AcordeTrompeta from './AcordeTrompeta'
 import { gradoOmitidoBajo } from '../lib/instrumentos/bajo/acordes'
 import { instrumentoBreve } from '../lib/vistaGraficoDiapason'
-import { esBajo as esInstrumentoBajo, esTrompeta, instrumentos } from '../lib/instrumentos/registro'
+import { esBajo as esInstrumentoBajo, esViento, instrumentos } from '../lib/instrumentos/registro'
 import Instrumento from './Instrumento'
 import { useInstrumentoNuevo } from '../hooks/useInstrumentoNuevo'
 import { representacionDe } from '../lib/instrumentos/representacion'
@@ -48,7 +48,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
   const [contexto, cambiar] = useState(() => inicial())
   const adaptador = representacionDe({ contexto })
   const esBajo = esInstrumentoBajo({ contexto })
-  const trompeta = esTrompeta({ contexto })
+  const viento = esViento({ contexto })
   const { propuestasDelModal, propuestaAEditable } = adaptador
   const dialogo = useRef(null)
   const buscador = useRef(null)
@@ -75,7 +75,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
   const propuestas = useMemo(() => propuestasDelModal?.(interpretado, { cuerdas, zona, bajo, completo, grupo, voces }) ?? [],
     [propuestasDelModal, interpretado, cuerdas, zona, bajo, completo, grupo, voces])
   const propuesta = propuestas[posicion]
-  const referenciaArmonica = trompeta && interpretado && { nombre: interpretado.nombre, contexto }
+  const referenciaArmonica = viento && interpretado && { nombre: interpretado.nombre, contexto }
   const notaIndividual = esBajo && voces === '1'
   const nombrePropuesta = propuesta?.nombre ?? (notaIndividual ? interpretado?.raiz.nombre : interpretado?.nombre)
   const motivoBajo = grupo !== 'auto' && voces !== 'auto' && Number(voces) > Number(grupo.at(-1)) - Number(grupo[0]) + 1
@@ -166,7 +166,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
       autoFocus
       aria-labelledby={`${id}-titulo`}
       onCancel={(evento) => { evento.preventDefault(); if (abierto) setAbierto(false); else if (!guardando) onCerrar() }}
-      className={`fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] ${trompeta ? 'max-w-lg' : 'max-w-6xl'} overflow-y-auto superficie-modal p-4 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:p-6`}
+      className={`fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] ${viento ? 'max-w-lg' : 'max-w-6xl'} overflow-y-auto superficie-modal p-4 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:p-6`}
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id={`${id}-titulo`} className="text-lg modal-titulo">{tr('Generador de acordes')}</h2>
@@ -174,7 +174,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
       </div>
 
       <Instrumento datos={{ contexto }} disabled={guardando} onChange={cambiarInstrumento} />
-      <fieldset disabled={guardando} className={`mb-3 grid min-w-0 items-start gap-3 ${trompeta ? 'grid-cols-1' : esBajo
+      <fieldset disabled={guardando} className={`mb-3 grid min-w-0 items-start gap-3 ${viento ? 'grid-cols-1' : esBajo
         ? 'sm:grid-cols-3' : 'grid-cols-2 min-[400px]:grid-cols-[minmax(0,1fr)_10.25rem] lg:grid-cols-[minmax(9rem,1fr)_10.5rem_minmax(17rem,1.75fr)_10.5rem] lg:gap-x-5'}`}>
         <div className="min-w-0">
           <label htmlFor={`${id}-busqueda`} className="mb-1 block text-xs uppercase tracking-wide text-butter-muted">{tr('ACORDE')}</label>
@@ -247,7 +247,7 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
             </select>
           </label>
         </>}
-        {!esBajo && !trompeta && <>
+        {!esBajo && !viento && <>
         <div className="grid gap-1 pt-5">
           <Interruptor etiqueta={tr('ACORDE COMPLETO')} activo={completo} onChange={() => cambiarFiltro(setCompleto, !completo)} className="w-full sm:whitespace-nowrap sm:gap-1 sm:px-1" />
           <Interruptor etiqueta={tr('BAJO')} activo={bajoActivo} disabled={completo || Boolean(interpretado?.bajo)} onChange={() => cambiarFiltro(setBajo, !bajo)} className="w-full" />
@@ -261,11 +261,11 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
 
       <div className="rounded-lg border border-borde bg-fondo/40 p-3 sm:p-5">
         {referenciaArmonica && <AcordeTrompeta acorde={referenciaArmonica} vistaGrafico={vistaTrompeta} onVistaGrafico={setVistaTrompeta} />}
-        {!trompeta && nombrePropuesta && <div className="text-center">
+        {!viento && nombrePropuesta && <div className="text-center">
           <h3 className="tarjeta-nombre">{cifrado(nombrePropuesta)}</h3>
           <p className="text-xs text-butter-muted">{instrumentoBreve({ contexto })}</p>
         </div>}
-        {!trompeta && <div ref={diapasón} className="overflow-x-auto pb-2 pt-3" tabIndex={0} role="region" aria-label={tr('Diapasón de la propuesta')}>
+        {!viento && <div ref={diapasón} className="overflow-x-auto pb-2 pt-3" tabIndex={0} role="region" aria-label={tr('Diapasón de la propuesta')}>
           <Diapason diapason={adaptador.diapason} cantidadTrastes={esBajo ? adaptador.diapason.completos : undefined}
             etiqueta={interpretado ? tr('Diapasón de {{v0}}', { v0: cifrado(interpretado.nombre) }) : esBajo ? tr(instrumentos[contexto.instrumento].nombre) : completo ? tr('Diapasón para acordes completos') : tr('Diapasón para posiciones de tres y cuatro cuerdas')}
             obtenerMarcador={(cuerda, traste) => {
@@ -280,13 +280,13 @@ export default function GeneradorAcordesModal({ onCerrar, onElegir, onEditar, gu
           {[...propuesta.principal].reverse().map(n => cifrado(n.nota)).join(' · ')}
         </p>}
         {consulta.trim() && !interpretado && <p role="status" className="mt-2 text-center text-sm text-butter-muted">{tr('No se reconoce ese acorde. Revisá el nombre.')}</p>}
-        {interpretado && !trompeta && !propuesta && <p role="status" className="mt-2 text-center text-sm text-butter-muted">{esBajo ? tr(motivoBajo) : completo ? tr('No hay posiciones para esta zona.') : tr('No hay posiciones con estos filtros.')}</p>}
+        {interpretado && !viento && !propuesta && <p role="status" className="mt-2 text-center text-sm text-butter-muted">{esBajo ? tr(motivoBajo) : completo ? tr('No hay posiciones para esta zona.') : tr('No hay posiciones con estos filtros.')}</p>}
         {propuesta && notaIndividual && <p className="mt-2 text-center text-xs text-butter-muted">{tr('Una voz')}</p>}
         {propuesta?.opcional && <p className="mt-2 text-center text-xs text-butter-muted">{tr('Círculo discontinuo: nota opcional')}</p>}
         {propuesta?.omitidas?.length > 0 && <p className="mt-2 text-center text-xs text-butter-muted">{tr('Grados omitidos:')} {propuesta.omitidas.map(nota => `${cifrado(nota.nombre)} (${esBajo ? gradoOmitidoBajo(nota) : tr('intervalo', { count: nota.grado + 1, ordinal: true })})`).join(', ')}.</p>}
       </div>
       {errorGuardado && <p role="alert" className="mt-4 text-sm text-butter-muted">{errorGuardado}</p>}
-      {trompeta ? <div className="mt-4 flex justify-end">
+      {viento ? <div className="mt-4 flex justify-end">
         <button type="button" className="boton-funcion rounded-lg bg-teal px-4 text-sm"
           disabled={!referenciaArmonica || guardando || !onElegir}
           onClick={() => onElegir(referenciaArmonica, vistaTrompeta)}>{tr('Agregar acorde')}</button>

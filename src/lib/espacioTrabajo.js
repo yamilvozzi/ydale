@@ -1,5 +1,4 @@
 import { representacionInicial } from './instrumentos/representacion.js'
-import { digitaciones, trompeta } from './instrumentos/trompeta.js'
 
 // Preferencias de este navegador. El espacio incluye proyecto de Supabase y UUID.
 export function leerActivo(espacio, perfil) {
@@ -39,7 +38,8 @@ function normalizarVista(v) {
       gradosDestacados: lista(g.gradosDestacados, [3, 5, 7]),
       patronesDestacados: lista(g.patronesDestacados, patrones),
     }
-    if (v.instrumento === trompeta.id) {
+    if (adaptador?.secuencia) {
+      const { digitaciones } = adaptador
       vista.grafico.escrita = g.escrita === true
       if (Number.isInteger(g.inicio) && digitaciones(g.inicio).length) vista.grafico.inicio = g.inicio
       vista.grafico.alternativas = Object.fromEntries(Object.entries(g.alternativas ?? {})

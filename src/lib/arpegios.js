@@ -1,4 +1,4 @@
-import { contextoGuardado, esTrompeta } from './instrumentos/registro.js'
+import { contextoGuardado, esViento } from './instrumentos/registro.js'
 import { cifrado } from './notacion.js'
 import { tr } from '../i18n/index.js'
 import { etiquetaIntervalo, INTERVALOS_ESCALA, normalizarTonica, NOTAS } from './escalas.js'
@@ -27,7 +27,7 @@ export function normalizarArpegio({ id, tonica, calidad, escalaReferencia, conte
     ...contextoGuardado({ contexto }),
     ...(id ? { id } : {}),
     tonica: normalizarTonica(tonica),
-    calidad: calidadesArpegio.has(calidad) || (esTrompeta({ contexto }) && Object.hasOwn(FORMULAS_ACORDES, calidad)) ? calidad : '',
+    calidad: calidadesArpegio.has(calidad) || (esViento({ contexto }) && Object.hasOwn(FORMULAS_ACORDES, calidad)) ? calidad : '',
     ...(referenciaValida ? { escalaReferencia: { tonica: escalaReferencia.tonica, tipo: escalaReferencia.tipo } } : {}),
   }
 }

@@ -13,7 +13,7 @@ test('perfil opcional por cuenta, preferencias inválidas y valores históricos'
   const defecto = leerPerfil({})
   assert.deepEqual(defecto, {
     nombre: '', proyecto: '', apariencia: 'oscuro', idioma: 'es', notacion: 'americana',
-    principal: 'guitarra', secundarios: [], afinaciones: { guitarra: 'estandar', bajo4: 'estandar', bajo5: 'estandar', trompetaBb: 'Bb' },
+    principal: 'guitarra', secundarios: [], afinaciones: { guitarra: 'estandar', bajo4: 'estandar', bajo5: 'estandar', trompetaBb: 'Bb', saxoTenorBb: 'Bb' },
   })
   assert.deepEqual(leerPerfil({ user_metadata: { perfilMusical: { apariencia: 'x', idioma: 'x', principal: 'otro' } } }), defecto)
   const otro = leerPerfil({ user_metadata: { perfilMusical: { idioma: 'en', apariencia: 'claro', proyecto: 'Letra' } } })

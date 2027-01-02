@@ -1,4 +1,4 @@
-import { instrumentoDe, esBajo, esTrompeta, contextoGuardado } from './registro.js'
+import { instrumentoDe, esBajo, esViento, contextoGuardado } from './registro.js'
 
 export const TRASTES_PREDETERMINADOS = 4
 export const TRASTES_MANUALES_MIN = 2
@@ -27,7 +27,7 @@ export const crearAcorde = () => crearAcordePara()
 
 export function normalizarAcorde(acorde = {}) {
   if (!acorde || typeof acorde !== 'object') acorde = {}
-  if (esTrompeta(acorde)) {
+  if (esViento(acorde)) {
     return {
       ...contextoGuardado(acorde),
       id: acorde.id ?? globalThis.crypto.randomUUID(),

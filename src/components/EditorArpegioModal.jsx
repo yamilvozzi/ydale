@@ -1,5 +1,5 @@
 import { useVistaEditor } from '../hooks/useVistasDiapasones'
-import { esTrompeta } from '../lib/instrumentos/registro'
+import { esViento } from '../lib/instrumentos/registro'
 import Instrumento from './Instrumento'
 import { useInstrumentoNuevo } from '../hooks/useInstrumentoNuevo'
 import { tr } from '../i18n/index.js'
@@ -28,7 +28,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
   const acceso = useRef(null)
   const visitado = useRef(false)
   const controlesReferencia = useId()
-  const otraCalidad = esTrompeta(borrador) && !grupos.some(g => g.opciones.some(o => o.calidad === borrador.calidad))
+  const otraCalidad = esViento(borrador) && !grupos.some(g => g.opciones.some(o => o.calidad === borrador.calidad))
   const vistaPrevia = { ...borrador, escalaReferencia: referenciaActiva ? escala : null }
   useLayoutEffect(() => {
     if (personalizando) {
@@ -50,7 +50,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
         <fieldset disabled={guardando} className="min-w-0">
           <Instrumento datos={borrador} onChange={arpegio?.id ? null : contexto => { vistaEditor.onVistaGrafico(null); setBorrador(normalizarArpegio({ ...borrador, contexto })) }} />
           <div className="mb-4 grid gap-3 sm:mb-5 sm:gap-5 lg:grid-cols-[1fr_2fr]">
-            <SelectorTonica concierto={esTrompeta(borrador)} titulo={tr('Fundamental')} tonica={borrador.tonica}
+            <SelectorTonica concierto={esViento(borrador)} titulo={tr('Fundamental')} tonica={borrador.tonica}
               onChange={tonica => setBorrador(actual => ({ ...actual, tonica }))} />
             <div role="group" aria-label={tr('Tipo de acorde')} className="grid min-w-0 gap-2">
               {otraCalidad && <p className="text-sm text-butter">{cifradoArpegio(borrador)}</p>}
@@ -92,7 +92,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
             </button>
             {referenciaActiva && (
               <div id={controlesReferencia} className="my-3 grid gap-3 sm:gap-5 lg:grid-cols-[1fr_2fr]">
-                <SelectorTonica concierto={esTrompeta(borrador)} titulo={tr('Tónica')} tonica={escala.tonica} enfocar={false}
+                <SelectorTonica concierto={esViento(borrador)} titulo={tr('Tónica')} tonica={escala.tonica} enfocar={false}
                   onChange={tonica => setEscala(actual => ({ ...actual, tonica }))} />
                 <SelectorTipoEscala tipo={escala.tipo} onChange={tipo => setEscala(actual => ({ ...actual, tipo }))} />
               </div>
@@ -101,7 +101,7 @@ export default function EditorArpegioModal({ arpegio, onCerrar, onGuardar, error
           <div className="arpegio-vista-previa rounded-lg border border-borde bg-fondo/40 p-3 sm:p-5">
             <ArpegioDiagrama {...vistaEditor} arpegio={vistaPrevia} mostrarReferencia={referenciaActiva} />
           </div>
-          {!esTrompeta(borrador) && <button ref={acceso} type="button" onClick={() => setPersonalizando(true)}
+          {!esViento(borrador) && <button ref={acceso} type="button" onClick={() => setPersonalizando(true)}
             className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-butter-muted hover:text-butter focus-visible:outline-2 focus-visible:outline-butter">
             <Pencil size={14} aria-hidden="true" /> {tr('Personalizar digitaciones')}
           </button>}

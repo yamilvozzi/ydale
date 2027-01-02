@@ -3,7 +3,7 @@ import { resumenAcordeBajo, vocesAcordeBajo } from '../lib/vistaAcordeBajo'
 import { claveAcordeTrompeta, tituloTrompeta, vistaAcordeTrompeta } from '../lib/vistaTrompeta'
 import { vistaGraficoActual } from '../lib/vistaGraficoDiapason'
 import { vistaElemento } from '../lib/espacioTrabajo'
-import { esTrompeta } from '../lib/instrumentos/registro'
+import { esViento } from '../lib/instrumentos/registro'
 import { instrumentoBreve } from '../lib/vistaGraficoDiapason'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
@@ -38,17 +38,17 @@ function SignoEnarmonico({ bemol }) {
 
 function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, contextoArrastre, onMover }) {
   const esDiapason = tipo !== 'acorde'
-  const referenciaTrompeta = !esDiapason && esTrompeta(datos)
+  const referenciaViento = !esDiapason && esViento(datos)
   const voces = esDiapason ? [] : vocesAcordeBajo(datos)
   const resumen = resumenAcordeBajo(datos, voces)
-  const arrastreDiagrama = arrastreDesdeDiagrama && !referenciaTrompeta
+  const arrastreDiagrama = arrastreDesdeDiagrama && !referenciaViento
   const contexto = useContext(ContextoVistasDiapasones)
-  const vista = (esDiapason || referenciaTrompeta) ? vistaElemento(contexto?.vistas, datos) : undefined
+  const vista = (esDiapason || referenciaViento) ? vistaElemento(contexto?.vistas, datos) : undefined
   const visibles = datosConGrafia(datos, vista?.preferenciaEnarmonica)
-  const claveVista = referenciaTrompeta ? claveAcordeTrompeta(datos) : datos.tonica + ':' + (datos.tipo ?? datos.calidad)
+  const claveVista = referenciaViento ? claveAcordeTrompeta(datos) : datos.tonica + ':' + (datos.tipo ?? datos.calidad)
   const grafico = vistaGraficoActual(claveVista, vista?.grafico)
-  const nombre = referenciaTrompeta ? vistaAcordeTrompeta(datos, grafico).titulo :
-    esTrompeta(datos) ? tituloTrompeta(visibles, grafico.escrita) : nombreTarjeta(tipo, visibles)
+  const nombre = referenciaViento ? vistaAcordeTrompeta(datos, grafico).titulo :
+    esViento(datos) ? tituloTrompeta(visibles, grafico.escrita) : nombreTarjeta(tipo, visibles)
   const referencia = tipo === 'arpegio' && datos.escalaReferencia
   const referenciaActiva = Boolean(vista?.referenciaActiva)
   const tonicaAlternativa = contexto && esDiapason ? tonicaEnarmonica(visibles.tonica) : undefined
@@ -103,19 +103,19 @@ function Tarjeta({ tipo, datos, disabled, onEditar, onEliminar, onResaltado, arr
         onAlternarReferencia={referencia ? () => cambiarVista({ referenciaActiva: !referenciaActiva }) : undefined}
         patronesActivos={referencia ? vista?.patrones ?? sinPatronesActivos : undefined}
         onPatrones={referencia ? patrones => cambiarVista({ patrones }) : undefined} />}
-      {referenciaTrompeta && <AcordeTrompeta acorde={datos} sinTitulo {...propsVista} />}
-      {tipo === 'acorde' && !referenciaTrompeta && <AcordeDiagrama acorde={datos} />}
+      {referenciaViento && <AcordeTrompeta acorde={datos} sinTitulo {...propsVista} />}
+      {tipo === 'acorde' && !referenciaViento && <AcordeDiagrama acorde={datos} />}
     </div>
     {resumen && <details className="px-1 text-center text-xs text-butter-muted">
       <summary className="mx-auto w-fit cursor-pointer py-2">{tr('Ver voces')}</summary>
       <p>{resumen}</p>
     </details>}
-    {tipo === 'acorde' && <footer className="tarjeta-controles">{mover}{!referenciaTrompeta && editar}{eliminar}</footer>}
+    {tipo === 'acorde' && <footer className="tarjeta-controles">{mover}{!referenciaViento && editar}{eliminar}</footer>}
   </article>
 }
 
 export function ListaTarjetasOrdenables({ tipo, items, disabled, onEditar, onEliminar, onResaltado, arrastreDesdeDiagrama, ocupada, contextoArrastre, onMover }) {
-  const enFilas = tipo === 'acorde' || items.some(esTrompeta)
+  const enFilas = tipo === 'acorde' || items.some(esViento)
   return <SortableContext items={items} strategy={enFilas ? rectSortingStrategy : verticalListSortingStrategy}>
     <div role="group" aria-label={tr(grupos[tipo])} aria-busy={ocupada} className={enFilas ? 'flex min-w-0 flex-wrap items-start gap-3' : 'flex min-w-0 flex-col gap-4'}>
       {items.map(datos => <Tarjeta key={datos.id} tipo={tipo === 'diapason' ? datos.tipoElemento : tipo} datos={datos} disabled={disabled}

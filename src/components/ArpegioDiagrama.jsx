@@ -1,5 +1,5 @@
 import TrompetaDiagrama from './TrompetaDiagrama'
-import { esTrompeta } from '../lib/instrumentos/registro'
+import { esViento } from '../lib/instrumentos/registro'
 import { representacionDe } from '../lib/instrumentos/representacion'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
@@ -12,7 +12,7 @@ import { crearCapaReferencia, nombreEscalaReferencia } from '../lib/referenciaAr
 
 export default function ArpegioDiagrama(props) {
   const original = props.arpegio
-  if (esTrompeta(original)) {
+  if (esViento(original)) {
     const datos = props.arpegioVisible ?? original
     return <TrompetaDiagrama {...props} original={original} datos={datos} />
   }

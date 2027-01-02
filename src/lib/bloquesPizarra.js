@@ -1,4 +1,4 @@
-import { esTrompeta } from './instrumentos/registro.js'
+import { esViento } from './instrumentos/registro.js'
 import { tr } from '../i18n/index.js'
 import { entradaMusical } from './notacion.js'
 import { normalizarAcorde } from './notasConAcordes.js'
@@ -125,7 +125,7 @@ export function colocarAcordeEnBloque(elementos, origen, destino) {
 }
 
 export function describirDigitacion(acorde) {
-  if (esTrompeta(acorde)) return tr('Referencia armónica')
+  if (esViento(acorde)) return tr('Referencia armónica')
   return acorde.posiciones.map(fila => {
     if (fila.includes('muteada')) return '×'
     if (fila.includes('aire')) return '0'

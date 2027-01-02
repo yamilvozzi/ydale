@@ -526,6 +526,11 @@ button.letra-acorde:focus-visible { outline: 1px solid currentColor; }
   .recorrido-trompeta > ol:has(> li:nth-child(8)) { max-width: 16rem; }
 }
 
+.recorrido-trompeta > ol:has(> li:nth-child(8)):has(.llaves-saxo) { max-width: 48rem; }
+@media (max-width: 28rem) {
+  :is(ol, ul):has(> li:nth-child(4):last-child .llaves-saxo) { max-width: 15rem; }
+}
+
 /* El separador delimita la acción. El contador ocupa sólo el centro del área táctil. */
 .digitacion-alternativa {
   display: grid;

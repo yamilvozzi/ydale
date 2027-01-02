@@ -1,4 +1,4 @@
-import { esTrompeta } from '../lib/instrumentos/registro'
+import { esViento } from '../lib/instrumentos/registro'
 import { cifrado } from '../lib/notacion.js'
 import { tr } from '../i18n/index.js'
 import { useState } from 'react'
@@ -208,7 +208,7 @@ export default function AcordesRepertorio({ notas, disabled, error, onGuardar, o
     {consultado && <ModalAcordeBloque entrada={{ digitacion: consultado }} acordes={[consultado]} onCerrar={cerrar}>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => abrirMover(consultado)} className={botonPizarra}>{tr('Mover acorde')}</button>
-        {!esTrompeta(consultado) && <button type="button" onClick={() => { cerrar(); onEditar(consultado) }} className={botonPizarra}>{tr('Editar acorde')}</button>}
+        {!esViento(consultado) && <button type="button" onClick={() => { cerrar(); onEditar(consultado) }} className={botonPizarra}>{tr('Editar acorde')}</button>}
         <button type="button" onClick={() => { cerrar(); onEliminar(consultado) }} className={botonPizarra}>{tr('Eliminar acorde')}</button>
       </div>
     </ModalAcordeBloque>}

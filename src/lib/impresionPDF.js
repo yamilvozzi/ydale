@@ -1,7 +1,8 @@
+import { diagramaLlaves, marcoSaxo } from './llavesSaxo.js'
 import { resumenAcordeBajo, vocesAcordeBajo } from './vistaAcordeBajo.js'
 import { vistaElemento } from './espacioTrabajo.js'
 import { claveAcordeTrompeta, vistaAcordeTrompeta, vistaTrompeta } from './vistaTrompeta.js'
-import { esTrompeta } from './instrumentos/registro.js'
+import { esViento } from './instrumentos/registro.js'
 import { cifrado } from './notacion.js'
 import { idioma, region, tr } from '../i18n/index.js'
 import { caracteresConPosicion, distribuirCarriles, versosConPosicion } from './anclasEstructura.js'
@@ -59,7 +60,8 @@ const estilos = `
   .fila-acordes > .diagrama { min-width: 0; flex: 0 0 calc((100% - 3mm) / 2) }
   .apaisado .fila-acordes > .diagrama { flex-basis: calc((100% - 6mm) / 3) }
   .diagrama svg { display: block; width: 100%; height: auto; overflow: visible }
-  .pistones { display: flex; justify-content: center; gap: 2mm; margin: 2mm 0 }
+  .pistones svg.llaves { width: 17mm; height: 39mm }
+  .pistones { display: flex; flex-wrap: wrap; justify-content: center; gap: 2mm; margin: 2mm 0 }
   .pistones-acorde { flex-wrap: wrap; gap: 1mm }
   .pistones > div { display: grid; justify-items: center; gap: 1mm; min-width: 13mm; font-size: 10pt }
   .pistones-acorde > div { min-width: 11mm }
@@ -159,6 +161,12 @@ function encabezadoDiagrama(datos, titulo, detalle) {
 }
 
 function columnaPistones(nota, principal, secundaria) {
+  if (nota.llaves !== undefined) {
+    const llaves = diagramaLlaves(nota.llaves).map(({ cx, cy, rx, ry, transform, activa }) =>
+      `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="${transform}" fill="${activa ? '#00555a' : 'none'}"/>`).join('')
+    return '<div><b>' + texto(principal) + '</b><small>' + texto(secundaria) +
+      '</small><svg class="llaves" viewBox="' + marcoSaxo + '" stroke="#555" stroke-width="1.5">' + llaves + '</svg></div>'
+  }
   const filas = nota.pistones.map(p => '<i class="' + (p ? 'presionado' : 'libre') + '"></i>').join('')
   return '<div><b>' + texto(principal) + '</b><small>' + texto(secundaria) + '</small>' +
     filas + '<small>H' + nota.parcial + '</small></div>'
@@ -179,7 +187,7 @@ function diagramaEscala(escala, vista) {
   const visible = datosConGrafia(escala, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresEscalaConAcorde(visible.tonica, visible.tipo, acorde)
   const grafico = vistaGraficoActual(`${escala.tonica}:${escala.tipo}`, vista?.grafico)
-  if (esTrompeta(escala)) return diagramaTrompeta(visible, grafico)
+  if (esViento(escala)) return diagramaTrompeta(visible, grafico)
   const adaptador = representacionDe(escala)
   const patrones = adaptador.patronesEscala(escala.tonica, escala.tipo, adaptador.diapason.completos)
   const vistaActual = vistaDiapason(adaptador, notas, grafico, patrones, grafico.patronesDestacados)
@@ -190,7 +198,7 @@ function diagramaArpegio(datos, vista, preferencias) {
   const arpegio = datosConGrafia(datos, vista?.preferenciaEnarmonica)
   const notas = obtenerMarcadoresArpegio(arpegio)
   const grafico = vistaGraficoActual(`${datos.tonica}:${datos.calidad}`, vista?.grafico)
-  if (esTrompeta(datos)) return diagramaTrompeta(arpegio, grafico, vista?.referenciaActiva)
+  if (esViento(datos)) return diagramaTrompeta(arpegio, grafico, vista?.referenciaActiva)
   const composicion = [...notas.values()].map(marca => grafico.modo === 'Grados' ? marca.intervalo : cifrado(marca.nota)).join(' · ')
   const referenciaActiva = vista?.referenciaActiva && arpegio.escalaReferencia
   const seleccion = arpegio.escalaReferencia ? vista?.patrones ?? [] : grafico.patronesDestacados
@@ -236,7 +244,7 @@ function diagramaAcordeTrompeta(acorde, vista) {
 }
 
 function diagramaAcorde(acorde, vistas) {
-  if (esTrompeta(acorde)) return diagramaAcordeTrompeta(acorde, vistaElemento(vistas, acorde))
+  if (esViento(acorde)) return diagramaAcordeTrompeta(acorde, vistaElemento(vistas, acorde))
   const titulo = cifrado(acorde.nombre) || tr('Acorde sin nombre')
   const voces = vocesAcordeBajo(acorde)
   const resumen = resumenAcordeBajo(acorde, voces)

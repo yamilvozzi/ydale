@@ -1,5 +1,5 @@
 import { tr } from '../i18n/index.js'
-import { esBajo, esTrompeta, instrumentos } from './instrumentos/registro.js'
+import { esBajo, esSaxo, esViento, instrumentos } from './instrumentos/registro.js'
 import { claseDeNota } from './teoria/notas.js'
 import { transponerNombreAcorde } from './transposicion.js'
 import { clavePosicion } from './instrumentos/diapason.js'
@@ -35,11 +35,12 @@ export function vistaDiapason(adaptador, notas, vista, patrones, seleccion, capa
 }
 
 export function tituloInstrumental(datos, titulo) {
-  if (esTrompeta(datos)) return tr(instrumentos[datos.contexto.instrumento].nombre) + ' · ' + tr('Concierto') + ' ' + titulo
+  if (esViento(datos)) return tr(instrumentos[datos.contexto.instrumento].nombre) + ' · ' + tr('Concierto') + ' ' + titulo
   return esBajo(datos) ? titulo + ' · ' + tr(instrumentos[datos.contexto.instrumento].nombre) : titulo
 }
 
 export function instrumentoBreve(datos) {
-  if (esTrompeta(datos)) return tr('Trompeta')
+  if (esSaxo(datos)) return tr('Saxo tenor')
+  if (esViento(datos)) return tr('Trompeta')
   return tr(esBajo(datos) ? 'Bajo' : 'Guitarra')
 }

@@ -1,7 +1,7 @@
 import { Plus, Timer, WandSparkles } from 'lucide-react'
 import { useCuenta } from '../context/cuenta'
 import { tr } from '../i18n/index.js'
-import { trompeta } from '../lib/instrumentos/trompeta'
+import { esViento } from '../lib/instrumentos/registro'
 
 export function Herramienta({ icono: Icono, children, ...props }) {
   return <button type="button" className="herramienta" {...props}>
@@ -19,13 +19,13 @@ export function AbrirTapTempo({ onClick }) {
 
 export function HerramientasAcordes({ disabled, onArpegio, onBloque, onAcorde, onGenerador }) {
   const { activo } = useCuenta()
-  const esTrompeta = activo === trompeta.id
+  const viento = esViento({ contexto: { instrumento: activo } })
   return <>
     <Herramienta icono={Plus} disabled={disabled} onClick={onArpegio} aria-label={tr('+ Arpegio')}>{tr('Arpegio')}</Herramienta>
     <Herramienta icono={Plus} disabled={disabled} onClick={onBloque} aria-label={tr('+ Bloque')}>{tr('Bloque')}</Herramienta>
-    {!esTrompeta && <Herramienta icono={Plus} disabled={disabled} onClick={onAcorde} aria-label={tr('+ Acorde')}>{tr('Acorde')}</Herramienta>}
+    {!viento && <Herramienta icono={Plus} disabled={disabled} onClick={onAcorde} aria-label={tr('+ Acorde')}>{tr('Acorde')}</Herramienta>}
     <Herramienta icono={WandSparkles} disabled={disabled} onClick={onGenerador}>
-      {esTrompeta ? tr('Acorde') : tr('Generador')}
+      {viento ? tr('Acorde') : tr('Generador')}
     </Herramienta>
   </>
 }
